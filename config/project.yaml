@@ -37,6 +37,10 @@ machines:
     scope: [personal]
     references:
       home_storage: ~/projects/github/tacsop/docs/design/hold/STORAGE.md
+  Muninn:
+    role: workstation
+    scope: [personal]
+    references: {}
   unknown:
     role: unspecified
     scope: [personal]

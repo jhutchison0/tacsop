@@ -76,6 +76,8 @@ Tufte ends the chapter with production. In brief, and in his terms:
 
 `src/myproject/utils/sparklines.py` is one way to make the moves. It uses the standard library alone: a sparkline is a short piece of SVG in the colour of the text around it. Adoption is optional. Five functions, each returning markup with a `plain` form for a test to pin and for a medium that cannot draw. Two named colours, `ACCENT` and `SECOND_ACCENT`, are the only ones.
 
+Tufte's examples are made for print. The example is also read on a dark page, and it meets that with no option to set. The line and the band take the text's own ink, so they follow the page. Each accent is a middle tone that a test holds to a contrast near 4 on a white page and on a dark one; a red made for print falls near 2 on the dark one. The band stays grey: a hue there would be a third colour, and would shout over the one mark the sentence is about.
+
 | Move | Call | What `tests/unit/test_sparklines.py` holds |
 |---|---|---|
 | The line | `sparkline(values)` | One vertex per value; heights in proportion; one line of type high; the text's ink; nothing drawn but the line |

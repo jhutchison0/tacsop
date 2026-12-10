@@ -126,7 +126,8 @@ def test_the_band_lies_behind_the_line_between_the_heights_of_its_two_values():
     top, bottom = float(rect.get("y")), float(rect.get("y")) + float(rect.get("height"))
     assert (bottom, top) == (points(marked)[0][1], points(marked)[1][1])
     assert tags(with_band)[0] == "rect", "drawn first, so the line sits on top of it"
-    assert rect.get("fill") == "currentColor" and 0 < float(rect.get("fill-opacity")) <= 0.2, "grey, and light"
+    assert rect.get("fill") == "currentColor", "the text's own ink, so the band is grey on a light page and on a dark one"
+    assert 0.18 <= float(rect.get("fill-opacity")) <= 0.25, "light enough to sit behind the line, strong enough to see on a dark page"
     assert float(rect.get("x")) == 0 and float(rect.get("width")) == float(with_band.get("viewBox").split()[2])
 
 
@@ -241,3 +242,55 @@ def test_rows_have_air_between_them_so_one_line_does_not_run_into_the_next():
 def test_rows_of_unequal_length_are_refused():
     with pytest.raises(ValueError, match="cells"):
         table([["a", 1], ["b"]])
+
+
+# --- light pages and dark ones ----------------------------------------------
+
+
+def contrast(colour: str, page: str) -> float:
+    """The WCAG contrast ratio of two #rrggbb colours."""
+    def luminance(code: str) -> float:
+        parts = [int(code[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in parts]
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    lighter, darker = sorted((luminance(colour), luminance(page)), reverse=True)
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+@pytest.mark.parametrize("accent", [ACCENT, SECOND_ACCENT])
+def test_an_accent_reads_on_a_white_page_and_on_a_dark_one(accent):
+    assert contrast(accent, "#ffffff") >= 3.8 and contrast(accent, "#1e1e1e") >= 3.8, (
+        "one colour for both pages: no single hue reaches much past 4 on each, and a print red falls near 2 on the dark one"
+    )
+
+
+def test_a_mark_is_large_enough_to_find():
+    svg = parse(sparkline([4, 8, 6, 2], marks=["last"]))
+    radius, height = float(svg.find("s:circle", SVG).get("r")), float(svg.get("viewBox").split()[3])
+    assert 0.10 <= radius / height <= 0.14, "about three pixels across at ordinary type, and never taller than the line's own padding allows"
+    assert all(radius <= y <= height - radius for _, y, _ in marks(parse(sparkline([0, 10], marks=["first", "last"])))), "a mark at an extreme is not cut off"
+
+
+# --- what a notebook and a careless caller meet ------------------------------
+
+
+def test_everything_made_shows_itself_in_a_notebook_as_its_own_markup():
+    line = sparkline([1, 3, 2])
+    for made in (line, tied("6.6"), short_stack(1.0, 0.1, 0.2), prose("Now {line}.", line=line), table([["a", line]])):
+        assert made._repr_html_() == str(made), "a front end shows a cell's last value by calling this"
+
+
+def test_a_brace_that_names_no_part_is_refused_by_name():
+    with pytest.raises(ValueError, match="'line'"):
+        prose("Glucose {line} is {now}.", now="6.6")
+
+
+def test_a_value_that_is_not_a_finite_number_is_refused():
+    for bad in (float("nan"), float("inf")):
+        with pytest.raises(ValueError, match="finite"):
+            sparkline([1.0, bad, 3.0])
+
+
+def test_a_table_with_no_rows_is_refused():
+    with pytest.raises(ValueError, match="no rows"):
+        table([])

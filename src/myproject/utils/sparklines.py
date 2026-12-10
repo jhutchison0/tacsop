@@ -5,22 +5,26 @@ skill describes the moves and this is one way to make them. It needs nothing out
 standard library: a sparkline is a short piece of SVG in the colour of the text around it.
 """
 
+import math
 import re
 from collections.abc import Sequence
 from html import escape
 from string import Formatter
 
 HEIGHT = 100.0  # the drawing's own units: one line of type is 100 high
-PAD = 10.0  # room above, below and beside the line, so a mark at an extreme is not cut off
-DOT = 8.0  # a mark's radius
-BAND_OPACITY = 0.15  # the band is the text's ink at this strength: grey on any background, and light
+PAD = 12.0  # room above, below and beside the line, so a mark at an extreme is not cut off
+DOT = 11.0  # a mark's radius: about three pixels across at ordinary type
+BAND_OPACITY = 0.2  # the band is the text's ink at this strength: grey on a light page and on a dark one
 SHORTEST, LONGEST = 2.0, 14.0  # a line's length in line-heights when the caller names none
 BOUND_SIZE = 0.65  # a short stack's bounds, as a share of the estimate's type size
 
 # The only colours. An accent ties a marked point to the number it stands for and means nothing else:
 # never good or bad. Callers use these names; a notebook or a report types no colour of its own.
-ACCENT = "#a61e2a"  # the first tie: the reading the sentence is about
-SECOND_ACCENT = "#1c6ea4"  # a second tie where the content needs one, such as a line's low and high
+# Each is a middle tone chosen to read on a white page and on a dark one (contrast near 4 on both);
+# a red made for print falls near 2 on a dark page. The line and the band need no such care: they
+# take the text's own ink.
+ACCENT = "#e03e36"  # the first tie: the reading the sentence is about
+SECOND_ACCENT = "#2f7fc1"  # a second tie where the content needs one, such as a line's low and high
 
 
 class Markup(str):
@@ -83,6 +87,8 @@ def sparkline(
     values = list(values)
     if len(values) == 0:
         raise ValueError("no values to draw")
+    if not all(math.isfinite(value) for value in values):
+        raise ValueError("every value must be a finite number; leave a missing reading out, and say so beside the line")
     dots = _positions(values, marks or {})
     least, greatest = scale or (min([*values, *(band or ())]), max([*values, *(band or ())]))
     if not all(least <= value <= greatest for value in values):
@@ -155,6 +161,8 @@ def prose(sentence: str, **parts: object) -> Markup:
         shown.append(escape(literal))
         plain.append(literal)
         if name is not None:
+            if name not in parts:
+                raise ValueError(f"the sentence names {name!r} and no such part was given")
             markup, text = _cell(parts[name], spec or "")
             shown.append(markup)
             plain.append(text)
@@ -167,6 +175,8 @@ def table(rows: Sequence[Sequence[object]], *, header: Sequence[object] | None =
 
     The plain form lines the words and numbers up and leaves out a column that held only graphics.
     """
+    if len(rows) == 0:
+        raise ValueError("no rows to set")
     every = [list(row) for row in ([header] if header else []) + list(rows)]
     if len({len(row) for row in every}) > 1:
         raise ValueError("every row must have the same number of cells")
@@ -176,7 +186,7 @@ def table(rows: Sequence[Sequence[object]], *, header: Sequence[object] | None =
         f'<tr style="border:none;background:none">{"".join(f"<td {bare}>{markup}</td>" for markup, _ in row)}</tr>'
         for row in cells
     )
-    kept = [i for i in range(len(cells[0])) if any(row[i][1] for row in cells)] if cells else []
+    kept = [i for i in range(len(cells[0])) if any(row[i][1] for row in cells)]
     widths = {i: max(len(row[i][1]) for row in cells) for i in kept}
     lines = ["  ".join(row[i][1].ljust(widths[i]) for i in kept).rstrip() for row in cells]
     return _markup(f'<table style="border:none;border-collapse:collapse">{body}</table>', plain="\n".join(lines))

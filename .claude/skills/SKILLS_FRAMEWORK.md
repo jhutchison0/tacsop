@@ -246,11 +246,21 @@ A skill below 1.0.0 that the hub is still testing on itself. It is not in the ro
 
 **Path**: `.claude/skills/writing-tours-and-case-notebooks/SKILL.md` + 6 sidecars (`TOURS.md`, `CASES.md`, `CONFIDENCE.md`, `DISPLAYS.md`, `KIT.md`, `REVIEWING.md`).
 
-**Focus**: The notebooks that show how a repo works, both kinds run by the suite over committed fixtures: a tour walks the main path once, and a case notebook runs the obvious rule beside the repo's, asserts the difference, and says how sure the result is. Version 0.4.0, a draft: rewritten after a rollout to thirteen repos in which reviews found faults the suite could not see, and again on 2026-11-22 so that a claim about a shape is drawn from a display kit.
+**Focus**: The notebooks that show how a repo works, both kinds run by the suite over committed fixtures: a tour walks the main path once, and a case notebook runs the obvious rule beside the repo's, asserts the difference, and says how sure the result is. Version 0.4.1, a draft: rewritten after a rollout to thirteen repos in which reviews found faults the suite could not see, and again on 2026-11-22 so that a claim about a shape is drawn from a display kit.
 
 **Key concepts**: tour for breadth and cases for depth, three levels (arrives, handled, reported), three lenses (construction, validity, scope), the parts of a case, three source kinds with an incident quoting its record, known defects and limits as shapes, a confidence section with five kinds of doubt and one doubt run through to the report, hermetic beyond offline (timezone, hash seed, clock, row order), negation as a floor, a second reader's protocol.
 
 **Use when**: Writing or reviewing a notebook under `notebooks/`, choosing a repo's next notebook, writing the section that says how sure, choosing a display for a notebook section, or briefing an agent to build or review one.
+
+### writing-with-data-graphics (directory form, draft)
+
+**Path**: `.claude/skills/writing-with-data-graphics/SKILL.md` + 1 sidecar (`SPARKLINES.md`).
+
+**Focus**: Writing with sparklines, word-sized graphics, in a sentence, a table or a heading, given that the data, the sentence and its point already exist. One idea (a number gains meaning in its context), a small grammar, and a set of moves taken from Tufte's own examples in place of a rulebook. The name is Tufte's phrase (*Beautiful Evidence*, p. 49). Version 0.1.0, a draft: written on 2026-12-10 from Tufte's online draft of the sparklines chapter, with one worked example in `src/myproject/utils/sparklines.py` and no reviewer yet.
+
+**Key concepts**: noun, number and sparkline; the line, the tie, the band, low and high, the stack, the pile, the close-up in its place, the column, real among random, the short stack for an estimate's bounds, the sentence; recency bias, streak bias and false precision; three questions asked of the result (wordlike, every mark leads to a number, prominent effects convey content); house limits kept apart from Tufte's advice; the helper described and each repo building its own.
+
+**Use when**: A sentence or a table cell states a value whose surroundings would change how a reader takes it, a table of current values goes to a reader who will decide from it, a report claims a streak or a turn, or a repo extends the word-sized helper in its display kit.
 
 ---
 

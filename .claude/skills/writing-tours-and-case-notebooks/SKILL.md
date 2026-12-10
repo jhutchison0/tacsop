@@ -1,7 +1,7 @@
 ---
 name: writing-tours-and-case-notebooks
 description: House rule for the notebooks that show how a repo works. Two kinds, both run by the test suite over committed fixtures. A tour walks the main path once; a case notebook stops where the obvious rule gives a different answer, runs it beside the repo's, and says how sure the result is. Use when writing or reviewing a notebook under notebooks/, choosing what a repo's next notebook should be, or choosing the display for a notebook section.
-version: "0.4.0"
+version: "0.4.1"
 ---
 
 # Writing Tours and Case Notebooks
@@ -12,7 +12,7 @@ Scope, stated once: `shift-left-testing` governs how code is tested, `designing-
 
 **Philosophy**: *Show the data at every level, show the wrong answer beside the right one, and say how sure.*
 
-**Status**: 0.4.0, a draft kept out of propagation. 0.4.0 rewrote `DISPLAYS.md` after the maintainer found the first notebooks drew almost nothing: a claim about a shape is now drawn, from a display kit, with the table beside it. The tour rules rest on thirteen reviewed first tours and three doctrine entries (2026-11-14 to 2026-11-16). The case rules rest on a rollout to thirteen repos on 2026-11-16, each notebook built by one agent and reviewed by another. That rollout changed this skill more than it confirmed it: see "What the Suite Cannot See". The test module stands at 0.7.2.
+**Status**: 0.4.1, a draft kept out of propagation. 0.4.1 changed two display rules on the maintainer's word (2026-12-10): a sentence that holds a graphic is shown once and not printed again as text, and a notebook types no colour. 0.4.0 rewrote `DISPLAYS.md` after the maintainer found the first notebooks drew almost nothing: a claim about a shape is now drawn, from a display kit, with the table beside it. The tour rules rest on thirteen reviewed first tours and three doctrine entries (2026-11-14 to 2026-11-16). The case rules rest on a rollout to thirteen repos on 2026-11-16, each notebook built by one agent and reviewed by another. That rollout changed this skill more than it confirmed it: see "What the Suite Cannot See". The test module stands at 0.7.2.
 
 ## When to Use
 

@@ -1,7 +1,7 @@
 # Session: Writing with Data Graphics
 
 **Date**: 2026-12-10 (Nidhogg)
-**Branch**: topic/sparkline-example, not merged
+**Branch**: topic/sparkline-example, merged to main on the user's word
 **Tags**: #session #doctrine #figures #notebooks
 
 **Documents**: [SKILL.md](../../.claude/skills/writing-with-data-graphics/SKILL.md), [SPARKLINES.md](../../.claude/skills/writing-with-data-graphics/SPARKLINES.md), [DISPLAYS.md](../../.claude/skills/writing-tours-and-case-notebooks/DISPLAYS.md)
@@ -13,7 +13,7 @@
 
 ## Summary
 
-The user asked for a skill given to sparklines and named it with Tufte's phrase, "writing with data graphics" (*Beautiful Evidence*, p. 49). This session wrote the skill as a draft, rewrote it twice on the user's corrections, built a worked example of it test-first, and set four word-sized graphics into the hub's two notebooks. Nothing is merged, and no person has yet seen the notebooks in a front end.
+The user asked for a skill given to sparklines and named it with Tufte's phrase, "writing with data graphics" (*Beautiful Evidence*, p. 49). This session wrote the skill as a draft, rewrote it twice on the user's corrections, built a worked example of it test-first, and set four word-sized graphics into the hub's two notebooks. The user looked at the examples in VS Code in dark mode, said they look great beside Tufte's own, asked for a small tune for a dark page, and then asked for the merge.
 
 ## Key Decisions
 
@@ -25,6 +25,8 @@ The user asked for a skill given to sparklines and named it with Tufte's phrase,
 | The ruling of 2026-11-23 stands, and the hub also holds a worked example | the user | The hub describes the kit and each repo builds its own; an example says "you do not have to, and here is one way". Adoption is optional and improvement is encouraged, with results reported back |
 | A sentence that holds a graphic is shown once, not printed again as text | the user | Printing the plain form beside the rendered one goes against the aim |
 | A notebook types no colour | the user | The one hex value in each notebook had to go. The lead put two named accents in the module; that home is the lead's choice, and config is the alternative if the user wants it |
+| One tune for a dark page, and no options: a larger point, a slightly stronger band, an accent that reads on white and on dark | the user asked and deferred the choice; the lead chose | The print red measured a contrast of 2.26 on VS Code's dark background. The band stays grey: the user offered amber, and the lead kept grey because a hue there is a third colour and would be louder than the one mark the sentence is about |
+| Merge `topic/sparkline-example` to `main` | the user, by asking for the merge after the lead had named the gate | The user's look has happened. The `code-reviewer` pass has not; it is waived for the merge and stays a task |
 | The order of work from here: expand the existing figures, then sparklines in the descriptions, then a notebook on sparklines alone | the user | Reps before the teaching notebook, which will show what to do and what not to do |
 
 ## Work Completed
@@ -35,7 +37,7 @@ Three versions were written. The first was eight kernel rules. The user tested i
 
 **Sources.** The user printed two of Tufte's pages to PDF under `docs/design/hold/`, which git ignores. The lead read the text of both in full and looked at the figures as rendered images. The second page added the short stack, an estimate with its bounds set small beside it, and Tufte's own history of sparklines. Seeing the figures added the pile (nine funds overlapped, one in colour) and the detail that the boxed close-up keeps its ties.
 
-**The worked example.** `src/myproject/utils/sparklines.py`, standard library only, five functions (`sparkline`, `tied`, `short_stack`, `prose`, `table`) and two named colours. Built one move per slice with `tests/unit/test_sparklines.py`, 29 tests that parse the markup and read the geometry back. Not built: the pile, the close-up in its place, real among random, binary rows.
+**The worked example.** `src/myproject/utils/sparklines.py`, standard library only, five functions (`sparkline`, `tied`, `short_stack`, `prose`, `table`) and two named colours. Built one move per slice with `tests/unit/test_sparklines.py`, 36 tests that parse the markup and read the geometry back; the module's lines and branches are all exercised. Not built: the pile, the close-up in its place, real among random, binary rows.
 
 **The notebooks.** Four uses, each with asserts beside it:
 
@@ -45,6 +47,8 @@ Three versions were written. The first was eight kernel rules. The user tested i
 | Cases, case 3 | The textbook formula against the package at 200 rates |
 | Cases, Limit | A share of draws with its 95% bounds as a short stack |
 | Cases, Confidence | River Bend's total across its flood record, in a sentence, with a band from third place's total to the leader's |
+
+**After the first commits.** The dark-page tune changed three constants and two colours, each held by a test: the accents' contrast on a white and a dark page, the mark's size, the band's strength. A test pass prompted by a hook then found the notebook display hook untested and three inputs with poor errors (a sentence naming a part not given, a value that is not finite, a table with no rows); each got a test first and a clear refusal.
 
 **The notebook skill, 0.4.1.** Two display rules changed on the user's word: show the sentence once, and type no colour.
 
@@ -66,11 +70,13 @@ Three versions were written. The first was eight kernel rules. The user tested i
 
 | Claim | State | Evidence |
 |---|---|---|
-| The suite passes with the module, the changed notebooks and both skills | tested | `.venv/bin/pytest -q` printed `723 passed, 1 warning` on the working tree, after the last edit and before this doc's commit |
+| The suite passes with the module, the changed notebooks and both skills | tested | `.venv/bin/pytest -q` printed `730 passed, 1 warning` on the branch's working tree, after the last edit and before the merge |
+| Every line and branch of the module is exercised | tested | A coverage run over `tests/unit/test_sparklines.py` printed 97 statements, 0 missed, 28 branches, 0 partial. One unreachable branch was removed after that run, and the suite was run again |
 | Every quotation in the new skill matches the text of one of the two PDFs, apart from named exceptions | tested | A script compared 67 quoted strings against the extracted text, case ignored, and printed 13 misses: three captions that sit inside figures and were read in the rendered images, the naming phrase from the book, one of the hub's own section names, and eight spans that are code or that the script paired wrongly. Run on the working tree after the last edit to the skill |
 | Neither notebook types a colour | tested | A search of both files for a six-digit hex value and for `RED` printed 0 and 0 for each |
 | The four uses render as markup in a browser | observed | Both notebooks' cells were run, the new cells' displays collected into one page, and the page rendered headless; the lead looked at the image. All 11 marks and 11 tied numbers carry the one accent |
-| The four uses read well in a notebook front end | UNVERIFIED: no person has opened either notebook since the change (gap G21) |
+| The four uses read well in a notebook front end | observed, in part | The user viewed the examples in VS Code in dark mode and said they look great. The user did not say which cells or whether both notebooks were run whole, and the dark-page tune made afterwards is unseen by a person (gap G21) |
+| The tuned accents read on a dark page | observed | The new cells' displays were rendered on VS Code's dark background colour, `#1e1e1e`, and the lead looked at the image; the two accents measure 3.90 and 3.91 there and 4.28 and 4.26 on white |
 | The moves that are not built can be built from their descriptions | UNVERIFIED: the pile, the close-up and real among random are described from Tufte's figures alone |
 | Tufte's "single color, or by a judicious mix of 2 colors" supports the cap of two colours | retracted by the lead | Said to the user from an agent's reading of the page; the page read whole shows the sentence is about four-colour printing. Corrected in the skill and told to the user in the same turn the lead found it |
 | No private term is in the commits this session made | tested | `/pcc` check 7 over the index with this doc staged; the count is in the session's last message, and the list is at the usual path on this machine |
@@ -81,7 +87,7 @@ Overclaims a reviewer caught this session: 0
 
 ## Next Steps
 
-1. The user opens both notebooks in a front end and says what does not read (gap G21). That look and a `code-reviewer` pass are the gate for `topic/sparkline-example`; neither has run, so the branch is not merged.
+1. A `code-reviewer` pass over the module, its tests and the two skills. It was the branch's gate with the user's look, and it was waived for the merge. The user's next look at the notebooks, after the dark-page tune, closes gap G21.
 2. The hub's existing figures against the display skill, the radar chart first. The user asked for this before more sparklines, and this session did not do it.
 3. The pile, the close-up in its place, and an observed run among shuffled ones, test-first.
 4. A notebook given to sparklines alone, with what to do and what not to do.

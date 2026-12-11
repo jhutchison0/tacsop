@@ -53,10 +53,11 @@ Things a writer can do, each from an example of Tufte's. They are a vocabulary, 
 
 ## Against Bias
 
-Three of the moves exist to correct a reader's judgment, which is why this skill matters for decision support.
+Some of the moves exist to correct a reader's judgment, which is why this skill matters for decision support.
 
 - **Recency bias.** A table of current levels gives the newest value all the weight. Tufte: "the year-long daily history reduces *recency bias,* the persistent and widespread over-weighting of recent events in making decisions". The column is the remedy.
 - **Streak bias.** People see clusters, streaks and momentum in random data. Tufte sets the observed sequence above ten random ones built from the same record. His verdict: "Hard to see the difference between real and random." He calls it an interocular trauma test, because the comparison hits the analyst between the eyes at the moment of inference.
+- **The chosen window.** A short history is a choice, and so is the one figure shown of many drawn. Tufte, in his course, of a board deck with two quarters on it: "I'd like to see the last 50 quarters" (course video, 1:13). A sparkline costs a word's width, so the long record is nearly free; give the whole of it, or say what was left out and how many versions were tried.
 - **False precision.** A bare estimate reads as exact. The short stack sets the bounds where the number is, so no reader meets one without the other. Tufte adds the caution that such bounds rest on assumptions "not completely accurate": "independence of observations, models of error, absence of cherry-picking, p-hacking".
 
 ## Three Questions

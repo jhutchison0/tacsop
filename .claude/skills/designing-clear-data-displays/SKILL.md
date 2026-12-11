@@ -1,7 +1,7 @@
 ---
 name: designing-clear-data-displays
 description: House figure style distilled from Edward Tufte's books and course. Eight kernel rules with tests, before/after pairs, and a review protocol for every chart, figure, map, table, or data-bearing layout. Use when drawing or reviewing any data display.
-version: "1.2.0"
+version: "1.2.1"
 ---
 
 # Designing Clear Data Displays
@@ -69,7 +69,7 @@ Show-the-data usually means less ink, and the exceptions are instructive. In `EX
 
 - **Not a persona.** "Draw like Tufte" is the roleplay that design principle 5 forbids. These are named rules with sources and tests, applied like any other schema.
 - **Not a ban on all ink that carries no datum.** Rule 1 keeps Tufte's "within reason". Figure-ground fill that makes the data legible (a panel under light labels on a dark page) is exempt. A caption beside a figure that repeats the figure's words is words and pictures together (Beautiful Evidence, principle 4), not a key.
-- **Not a density floor, and not a licence for empty space.** Tufte's principle is "Maximize data density and the size of the data matrix, within reason" (VDQI p. 168), and his Shrink Principle is "Graphics can be shrunk way down" (p. 169). The skill sets no number for either. It adopts their test under rule 8: a display that shows a summary where the data would fit, or holds a band of space that separates nothing, gets a finding with the redraw that fills it or trims it. A repo's own UX rules can require a less dense display for its readers; state the override.
+- **Not a density floor, and not a licence for empty space.** Tufte's principle is "Maximize data density and the size of the data matrix, within reason" (VDQI p. 168), and his Shrink Principle is "Graphics can be shrunk way down" (p. 169). The skill sets no number for either. It adopts their test under rule 8: a display that shows a summary where the data would fit, or holds a band of space that separates nothing, gets a finding with the redraw that fills it or trims it. A repo's own UX rules can require a less dense display for its readers; state the override, and say who the reader is and what they could not read. "It looks cluttered" and "the audience is busy" point at the design first: Tufte, in his course, "That's a terrible error to make, is to underestimate your audience." (2:46).
 - **Not a sweep.** Adoption re-reviews nothing. A figure a change touches, or a task names, is in scope in full; a display the app still renders is not a record.
 
 ## Sidecar Files
@@ -88,7 +88,7 @@ Loaded on demand when this SKILL.md cites them. Read only the ones relevant to t
 - Edward R. Tufte, *Visual Explanations* (1997). The smallest effective difference.
 - Edward R. Tufte, *Beautiful Evidence* (2006). The six fundamental principles of analytical design; sparklines.
 - Edward R. Tufte, *Seeing with Fresh Eyes* (2020).
-- Edward Tufte's online course (edwardtufte.com/online-course/): fundamental design strategies for all information displays; credibility of a presentation and its presenter; standards of comparison.
+- Edward Tufte's online course (edwardtufte.com/online-course/): fundamental design strategies for all information displays; credibility of a presentation and its presenter; standards of comparison. The course video's captions were read whole on 2026-12-10; before that this entry rested on the course's landing page. The course speaks in absolutes. The hub takes its lessons as recommendations, and where the two differ the rule says so.
 - Distilled here, not transcribed. `RULES.md` lists what each rule rests on and which sources were read.
 - The writing-simple-and-direct skill: the prose-side twin of this skill. Findings about figures are prose and follow its kernel.
 - The writing-tours-and-case-notebooks skill, a draft: its `DISPLAYS.md` says when a notebook's claim is drawn, which display suits which claim and which doubt, and how a kit of tested displays makes a figure cost one call. Its `CONFIDENCE.md` says what a display of doubt must state. This skill says how the ink goes in each of those figures.

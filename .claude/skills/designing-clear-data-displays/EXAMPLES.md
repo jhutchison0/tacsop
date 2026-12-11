@@ -54,20 +54,20 @@ The words beside the picture were never the fault; the numeral was. A caption th
 
 ---
 
-## 3. A truncated axis (rule 5)
+## 3. A truncated history (rule 5)
 
 Two bars: last year 96, this year 100. Effect in the data: 4.2 percent (100 / 96 = 1.042).
 
-**Before** (lie factor 96):
+**Before** (two faults; the lie factor is 96):
 
-> Axis from 95 to 100. Bars 1 unit and 5 units tall. Effect shown: 400 percent (5 / 1 = 5.0). Lie factor: 400 / 4.2 = 96.
+> Axis from 95 to 100. Bars 1 unit and 5 units tall. Effect shown: 400 percent (5 / 1 = 5.0). Lie factor: 400 / 4.2 = 96. Two years shown; the record holds twelve.
 
-**After** (lie factor 1.0):
+**After**:
 
-> Axis from 0. Bars 96 and 100 units tall. Effect shown: 4.2 percent. Lie factor: 1.0. Under the chart: "up 4% on last year".
+> A sentence, since the claim is two numbers: "100 this year, up 4% from 96". Beside it, the twelve years as one line on their own range, the low (88) and the high (104) marked and printed. The reader sees that a move of four is ordinary in this record.
 
-**Rules applied**: 5 (true size), 7 (the axis starts where the reader assumes it does).
-If the 4 percent matters and the full axis makes it hard to see, draw a second panel of the difference itself, labeled as a difference. A zoomed axis presented as the whole is the lie; a panel that says "difference" is not.
+**Rules applied**: 5 (the window, then true size), 6 (compared to what), 7 (the range is printed).
+The cut history misleads more than the cut axis. A zero-based pair of bars repairs the lie factor and still shows two years of twelve. If bars are kept, they start at zero; if the 4 percent matters and is hard to see, draw the difference in its own panel, labeled as a difference.
 
 ---
 

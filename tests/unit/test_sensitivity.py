@@ -224,6 +224,27 @@ class TestMonteCarlo:
         final_weights = {c.name: c.weight for c in scorer._criteria}
         assert original_weights == final_weights
 
+    def test_concentration_sets_how_far_the_draws_stray(self):
+        """Speed at 0.6 wins whenever its drawn weight stays above 0.5."""
+        scorer = _make_scorer(_criterion("speed", 0.6), _criterion("accuracy", 0.4))
+        loose = monte_carlo(scorer, _SPEED_ACCURACY_ALTS, n_samples=2000, seed=3)
+        tight = monte_carlo(
+            scorer, _SPEED_ACCURACY_ALTS, n_samples=2000, seed=3, concentration=500
+        )
+        assert loose["fast"]["1"] < 0.75, "the default spreads over most weightings"
+        assert tight["fast"]["1"] > 0.99, "a high concentration keeps draws near 0.6"
+
+    def test_default_concentration_is_the_number_of_criteria(self):
+        scorer = _three_criterion_scorer()
+        default = monte_carlo(scorer, _THREE_ALTS, n_samples=200, seed=5)
+        named = monte_carlo(scorer, _THREE_ALTS, n_samples=200, seed=5, concentration=3)
+        assert default == named
+
+    @pytest.mark.parametrize("bad", [0, -1.0, float("nan"), float("inf")])
+    def test_concentration_must_be_positive_and_finite(self, bad):
+        with pytest.raises(ValueError, match="concentration"):
+            monte_carlo(_three_criterion_scorer(), _THREE_ALTS, n_samples=10, concentration=bad)
+
 
 # ---------------------------------------------------------------------------
 # scenario_compare

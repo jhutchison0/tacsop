@@ -91,6 +91,15 @@ Left to itself, a line's length is its total rise and fall measured in line-heig
 
 Not built: the pile, the close-up in its place, and real among random. Binary rows are not built either.
 
+**Reported back by the first repo to adopt it** (2026-12-10, eight notebooks, one builder each, nineteen word-sized graphics in all). The module is the same file in both repos but for its first lines.
+
+- **Two features came back.** Values placed unevenly along a line (`at`), which that repo's own first sparkline had, and a line that breaks at a missing value (`None`), which one builder needed and worked around until it existed.
+- **The floor on a line's length rose from two line-heights to four.** A steady rise banked to one in one is a square, and several builders called their lines faint or widened them by hand.
+- **Builders stopped at one to three graphics a notebook**, against a brief that suggested three to six, and each gave reasons: a line that repeated the figure above it, a row that two numbers already said, a stack whose rows were flat. The three questions were used as written.
+- **Exact values take no bounds.** Two notebooks state probabilities or shares that are counted, not drawn. Their builders refused to set a short stack and said in the sentence why none belongs. Only the one notebook with simulated nights gained one.
+- **A sentence moved from text to markup changes its asserts.** An assert that pinned `str(sentence)` now pins its `plain` form.
+- **Still missing**: a tie can sit only on a vertex, so a mean cannot be tied to a line of a distribution; there is no row of discrete counts; and a cell shows one rendered thing, its last line, so a sentence cannot sit in the middle of a cell.
+
 **Where it is used.** The tour draws its four value functions as a stack on one utility scale. The case notebook draws the textbook formula against the package over 200 rates, sets a share with its bounds as a short stack, and sets River Bend's total across its flood record in a sentence, with a band that runs from third place's total to the leader's.
 
 **What the first uses taught.**
@@ -123,8 +132,20 @@ Gap G20 in `docs/gaps.md` holds this. A reader on Tufte's own page reported in 2
 - **Headings.** Tufte lists a headline among the places a sparkline can go. No example exists here.
 - **The printed chapter.** This file quotes the 2004 draft and the comments. The book may word a sentence differently, and only the naming phrase has a page.
 
+## Behind Tufte: Tukey
+
+On p. 50 Tufte credits being "approximately right rather than exactly wrong" to John W. Tukey, "The Technical Tools of Statistics", *The American Statistician* 19 (1965), 23 to 28. The paper is behind a publisher's wall and was not read here, so whether it holds that wording is unchecked. Three things about it are known at second hand, each from a later writer who quotes it.
+
+- **A kit, not a framework.** Tukey asked for "the essential erector-set character of data-analysis techniques, in which a kit of pieces are available for assembly into any of a multitude of analytical schemes" (quoted by McNamara, 2018). That is the hub's ruling on the display kit, sixty years early: small pieces a repo assembles, and no scheme imposed.
+- **The eye is the resource.** "As yet I know of no person or group that is taking nearly adequate advantage of the graphical potentialities of the computer", and in exploration these would be "the data analyst's greatest single resource" (quoted by Few, 2006).
+- **The better-known maxim is from another paper.** "Far better an approximate answer to the right question, which is often vague, than an exact answer to the wrong question, which can always be made precise" is Tukey's "The Future of Data Analysis", *Annals of Mathematical Statistics* 33 (1962), p. 13 by Wikiquote's citation. It says more than Tufte's line does. Tufte's is about precision: a line read to two digits beside a number given to five. Tukey's is about the question: an exact answer is no use if it answers the wrong one.
+
+For a sparkline the two meet. The printed number is the exact answer to "what is it now?". The line is the approximate answer to the question a decision needs, "compared with what it has been?".
+
 ## Source
 
 The maintainer printed the page to PDF on 2026-12-10 and placed it in `docs/design/hold/`, which git ignores. The lead read the whole of its extracted text that day: the chapter draft and every comment Tufte signed. The lead then rendered the pages as images and looked at the figures named in this file: the glucose progression, the stack with its note, the exchange-rate tables, the boxed close-up, both fund tables and the pile, the six lines of one series at six heights, the baseball season, the lumpy and spiky sunspots, the clutter pairs, and the framed and unframed rows. The figures in his comments after 2005 were seen at page size only, too small to read. "When everything is flashing, nothing is flashing" is inside the stack figure and not in the page's text. The random seasons are a live widget and the print does not hold them. A second print, of Tufte's notebooks page, supplied the history of sparklines and the short stacks; its text was read whole and the short-stack figure was read as an image. The naming phrase is not in the online draft at all; it rests on the book, p. 49, on the maintainer's reading.
 
-Still owed: a person with *Beautiful Evidence* open at pp. 46 to 63, giving each quoted sentence its page and noting any that the book words differently.
+From the book, on the maintainer's reading of 2026-12-10: the naming phrase, p. 49; "Placed in the relevant context, a single number gains meaning" and "The most common data display is a noun accompanied by a number", p. 47; "approximately right rather than exactly wrong" with its note to Tukey, p. 50. The Tukey passages are at second hand: Amelia McNamara, "Key attributes of a modern statistical computing tool" (arXiv 1610.00985), and Stephen Few, "The Surest Path to Visual Discovery" (Perceptual Edge), both read as extracted text; the 1962 maxim from Wikiquote's page on Tukey, through a fetch agent.
+
+Still owed: the pages of the other quoted sentences, any the book words differently, and a reading of Tukey's 1965 paper itself.

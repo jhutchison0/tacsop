@@ -36,17 +36,16 @@ Signatures are abridged: every display also takes `title`, `note`, and `colors` 
 | Counts by group | `counts_by_group(draws, *, scale, unit)` | Small multiples, one row per group, every row on one outcome scale and one count scale. A needle per whole-number outcome, as tall as its count and labelled with it. Each row prints the summary below |
 | Region map | `region_map(cells, *, boundaries, point, xlabel, ylabel, same_unit=False)` | `cells` maps `(x, y)` to the name of the answer there. One small mark per solved case at its own inputs, shaded by answer; each answer named once among its marks; each boundary a line computed some other way and named at its end; the fixture ringed. Ticks only where cases were solved |
 | Lines over an input | `lines_over_an_input(xs, series, *, xlabel, ylabel, crossings=None, fixture=None, log=False, scale=None)` | A line per result, named at its right end with its last value, a mark at each solved value, a break where the value is `None`. A thin rule with its words at each crossing; the fixture ringed on every line. With `scale`, the vertical axis is the range the result could take and not the data's own |
-| Word-sized line | `sparkline(values, *, at=None, mark=None)` | SVG markup one text line high, in the colour of the text (`currentColor`), heights in proportion, no axis and no label. `mark` puts a dot at one index |
-| A sentence that holds it | `prose(sentence, **parts)` | Fills the braces in `sentence`. A graphic goes in as markup; anything else is escaped as text. The result has `_repr_html_`, so a notebook shows it as a paragraph, and `__str__` gives the sentence without graphics for a test |
+| Word-sized graphics | `sparkline`, `tied`, `short_stack`, `prose`, `table` | Markup, not a figure, and not part of the kit since 2026-12-10: the `writing-with-data-graphics` skill describes them and the hub's worked example, `src/myproject/utils/sparklines.py`, is one way to make them. The first kit's own `sparkline` and `prose` gave way to it |
 | The product's own diagram | the repo's own | Takes the product's object and calls the product's solver for every mark, so the figure cannot disagree with the product. The first kit has two: a payoff table with best replies underlined and equilibria boxed, and a two-move tree with the path of play heaviest |
 
-The sentence that sets a line inside itself is written this way in a notebook cell:
+The sentence that sets a line inside itself is written this way in a notebook cell, as the cell's last line:
 
 ```python
 prose(
     "As the share goes from {lo} to {hi}, the chance falls from {a} {line} to {b}.",
-    lo=shares[0], hi=shares[-1], a=f"{chance[0]:.3f}", b=f"{chance[-1]:.3f}",
-    line=sparkline(chance, at=shares, mark=shares.index(0.25)),
+    lo=shares[0], hi=shares[-1], a=f"{chance[0]:.3f}", b=tied(f"{chance[-1]:.3f}"),
+    line=sparkline(chance, at=shares, marks=["last"]),
 )
 ```
 

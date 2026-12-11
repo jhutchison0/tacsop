@@ -45,7 +45,7 @@ def test_the_line_is_wordlike_and_all_data():
 
 def test_values_are_spread_evenly_left_to_right():
     xs = [x for x, _ in points(parse(sparkline([1, 2, 3, 4, 5])))]
-    assert xs == sorted(xs) and len({round(b - a, 6) for a, b in zip(xs, xs[1:])}) == 1
+    assert xs == sorted(xs) and len({round(b - a, 6) for a, b in zip(xs, xs[1:], strict=False)}) == 1
 
 
 def test_a_flat_series_draws_a_level_line_and_an_empty_one_is_refused():
@@ -57,7 +57,7 @@ def test_a_flat_series_draws_a_level_line_and_an_empty_one_is_refused():
 
 def test_a_single_value_is_one_vertex_at_the_middle_and_a_band_given_high_first_is_the_same_band():
     (x, y), = points(parse(sparkline([5])))
-    assert (x, y) == (100.0, 50.0), "centred in the shortest line, two line-heights long"
+    assert (x, y) == (200.0, 50.0), "centred in the shortest line, four line-heights long"
     one, other = parse(sparkline([1, 9], band=(2, 6))), parse(sparkline([1, 9], band=(6, 2)))
     assert one.find("s:rect", SVG).attrib == other.find("s:rect", SVG).attrib
 
@@ -160,8 +160,8 @@ def test_the_length_is_the_lines_total_rise_and_fall_so_slopes_average_one_to_on
     assert width(sparkline(up_and_down_three_times)) == 6.0
 
 
-def test_the_length_stays_between_two_and_fourteen_line_heights():
-    assert width(sparkline([1, 2, 3, 4])) == 2.0, "one steady rise would be a square; a word is longer than it is tall"
+def test_the_length_stays_between_four_and_fourteen_line_heights():
+    assert width(sparkline([1, 2, 3, 4])) == 4.0, "one steady rise would be a square; a word is several times longer than it is tall"
     assert width(sparkline([0, 10] * 40)) == 14.0, "Tufte's table gives each line 14 letterspaces"
 
 
@@ -260,14 +260,15 @@ def contrast(colour: str, page: str) -> float:
 @pytest.mark.parametrize("accent", [ACCENT, SECOND_ACCENT])
 def test_an_accent_reads_on_a_white_page_and_on_a_dark_one(accent):
     assert contrast(accent, "#ffffff") >= 3.8 and contrast(accent, "#1e1e1e") >= 3.8, (
-        "one colour for both pages: no single hue reaches much past 4 on each, and a print red falls near 2 on the dark one"
+        "one colour for both pages: no single hue reaches much past 4 on each, "
+        "and a print red falls near 2 on the dark one"
     )
 
 
 def test_a_mark_is_large_enough_to_find():
     svg = parse(sparkline([4, 8, 6, 2], marks=["last"]))
     radius, height = float(svg.find("s:circle", SVG).get("r")), float(svg.get("viewBox").split()[3])
-    assert 0.10 <= radius / height <= 0.14, "about three pixels across at ordinary type, and never taller than the line's own padding allows"
+    assert 0.10 <= radius / height <= 0.14, "about three pixels across at ordinary type, never taller than the line's padding allows"
     assert all(radius <= y <= height - radius for _, y, _ in marks(parse(sparkline([0, 10], marks=["first", "last"])))), "a mark at an extreme is not cut off"
 
 
@@ -294,3 +295,48 @@ def test_a_value_that_is_not_a_finite_number_is_refused():
 def test_a_table_with_no_rows_is_refused():
     with pytest.raises(ValueError, match="no rows"):
         table([])
+
+
+# --- uneven spacing: reported back by the first repo to adopt the example -----
+
+
+def test_values_sit_where_at_puts_them_when_they_are_not_evenly_spaced():
+    xs = [x for x, _ in points(parse(sparkline([3.0, 2.0, 1.0], at=[0.0, 0.1, 1.0], width=4)))]
+    assert abs((xs[1] - xs[0]) / (xs[2] - xs[0]) - 0.1) < 1e-3, "a tenth of the way along the input is a tenth of the way along the line"
+
+
+def test_at_must_give_one_increasing_place_per_value():
+    for bad in ([0.0, 1.0], [0.0, 2.0, 1.0], [0.0, 0.0, 1.0]):
+        with pytest.raises(ValueError, match="increasing place"):
+            sparkline([3.0, 2.0, 1.0], at=bad)
+
+
+# --- a missing value: reported back by the first repo to adopt the example ----
+
+
+def segments(svg: ET.Element) -> list[list[tuple[float, float]]]:
+    return [[tuple(map(float, pair.split(","))) for pair in line.get("points").split()] for line in svg.findall("s:polyline", SVG)]
+
+
+def test_a_missing_value_breaks_the_line_and_keeps_its_place():
+    whole = segments(parse(sparkline([2, 2, 0, -5, -5], scale=(-5, 2), width=4)))[0]
+    left, right = segments(parse(sparkline([2, 2, None, -5, -5], scale=(-5, 2), width=4)))
+    assert left == whole[:2] and right == whole[3:], "the line stops before the gap and starts again after it, where it would have been"
+
+
+def test_the_low_the_high_and_the_length_are_read_from_the_values_that_exist():
+    svg = parse(sparkline([4, 5, None, 8, 2, None, 6, 7], marks={"low": ACCENT, "high": SECOND_ACCENT}))
+    assert len(segments(svg)) == 3 and len(marks(svg)) == 2
+    assert width(sparkline([0, 10, None, 0, 10, 0, 10, 0])) == 5.0, "the jump across a gap is not travel: nothing was drawn there"
+
+
+def test_a_lone_value_between_two_gaps_is_drawn_as_a_point_so_it_is_not_lost():
+    svg = parse(sparkline([1, None, 5, None, 3]))
+    assert len(svg.findall("s:circle", SVG)) == 3 and not svg.findall("s:polyline", SVG)
+
+
+def test_a_mark_on_a_missing_value_and_a_line_of_nothing_are_refused():
+    with pytest.raises(ValueError, match="mark"):
+        sparkline([1, None, 3], marks=[1])
+    with pytest.raises(ValueError, match="no values"):
+        sparkline([None, None])

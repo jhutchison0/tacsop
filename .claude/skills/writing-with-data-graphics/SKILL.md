@@ -16,7 +16,7 @@ Scope, stated once: this skill does not find the data, choose the claim, or writ
 
 ## The Idea
 
-> "Placed in the relevant context, a single number gains meaning."
+> "Placed in the relevant context, a single number gains meaning." (*Beautiful Evidence*, p. 47)
 
 Everything Tufte does in the chapter is that sentence applied again. A number is set beside its history. The history is set against what is normal. The last year is set inside the last five. One row is set among its neighbours. An observed run is set among runs that chance would make. Each move brings the context to where the reader's eye already is, at the size of a word, so the comparison costs nothing.
 
@@ -24,14 +24,14 @@ When a question comes up that nothing here answers, Tufte's own guide is to "mak
 
 ## The Grammar
 
-"The most common data display is a noun accompanied by a number": glucose 6.6. A sparkline is a third part that joins them, and it behaves as a word does.
+"The most common data display is a noun accompanied by a number" (p. 47): glucose 6.6. A sparkline is a third part that joins them, and it behaves as a word does.
 
 - It can go "everywhere a word or number can be: embedded in a sentence, table, headline, map, spreadsheet, graphic".
 - Several can describe one noun, "just as multiple columns of numbers report various measures of performance".
 - Sparklines on a page are arranged as words are: in sentences, in columns, in paragraphs. No frame, no caption, no "Fig. 17-B".
 - It is all data. "Sparklines have a data-ink or data-pixel ratio = 1.0, consisting entirely of data, with no non-data at all." No frame, no tick, no axis.
 - Its scale comes from its neighbours: "sparklines are directly quantified by numbers on or near the sparkline itself".
-- The numbers carry the exact values and the line carries the shape. "The idea is to be approximately right rather than exactly wrong."
+- The numbers carry the exact values and the line carries the shape. "The idea is to be approximately right rather than exactly wrong." (p. 50, where Tufte credits John Tukey; see `SPARKLINES.md`, "Behind Tufte: Tukey")
 
 ## The Moves
 
@@ -94,6 +94,7 @@ Run the display skill's pre-question first: two numbers are a sentence, and a li
 ## References
 
 - Edward R. Tufte, *Beautiful Evidence* (2006), "Sparklines: Intense, Simple, Word-Sized Graphics", pp. 46 to 63. The naming phrase is on p. 49.
+- John W. Tukey, "The Technical Tools of Statistics", *The American Statistician* 19 (1965), 23 to 28, which Tufte cites on p. 50. Not read here; known at second hand.
 - Edward Tufte, "Sparkline theory and practice", edwardtufte.com/notebook/sparkline-theory-and-practice-edward-tufte/ (posted 2004-05-27). His draft of the chapter and his comments through 2015.
 - Edward Tufte, "Sparklines History by Tufte: 1324 to now" and "Displaying estimates +/- error, confidence bounds", two entries on edwardtufte.com/notebook/.
 - The designing-clear-data-displays skill and the writing-simple-and-direct skill: the two this one joins.

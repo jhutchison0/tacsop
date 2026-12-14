@@ -125,7 +125,7 @@ Galileo's first letter on sunspots, dated 4 May 1612 and printed in Rome in 1613
 
 - **A figure cell follows its sentence and holds little else.** Keep the asserts that pin a case in the case's cell; give the figure a short cell of its own with the one or two asserts that say what the figure holds.
 - **The title is the finding, built from the values.** `title=f"Of the {failing} who fail the check, {things} are Things"` cannot drift from the cell. A title typed as a string is a sentence no assert reaches (notebook rule 6), and a title is a claim (the verifying-claims skill).
-- **Set a word-sized graphic in the sentence.** A cell's last line can be a computed sentence with a small line in it: "falls from 1.0 ⟍ to 0.2, which is the prior". The sentence gives the numbers at the line's ends, so the line needs no axis. Print the same sentence as plain text for a reader without a front end.
+- **Set a word-sized graphic in the sentence.** A cell's last line can be a computed sentence with a small line in it: "falls from 1.0 ⟍ to 0.2, which is the prior". The sentence gives the numbers at the line's ends, so the line needs no axis. Show the sentence once, rendered, as the cell's last line. Do not print it a second time as text: a reader would meet the same sentence twice, once whole and once stripped of the graphic it was written for. The plain form exists for a test to pin and for a medium that cannot draw. The `writing-with-data-graphics` skill, a draft, says what the line must carry.
 - **No decoration.** No emoji, no icon, no picture that carries no datum. A word-sized graphic is data at the size of a word.
 
 Shorten the prose a figure replaces. A paragraph that walks through numbers the figure now shows is said twice.
@@ -140,6 +140,7 @@ Grey is the default: ink for the data, grey for what the reader is not following
 - **Never colour alone.** Every coloured mark keeps its label, and the figure still reads printed in black and white: convert a render to grey and check that each coloured group can still be told from its neighbours. This also serves a reader who cannot tell red from green.
 - **No colour for good and bad, rank or mood.** Not red for the naive rule and green for the repo's. Weight and position carry emphasis. A colour means a thing in the story, and a quiet companion line (a prior, a baseline) is grey, which is not a colour.
 - **No colour key.** A colour explained in a legend is an encoded key (display rule 2).
+- **A notebook types no colour.** No hex value and no colour name written in a cell. A colour comes by name from the module that draws: the kit's colours for the things in the story, and for a word-sized graphic the accent that ties a marked point to its number (`ACCENT`, and `SECOND_ACCENT` where a second tie is needed, in the hub's example). The tie's accent means "this number is that point" and nothing else; it counts toward the two.
 
 ## Reference Images
 

@@ -118,18 +118,28 @@ def monte_carlo(
     alternatives: dict[str, dict[str, float]],
     n_samples: int = 1000,
     seed: int | None = None,
+    concentration: float | None = None,
 ) -> dict[str, dict[str, float]]:
     """Sample weight vectors from Dirichlet distribution, score alternatives under each.
 
-    The Dirichlet alpha vector uses the current weights as concentration
-    parameters scaled by the number of criteria, so the distribution clusters
-    near the original weights while still exploring the simplex.
+    The draws are centred on the current weights: alpha = weight * concentration.
+    The concentration is the assumption this analysis rests on, so state it with
+    the result. A drawn weight w has standard deviation
+    sqrt(w * (1 - w) / (concentration + 1)).
+
+    The default, the number of criteria, is wide. With equal weights it is
+    uniform over every weighting: for four criteria, 95% of the draws of a 0.25
+    weight fall between 0.008 and 0.71. It asks "does the winner survive almost
+    any weights?". A concentration near 50 keeps the same weight between about
+    0.14 and 0.38 and asks "does it survive weights near the stated ones?".
 
     Args:
         scorer: Configured MAUTScorer with valid weights and value functions.
         alternatives: Mapping of alternative name to raw_scores dict.
         n_samples: Number of Dirichlet samples to draw. Defaults to 1000.
         seed: Optional random seed for reproducibility. Defaults to None.
+        concentration: How tightly the draws hold to the current weights; larger
+            is tighter. Defaults to the number of criteria.
 
     Returns:
         Rank frequency matrix: {alternative_name: {rank_str: frequency}} where
@@ -138,11 +148,14 @@ def monte_carlo(
         (1 = best).
 
     Raises:
-        ValueError: If the scorer has invalid weights or alternatives is empty.
+        ValueError: If the scorer has invalid weights, alternatives is empty, or
+            concentration is not a positive finite number.
     """
     scorer.validate_weights()
     if not alternatives:
         raise ValueError("No alternatives to rank")
+    if concentration is not None and not (np.isfinite(concentration) and concentration > 0):
+        raise ValueError(f"concentration must be a positive finite number, got {concentration}")
 
     criteria = scorer.criteria
     criterion_names = [c.name for c in criteria]
@@ -151,8 +164,7 @@ def monte_carlo(
     alt_names = list(alternatives.keys())
     n_alts = len(alt_names)
 
-    # Scale alpha so samples cluster near the original weights.
-    alpha = original_weights * n_criteria
+    alpha = original_weights * (n_criteria if concentration is None else concentration)
 
     rng = np.random.default_rng(seed)
     weight_samples = rng.dirichlet(alpha, size=n_samples)

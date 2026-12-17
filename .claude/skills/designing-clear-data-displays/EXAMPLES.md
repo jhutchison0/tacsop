@@ -124,5 +124,6 @@ Rule 1's "within reason" does the work in the last sentence. The panel stands fo
 
 ## See Also
 
+- `MINARD.md`: one long example in place of six short ones. All six principles of analytical design on Minard's 1869 map, then the same reading of a radar chart, redrawn as a table.
 - `RULES.md`: the tests behind each rule applied above.
 - `REVIEWING.md`: turning a before-display into a finding with a redraw.

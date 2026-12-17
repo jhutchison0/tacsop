@@ -50,7 +50,7 @@ A table is a display and answers the same question. Order its rows by the value 
 
 The failure is a figure that cannot be trusted or read on its own: no title, no source, no units, no scale, so the reader guesses at all four. *Beautiful Evidence* principle 5: "Thoroughly describe the evidence. Provide a detailed title, indicate the authors and sponsors, document the data sources, show complete measurement scales, point out relevant issues." Tufte's course teaches "how to assess the credibility of a presentation and its presenter, how to detect cherry-picking, how to reason about alternative explanations" (edwardtufte.com/online-course/). Documentation on the figure is what a reader assesses credibility from.
 
-**Test**: cover the caption and the surrounding page. Can a reader name the units, the scale, the source and its date from the figure alone?
+**Test**: cover the caption and the surrounding page. Can a reader name the units, the scale, the source and its date from the figure alone? Then uncover the caption. Can the reader also name who made the figure, what was done to the data (rows dropped, values filled in, bins, model settings), and where the data or the command that drew it can be found? These three may sit in the caption or the text beside it. Minard put all but the last on the sheet, with the one liberty he took with the data (`MINARD.md`, section 5).
 
 ## 8. Content Counts Most
 
@@ -62,7 +62,14 @@ The failure comes in two forms: a design that spends its budget looking sophisti
 
 ## Scope Notes
 
-*Beautiful Evidence* principles 2 and 3 are in the source and are not in the kernel. Principle 2: "Show causality, mechanism, explanation, systematic structure." Principle 3: "Show multivariate data; that is show more than 1 or 2 variables." Both apply to analytical charts that make a claim, not to a setup diagram or a single-series chart. A reviewer cites principle 2 only where the display claims a cause, and principle 3 only where it carries more than two variables. VDQI ch. 2 (p. 77) states six principles of graphical integrity, carried so: proportionality is rule 5's lie factor; thorough labeling is rules 2 and 7; data variation, not design variation, is rule 5's changing-scale case; in time-series displays of money, deflated and standardized units, cited only where a display shows money over time; dimensions depicted not exceeding dimensions in the data is rule 5's area-for-length case; and context, which Tufte states as "Compared to what?" (p. 74), is rule 6, with the window test under rule 5 as its check.
+*Beautiful Evidence* principles 2 and 3 have no kernel line, and they still bind. Tufte ranks them with the other four. Principle 2: "Show causality, mechanism, explanation, systematic structure." Principle 3: "Show multivariate data; that is show more than 1 or 2 variables."
+
+- **Principle 2** applies to any display that claims a cause or supports a decision, whether or not it uses the word "cause". **Test**: can the reader see what drives the result beside the result? If not, add the driver: the raw measurement and the weight behind a score, the event behind a drop. Then name the part of the result the driver does not reach. A driver drawn beside an outcome looks like its cause, so a display that has only a correlation says so.
+- **Principle 3** applies where a third variable would change how the first two are read. **Test**: name the variable left out that a skeptic would ask for first. If the data hold it and it changes the reading, show it; if they do not hold it, say so beside the figure.
+
+A setup diagram, and a chart that only reports one series, are exempt from both. That limit is the house's, not Tufte's. `MINARD.md` shows all six principles on one map.
+
+VDQI ch. 2 (p. 77) states six principles of graphical integrity, carried so: proportionality is rule 5's lie factor; thorough labeling is rules 2 and 7; data variation, not design variation, is rule 5's changing-scale case; in time-series displays of money, deflated and standardized units, cited only where a display shows money over time; dimensions depicted not exceeding dimensions in the data is rule 5's area-for-length case; and context, which Tufte states as "Compared to what?" (p. 74), is rule 6, with the window test under rule 5 as its check.
 
 ## Sources
 
@@ -79,11 +86,12 @@ What each rule rests on, and how each source was read. "Primary" means Tufte's o
 - Rule 6: *Envisioning Information* p. 67 (secondary: en.wikipedia.org/wiki/Small_multiple); principle 1 (secondary: philogb); the four cognitive tasks (primary: the analytical-design thread, 2002-11-27).
 - Rule 7: principle 5 (secondary: philogb; Barringer paraphrases it as "provide documentation of sources and authority"); the course topic (primary: edwardtufte.com/online-course/).
 - Rule 8: principle 6 (secondary: philogb); "simple design, intense content" (primary: the Feynman-Tufte thread, 2005-03-15); content-driven design (primary: the analytical-design thread, 2002-12-04).
-- Scope notes: principles 2 and 3 (secondary: philogb; Barringer); the six integrity principles, p. 77 (primary: the ch. 2 text; secondary: guypursey.com for the wording, benjaminleroy.github.io for the page).
+- Scope notes: principles 2 and 3 (secondary: philogb; Barringer; their rank beside the other four, and principle 2's reach to policy and intervention: the course video's captions, 2:04 to 2:06); the six integrity principles, p. 77 (primary: the ch. 2 text; secondary: guypursey.com for the wording, benjaminleroy.github.io for the page).
 - The density guardrail: VDQI p. 168 (secondary: guypursey.com with the page; benjaminleroy.github.io).
 
 ## See Also
 
 - `EXAMPLES.md`: every rule above shown in a before/after pair.
+- `MINARD.md`: the six principles of analytical design read through one map, for a person who wants the reasons.
 - `REVIEWING.md`: how these tests become review findings.
 - `SKILL.md`: the kernel, the terms table, and the guardrails (not a persona, not a ban on all non-data ink, not a density floor and not a licence for empty space, not a sweep).

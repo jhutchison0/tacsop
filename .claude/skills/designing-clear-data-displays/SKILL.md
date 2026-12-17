@@ -1,12 +1,14 @@
 ---
 name: designing-clear-data-displays
 description: House figure style distilled from Edward Tufte's books and course. Eight kernel rules with tests, before/after pairs, and a review protocol for every chart, figure, map, table, or data-bearing layout. Use when drawing or reviewing any data display.
-version: "1.2.1"
+version: "1.3.0"
 ---
 
 # Designing Clear Data Displays
 
 House style for data displays. Three goals: figures a reader can use without decoding, ink spent on data rather than decoration, and effects shown at their true size. This SKILL.md is the entry point; expansions, examples, and the review protocol live in sidecar files loaded on demand.
+
+**Draft in 1.3.0**: `MINARD.md`, the tests for causality and multivariate display in `RULES.md` (Scope Notes), and the second half of rule 7's test. Use them, and expect them to change. The eight kernel rules are settled.
 
 Scope, stated once: a repo's UX rules and document schemas define **what** a display must contain. This skill defines **how** the ink goes. Never drop a required element to save ink. Before the eight: count the numbers behind the claim, not behind its summary. Two numbers, a sentence; up to about twenty, a table; more, or a boundary or structure no sorted table shows, a graphic (VDQI pp. 56, 178). A mean of twenty thousand draws is twenty thousand numbers. Where a figure is drawn, print its table beside it.
 
@@ -50,7 +52,7 @@ Eight rules. The ambient copy lives in CLAUDE.md (see `ADOPTION.md`); `RULES.md`
 | Line weight as meaning | A heavier line is a data measure, never a style. | 3 |
 | Levels of detail | A display read once for the overview and again for the fine structure. | 8 |
 | Colour | A distinction at its strongest. Grey is the field; a strong hue is one small spot that names a thing, and imitates it where it can. | 3 |
-| Six principles of analytical design | Comparisons; causality; multivariate data; integration of words and images; documentation; content counts most. | 2, 6, 7, 8 |
+| Six principles of analytical design | Comparisons; causality; multivariate data; integration of words and images; documentation; content counts most. [MINARD.md](MINARD.md) reads one map through all six. | 2, 6, 7, 8; causality and multivariate data in `RULES.md`, Scope Notes |
 
 ### Chartjunk Starter List (rule 1)
 
@@ -78,6 +80,7 @@ Loaded on demand when this SKILL.md cites them. Read only the ones relevant to t
 
 - [RULES.md](RULES.md): each kernel rule expanded with the failure it counters, the mechanism, its source, and the test that catches it. Read before drawing anything, a sparkline included.
 - [EXAMPLES.md](EXAMPLES.md): six generic before/after pairs as specs and sketches, including the pair that grows. Read when a rule feels abstract.
+- [MINARD.md](MINARD.md): an essay, written for a person: Tufte's six principles of analytical design on Minard's map of the 1812 campaign, what we do about each, and one of our own figures read the same way. Read for the reasons behind the rules; an assistant drawing a figure can skip it.
 - [REVIEWING.md](REVIEWING.md): the review protocol for displays: pass order, finding format, severity mapping, what not to flag, mechanical checks. Read by the code reviewer before reviewing any figure.
 - [ADOPTION.md](ADOPTION.md): the CLAUDE.md kernel block, the reviewer checklist line, the index entries, the optional layout probe, and propagation notes. Read once per repo.
 

@@ -43,7 +43,7 @@ Label footprints are measurable in a headless browser: render the page, read eac
 
 ## 5. Propagation
 
-This skill propagates as a bundle (all five files) and applies to every downstream repo without adaptation. The propagation entry should restate the two boundary conditions so consumers do not over-apply the rules:
+This skill propagates as a bundle (the whole directory: six markdown files and the image `MINARD.md` shows) and applies to every downstream repo without adaptation. The propagation entry should restate the two boundary conditions so consumers do not over-apply the rules:
 
 - **Grandfathering**: adoption triggers no sweep. A figure a change touches, or a queued task names, gets the full pass order; a display the app still renders is not a record.
 - **UX rules outrank style**: a repo's own UX or accessibility rules can require a less dense display, a larger label, or a sentence in place of a table. State the override; do not ignore the rule. This skill governs only how the ink goes.

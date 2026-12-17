@@ -188,7 +188,7 @@ These skills are portable to any software project. They contain no project names
 
 ### designing-clear-data-displays (directory form)
 
-**Path**: `.claude/skills/designing-clear-data-displays/SKILL.md` + 4 sidecars (`RULES.md`, `EXAMPLES.md`, `REVIEWING.md`, `ADOPTION.md`).
+**Path**: `.claude/skills/designing-clear-data-displays/SKILL.md` + 5 sidecars (`RULES.md`, `EXAMPLES.md`, `MINARD.md`, `REVIEWING.md`, `ADOPTION.md`) and one image.
 
 **Focus**: House figure style distilled from Edward Tufte's books and course: eight kernel rules with sources and tests, generic before/after pairs, and a review protocol for charts, figures, maps, tables, and data-bearing layouts. The prose skill's twin: that one governs the words, this one governs the ink.
 
@@ -445,6 +445,8 @@ This is why `session-end`, `pcc`, `pci`, `sitrep`, `session-start`, and `task` r
 │   ├── SKILL.md
 │   ├── RULES.md
 │   ├── EXAMPLES.md
+│   ├── MINARD.md
+│   ├── minard_1869.png
 │   ├── REVIEWING.md
 │   └── ADOPTION.md
 │

@@ -1,7 +1,7 @@
 ---
 name: maintaining-the-common-operating-picture
 description: House rule for how a repo knows its own state. Two ideas and eight kernel rules, with the vocabulary (measurement, estimate, projection, horizon, surprise, gap) defined once. Mark every line as a measurement or an estimate; place every line by how it moves. Use when writing or reading any statement about what is true now, before measuring something that may already be measured, when designing a probe or a status report, and when deciding where a fact lives.
-version: "0.1.2"
+version: "0.1.3"
 ---
 
 # Maintaining the Common Operating Picture
@@ -102,6 +102,26 @@ its fastest line, and its slowest line then reads as stale or its fastest reads 
 
 Rules 5 and 6 are what a reader does with the picture: name what it cannot show, and
 consult it before adding to it.
+
+## The false known
+
+"What do we know that is not true?" The question is Chris Quigg's, quoted by Edward Tufte
+(*Seeing with Fresh Eyes*, 2020, p. 47). A gap is what the repo knows it cannot see. A false
+known is the other failure: a line the picture holds, fields and all, that is not true. No
+list of them can be kept, because a false line found is a line superseded. The rules catch
+them one at a time:
+
+| What makes the line false | What catches it |
+|---|---|
+| It was true of the collector's universe and is read as true of the whole system | the universe field (rule 2), and a probe's statement of what it is blind to |
+| It was true when measured and the subject has moved since | motion, horizon and the stale mark (rule 3) |
+| It was a judgment that hardened into a fact | the observation that would prove an estimate wrong (rule 2) |
+| A later measurement contradicts it | the surprise (rule 3), then two disagreeing measurements recorded as a change event (rule 6) |
+
+Rule 4 keeps each caught line in its place with a pointer to what replaced it, so the
+catches stay readable. **OPEN**: nothing yet reads them together, to learn what kind of
+thing a repo tends to believe wrongly. Rule 6 still holds: a hunt for false knowns fires on
+a named cause, never for comfort.
 
 ## Procedure
 

@@ -1,7 +1,7 @@
 ---
 name: verifying-claims
 description: House rule for success claims. Six kernel rules, four claim states (written, tested, deployed, observed), one probe per claim type, and before/after examples. Use before reporting that something passed, landed, synced, exists, or is absent, and when writing or reviewing a session's Claims table.
-version: "1.0.0"
+version: "1.0.1"
 ---
 
 # Verifying Claims
@@ -11,6 +11,8 @@ House rule for saying that work succeeded. It covers each claim a reader will ac
 Scope, stated once: `shift-left-testing` governs how code gets tested. This skill governs what a report may say about the result, in every final message, status report, commit message, review, and session doc. It also covers working narration that acts on an unchecked belief: "that was never built, so I will rebuild it" is a claim.
 
 **Philosophy**: *Claim what the evidence reaches, and show the evidence.*
+
+The question under every rule here is Maira Kalman's: "And what is it you know once you think you know?" Edward Tufte sets it beside his own sentence, that analytical thinking "is about the relationship between evidence and conclusions" (*Seeing with Fresh Eyes*, 2020, p. 47). The four states are our answer: each says how far a piece of evidence reaches, and a claim stops there.
 
 ## When to Use
 

@@ -1,3 +1,7 @@
+---
+description: "Pre-Code Check: the fast pass or fail checklist to run before every push"
+---
+
 # PCC - Pre-Code Check
 
 Run a quick, standardized checklist before pushing code. Same checks every time - muscle memory.

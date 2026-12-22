@@ -1,3 +1,7 @@
+---
+description: "Pre-Code Inspection: a review shaped by what changed, before a merge"
+---
+
 # PCI - Pre-Code Inspection
 
 Context-aware code inspection based on what you changed. The inspection adapts to your commit.

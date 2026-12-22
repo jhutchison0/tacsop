@@ -55,6 +55,8 @@ If the audit log shows persistent violations after the soft mechanism has been i
 - **Temporal vertical-slicing violations**: writing all tests first, then all impl. Both have test partners; the temporal discipline gap is invisible to a name-existence check.
 - Test stubs that exist but contain no assertions.
 - Tests outside `tests/`, or tests that reach the module without importing it by name (a fixture that imports it, an app factory that mounts it). The inference is name match, then import grep, nothing deeper.
+- A package folder that is a symlink to elsewhere in the repository, a package that is a git submodule, and a repository whose root is itself named `src`. The hook judges a file by where git says it sits in its own repository, and in these three that path holds no `src/<package>/`.
+- Files in a repository with no `.claude/` directory. The hook leaves no log where nobody adopted it.
 - Commits made outside Claude Code (CI checks would catch some of these; see `CI.md`).
 - Tests that exist but don't actually test the new code (e.g., a stale `test_foo.py` that doesn't cover the new `foo.bar()` function).
 

@@ -39,6 +39,7 @@ def _repo(tmp_path: Path) -> Path:
     (tmp_path / "src" / "myproject").mkdir(parents=True)
     (tmp_path / "src" / "myproject" / "widgets.py").write_text("def thing():\n    return 1\n")
     (tmp_path / "tests" / "unit").mkdir(parents=True)
+    (tmp_path / ".claude").mkdir()
     return tmp_path
 
 
@@ -257,3 +258,59 @@ def test_a_nested_tree_finds_its_feature_named_partner_under_a_folder_named_src(
     (repo / "tests" / "unit" / "test_feature.py").write_text("from app.ledger import x\n")
     log = _run_hook(repo, repo / "backend" / "src" / "app" / "ledger.py")
     assert "OK_TEST_EXISTS" in log and "MISSING_TEST" not in log
+
+
+def _silent(result):
+    return (result.returncode, result.stdout, result.stderr) == (0, "", "")
+
+
+@pytest.mark.parametrize("name", ["NOTES.md", "__init__.py", "conftest.py", "test_x.py", "x_test.py"])
+def test_a_file_the_hook_skips_leaves_no_trace(tmp_path, name):
+    repo = _repo(tmp_path)
+    (repo / "src" / "myproject" / name).write_text("x = 1\n")
+    assert _silent(_run_hook_result(repo / "src" / "myproject" / name))
+    assert not (repo / ".claude" / "audits").exists()
+
+
+def test_out_of_scope_in_a_checkout_under_src_leaves_no_trace(tmp_path):
+    (tmp_path / "src").mkdir()
+    repo = _repo(tmp_path / "src" / "repo")
+    (repo / "scripts").mkdir()
+    for edited in (repo / "scripts" / "deploy.py", repo / "src" / "solo.py"):
+        edited.write_text("x = 1\n")
+        assert _silent(_run_hook_result(edited))
+    assert not (repo / ".claude" / "audits").exists()
+
+
+def test_a_symlink_under_a_folder_named_src_is_not_a_source_tree(tmp_path):
+    (tmp_path / "src").mkdir()
+    repo = _repo(tmp_path / "real")
+    (repo / "scripts").mkdir()
+    (repo / "scripts" / "deploy.py").write_text("x = 1\n")
+    try:
+        (tmp_path / "src" / "link").symlink_to(repo, target_is_directory=True)
+    except OSError:
+        pytest.skip("this machine cannot create symlinks")
+    assert _run_hook(repo, tmp_path / "src" / "link" / "scripts" / "deploy.py") == ""
+
+
+def test_a_file_outside_any_repository_leaves_no_trace(tmp_path):
+    edited = tmp_path / "src" / "app" / "x.py"
+    edited.parent.mkdir(parents=True)
+    edited.write_text("x = 1\n")
+    assert _silent(_run_hook_result(edited))
+
+
+def test_a_repository_without_claude_code_config_is_left_alone(tmp_path):
+    repo = _repo(tmp_path)
+    (repo / ".claude").rmdir()
+    assert _silent(_run_hook_result(repo / "src" / "myproject" / "widgets.py"))
+    assert not (repo / ".claude").exists()
+
+
+def test_a_source_tree_inside_tests_is_a_fixture(tmp_path):
+    repo = _repo(tmp_path)
+    fixture = repo / "tests" / "fixtures" / "src" / "app" / "x.py"
+    fixture.parent.mkdir(parents=True)
+    fixture.write_text("x = 1\n")
+    assert _run_hook(repo, fixture) == ""

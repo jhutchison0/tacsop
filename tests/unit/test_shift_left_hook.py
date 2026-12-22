@@ -192,3 +192,68 @@ def test_an_inherited_git_dir_does_not_move_the_audit_log(tmp_path, monkeypatch)
     log = _run_hook(repo, repo / "src" / "myproject" / "widgets.py")
     assert "MISSING_TEST" in log
     assert not (other / ".claude").exists()
+
+
+# The hook names no package. A repo cloned from the template renames its package on
+# day one, and a glob that still says `myproject` audits nothing and says nothing.
+
+
+def test_a_renamed_package_is_audited_without_editing_the_hook(tmp_path):
+    repo = _repo(tmp_path)
+    (repo / "src" / "myproject").rename(repo / "src" / "renamed")
+    log = _run_hook(repo, repo / "src" / "renamed" / "widgets.py")
+    assert "MISSING_TEST" in log
+
+
+def test_a_file_directly_under_src_is_not_audited(tmp_path):
+    repo = _repo(tmp_path)
+    (repo / "src" / "setup_helper.py").write_text("x = 1\n")
+    assert _run_hook(repo, repo / "src" / "setup_helper.py") == ""
+
+
+def test_a_checkout_under_a_folder_named_src_is_not_a_source_tree(tmp_path):
+    parent = tmp_path / "src"
+    parent.mkdir()
+    repo = _repo(parent)
+    (repo / "scripts").mkdir()
+    (repo / "scripts" / "deploy.py").write_text("x = 1\n")
+    assert _run_hook(repo, repo / "scripts" / "deploy.py") == ""
+
+
+def test_a_source_tree_below_the_repository_root_is_audited(tmp_path):
+    repo = _repo(tmp_path)
+    nested = repo / "backend" / "src" / "renamed"
+    nested.mkdir(parents=True)
+    (nested / "widgets.py").write_text("x = 1\n")
+    assert "MISSING_TEST" in _run_hook(repo, nested / "widgets.py")
+
+
+def test_a_checkout_reached_through_a_symlink_is_audited(tmp_path):
+    (tmp_path / "real").mkdir()
+    repo = _repo(tmp_path / "real")
+    link = tmp_path / "link"
+    try:
+        link.symlink_to(repo, target_is_directory=True)
+    except OSError:
+        pytest.skip("this account may not create symlinks")
+    assert "MISSING_TEST" in _run_hook(repo, link / "src" / "myproject" / "widgets.py")
+
+
+def test_a_backslash_path_is_audited(tmp_path):
+    # Windows sends file_path with backslashes; every later step has to read the normalized form.
+    repo = _repo(tmp_path)
+    edited = str(repo / "src" / "myproject" / "widgets.py").replace("/", "\\")
+    assert "MISSING_TEST" in _run_hook(repo, edited)
+
+
+def test_a_nested_tree_finds_its_feature_named_partner_under_a_folder_named_src(tmp_path):
+    # The import scan names the module from the path inside the repository; cut at the
+    # first `src/` of the full path instead, it looks for `repo.backend.src.app.x`.
+    parent = tmp_path / "src"
+    parent.mkdir()
+    repo = _repo(parent / "repo")
+    (repo / "backend" / "src" / "app").mkdir(parents=True)
+    (repo / "backend" / "src" / "app" / "ledger.py").write_text("x = 1\n")
+    (repo / "tests" / "unit" / "test_feature.py").write_text("from app.ledger import x\n")
+    log = _run_hook(repo, repo / "backend" / "src" / "app" / "ledger.py")
+    assert "OK_TEST_EXISTS" in log and "MISSING_TEST" not in log

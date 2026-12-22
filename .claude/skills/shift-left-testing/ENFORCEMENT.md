@@ -26,7 +26,7 @@ Layers 1–4 are currently active in this repo. Layer 5 is a candidate for the n
 The PostToolUse hook at `.claude/hooks/post-tool-shift-left-audit.sh` fires after every `Write` or `Edit` tool call. It:
 
 1. Exits silently for tools other than `Write` / `Edit`.
-2. Exits silently for paths outside `src/myproject/**/*.py`.
+2. Exits silently for paths outside `src/<package>/**/*.py`.
 3. Exits silently for `__init__.py`, `conftest.py`, and any file already matching `test_*.py` / `*_test.py`.
 4. Infers the test partner: `tests/**/test_<basename>.py` via `find`; when that misses, any `tests/**/test_*.py` that imports the module (`from pkg.mod import`, `import pkg.mod`, or `from pkg import mod`) counts, so feature-named suites are partners too.
 5. If the test partner does not exist, appends a `MISSING_TEST` line to `.claude/audits/shift-left-violations.log` and prints one JSON object on stdout: `hookSpecificOutput.additionalContext` carries the warning to the agent beside the tool result, and `systemMessage` shows it to the user. Claude never sees stderr from a hook that exits 0 (hooks reference, read 2026-10-22), so the stderr warning the hook wrote from 2026-05-19 to 2026-10-22 reached nobody; every consumer that copied the hook in that window carries the silent form until it adopts this one.
@@ -47,7 +47,7 @@ If the audit log shows persistent violations after the soft mechanism has been i
 ## What the Hook Catches and What It Misses
 
 **Catches**:
-- New production code in `src/myproject/` with no test partner at all.
+- New production code in `src/<package>/` with no test partner at all.
 - Code that has fallen out of sync (test deleted, impl remains).
 - Edits to legacy untested code (surfaces the existing gap without requiring a separate audit pass).
 

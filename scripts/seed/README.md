@@ -17,4 +17,6 @@ claude plugin marketplace add jhutchison0/tacsop --scope project
 claude plugin install sop@tacsop --scope project
 ```
 
+Then run `claude` here once and choose "Yes, I trust this folder". Until you do, Claude ignores this repo's read permission, and a `claude -p` run in its default mode cannot open a skill's extra files.
+
 [CLAUDE.md](CLAUDE.md) says how to update it.

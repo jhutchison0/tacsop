@@ -60,12 +60,20 @@ TAKEN = ("tests", "src", "yaml", "dotenv", "pytest", "hypothesis", "setuptools")
 
 
 def _settings() -> bytes:
-    """Project settings: the plugin, and whatever the hub asks before running."""
+    """Project settings: the plugin, a read of its cache, and whatever the hub asks before running.
+
+    A skill's sidecar files sit in the plugin cache, outside the project. Manual mode asks before reading them,
+    and a `-p` run in its default mode is refused. The rule names the default config folder, so it misses when
+    CLAUDE_CONFIG_DIR moves it.
+    """
     hub = json.loads((HUB / ".claude" / "settings.json").read_text(encoding="utf-8"))
     settings = {
         "extraKnownMarketplaces": {MARKETPLACE: {"source": {"source": "github", "repo": REPO}}},
         "enabledPlugins": {f"{PLUGIN}@{MARKETPLACE}": True},
-        "permissions": {"ask": hub.get("permissions", {}).get("ask", [])},
+        "permissions": {
+            "allow": [f"Read(~/.claude/plugins/cache/{MARKETPLACE}/{PLUGIN}/**)"],
+            "ask": hub.get("permissions", {}).get("ask", []),
+        },
     }
     return (json.dumps(settings, indent=2) + "\n").encode()
 
@@ -141,6 +149,10 @@ Its hooks need jq.
 
   claude plugin marketplace add {REPO} --scope project
   claude plugin install {PLUGIN}@{MARKETPLACE} --scope project
+
+Then run `claude` here once and choose "Yes, I trust this folder". Until you do,
+Claude ignores this repo's read permission, and a `claude -p` run in its default
+mode cannot open a skill's extra files.
 
 To update the plugin later:
 

@@ -117,14 +117,17 @@ def test_no_workflow_copy_and_no_hub_record_travels(new_repo):
         assert names[name].read_bytes() == (ROOT / name).read_bytes()
 
 
-def test_the_settings_take_the_plugin_and_the_hub_ask_rules_only(new_repo):
+def test_the_settings_take_the_plugin_its_cache_read_and_the_hub_ask_rules(new_repo):
     hub = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
     catalog = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
     plugin = f"{catalog['plugins'][0]['name']}@{catalog['name']}"
     assert json.loads((new_repo / ".claude" / "settings.json").read_text(encoding="utf-8")) == {
         "extraKnownMarketplaces": {catalog["name"]: {"source": {"source": "github", "repo": "jhutchison0/tacsop"}}},
         "enabledPlugins": {plugin: True},
-        "permissions": {"ask": hub["permissions"].get("ask", [])},
+        "permissions": {
+            "allow": [f"Read(~/.claude/plugins/cache/{catalog['name']}/{catalog['plugins'][0]['name']}/**)"],
+            "ask": hub["permissions"].get("ask", []),
+        },
     }
 
 
@@ -140,7 +143,7 @@ def test_the_ask_rules_are_read_from_the_hub_when_the_script_runs(tmp_path):
     command = [sys.executable, str(hub / "scripts" / "new_repo.py"), str(tmp_path / "made")]
     subprocess.run(command, check=True, capture_output=True)
     written = json.loads((tmp_path / "made" / ".claude" / "settings.json").read_text(encoding="utf-8"))
-    assert written["permissions"] == {"ask": rules}
+    assert written["permissions"] == {"allow": ["Read(~/.claude/plugins/cache/tacsop/sop/**)"], "ask": rules}
 
 
 def _text(repo: Path, name: str) -> str:
@@ -171,6 +174,17 @@ def test_the_setup_installs_the_plugin_and_names_jq(new_repo, name):
     lines = _text(new_repo, name).splitlines()
     assert [line for line in lines if line in INSTALL] == INSTALL
     assert "`jq`" in _text(new_repo, name)
+
+
+TRUST = ('Then run `claude` here once and choose "Yes, I trust this folder". Until you do, Claude ignores this '
+         "repo's read permission, and a `claude -p` run in its default mode cannot open a skill's extra files.")
+
+
+@pytest.mark.parametrize("place", ["printed steps", "CLAUDE.md", "README.md"])
+def test_the_setup_names_the_trust_step_after_the_install(new_repo, tmp_path, place):
+    # Claude Code ignores a project's allow rule in an untrusted folder.
+    text = _run(str(tmp_path / "tool")).stdout if place == "printed steps" else _text(new_repo, place)
+    assert TRUST in " ".join(text.partition(INSTALL[1])[2].split())
 
 
 def test_the_new_claude_md_names_its_own_documents_and_the_prefixed_commands(new_repo):

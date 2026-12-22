@@ -2,6 +2,8 @@
 
 Sidecar to `SKILL.md`. Five steps, run once per repo. Downstream repos receiving this skill through propagation start here.
 
+A repo on the `sop` plugin already gets the kernel and the reviewer's line from it. Skip steps 1 to 3: a pasted kernel would load twice.
+
 ## 1. CLAUDE.md: The Ambient Kernel
 
 Paste this block as a "Figure Style" section beside "Prose Style" so the kernel loads every session:

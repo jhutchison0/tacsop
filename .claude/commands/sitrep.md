@@ -1,3 +1,7 @@
+---
+description: "Write a status report for teammates and leadership"
+---
+
 # SITREP — Status Report
 
 Generate a team-facing status report summarizing what was built, what was found, and what's next. Unlike `/task brief` (internal task inventory), a SITREP is a narrative outbrief for teammates and leadership.

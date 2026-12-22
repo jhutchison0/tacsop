@@ -21,6 +21,7 @@ BANNED = [
     ".claude/hooks/",
     ".claude/README.md",
     "myproject",
+    "decision_science/",
 ]
 
 # (file, exact substring) -> why the banned path inside it is right in a consumer too.
@@ -89,7 +90,7 @@ def test_allowlist_entry_is_still_used(file, substring):
 
 @shipped
 def test_shipped_file_has_no_link_climbing_out_of_its_folder(path):
-    found = [f"{_name(path)}:{n}" for n, line in _lines(path) if "](../../" in line]
+    found = [f"{_name(path)}:{n}" for n, line in _lines(path) if "](../" in line]
     assert not found, _report("link to the hub's copy of a project file", found)
 
 
@@ -104,14 +105,10 @@ def test_shipped_file_names_only_shipped_skills(path):
 
 
 @pytest.mark.parametrize("agent", AGENTS, ids=[p.stem for p in AGENTS])
-def test_agent_that_names_a_skill_may_open_it(agent):
-    """A `tools:` list without `Skill` stops a subagent from loading any skill."""
-    text = agent.read_text(encoding="utf-8")
-    named = _named(HUB_SKILLS, text)
-    tools = yaml.safe_load(text.split("\n---\n", 1)[0][4:])["tools"]
-    assert not named or "Skill" in [t.strip() for t in tools.split(",")], (
-        f"{_name(agent)} names {', '.join(named)} and its tools line lacks Skill"
-    )
+def test_agent_may_open_a_skill(agent):
+    """The kernel hook tells every agent to follow skills; a `tools:` list without `Skill` stops it from loading one."""
+    tools = yaml.safe_load(agent.read_text(encoding="utf-8").split("\n---\n", 1)[0][4:])["tools"]
+    assert "Skill" in [t.strip() for t in tools.split(",")], f"{_name(agent)}'s tools line lacks Skill"
 
 
 def test_kernels_name_only_shipped_skills():

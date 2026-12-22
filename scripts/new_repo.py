@@ -40,6 +40,25 @@ COPIED = (
 )
 
 
+# Files the new repo gets from scripts/seed/. Listed, so a stray file there cannot travel.
+SEEDED = (
+    ".env.example",
+    "CLAUDE.md",
+    "CONTEXT.md",
+    "LANGUAGE.md",
+    "README.md",
+    "config/project.yaml",
+    "docs/design/pillars.md",
+    "docs/design/roadmap.md",
+    "docs/gaps.md",
+    "docs/tasks.md",
+    "pyproject.toml",
+)
+
+# Folders of the new repo and packages its suite imports: a package of that name would hide them.
+TAKEN = ("tests", "src", "yaml", "dotenv", "pytest", "hypothesis", "setuptools")
+
+
 def _settings() -> bytes:
     """Project settings: the plugin, and whatever the hub asks before running."""
     hub = json.loads((HUB / ".claude" / "settings.json").read_text(encoding="utf-8"))
@@ -62,7 +81,7 @@ def _contents(package: str) -> dict[str, bytes]:
     """Every file of the new repo, by its path there."""
     old, new = TEMPLATE_NAME.encode(), package.encode()
     sources = {path: HUB / path for path in COPIED}
-    sources |= {p.relative_to(SEED).as_posix(): p for p in sorted(SEED.rglob("*")) if p.is_file()}
+    sources |= {path: SEED / path for path in SEEDED}
     files = {
         path.replace(TEMPLATE_NAME, package): source.read_bytes().replace(old, new)
         for path, source in sources.items()
@@ -80,8 +99,7 @@ def _package_name(destination: Path) -> str:
     # Stricter than an identifier: pip refuses a project name that starts or ends with "_".
     if not re.fullmatch(r"[A-Za-z](?:[A-Za-z0-9_]*[A-Za-z0-9])?", name) or keyword.iskeyword(name):
         raise ValueError(f"'{name}' is not a usable package name; rename the folder")
-    # "tests" and "src" are folders of the new repo itself.
-    if name in sys.stdlib_module_names or name in ("tests", "src"):
+    if name in sys.stdlib_module_names or name in TAKEN:
         raise ValueError(f"a package named '{name}' would shadow another '{name}'; rename the folder")
     return name
 
@@ -93,9 +111,11 @@ def seed(destination: Path) -> None:
         destination: A path that does not exist yet, or an empty folder.
 
     Raises:
-        ValueError: The destination is occupied, or its name cannot be a package.
+        ValueError: The destination is occupied or inside this repo, or its name cannot be a package.
     """
     destination = destination.resolve()
+    if destination.is_relative_to(HUB):
+        raise ValueError(f"{destination} is inside {HUB}; choose a folder outside it")
     if destination.exists() and (not destination.is_dir() or any(destination.iterdir())):
         raise ValueError(f"{destination} exists and is not an empty folder")
     # Read everything before the first write, so a missing hub file writes nothing.
@@ -116,6 +136,12 @@ def _next_steps(destination: Path) -> str:
   uv pip install --python .venv -e ".[dev]"
   .venv/bin/pytest
 
+Install the plugin, once in each clone. The repo has no commands, agents, or house style until you do.
+Its hooks need jq.
+
+  claude plugin marketplace add {REPO} --scope project
+  claude plugin install {PLUGIN}@{MARKETPLACE} --scope project
+
 To update the plugin later:
 
   claude plugin marketplace update {MARKETPLACE}
@@ -134,8 +160,10 @@ def main() -> None:
     destination = arguments.destination.resolve()
     try:
         seed(destination)
-    except (OSError, ValueError) as error:
+    except ValueError as error:
         sys.exit(f"new_repo: {error}")
+    except OSError as error:
+        sys.exit(f"new_repo: {error}\nIf a partial copy was written, delete {destination} before you run this again.")
     print(_next_steps(destination))
 
 

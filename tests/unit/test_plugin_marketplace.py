@@ -78,12 +78,46 @@ def test_listed_agent_is_described(path):
 
 
 @pytest.mark.parametrize("path", ENTRY["commands"], ids=[Path(p).stem for p in ENTRY["commands"]])
-def test_listed_command_frontmatter_is_valid_where_present(path):
-    """Frontmatter is optional on a command file: the description defaults to its first line."""
-    assert (ROOT / path).read_text(encoding="utf-8").strip(), f"{path} is empty"
-    data = _frontmatter(ROOT / path)
-    if data is not None:
-        _assert_described(data, path)
+def test_listed_command_is_described(path):
+    """From a plugin, the model's list omits a command with no description, and it cannot run what it cannot see."""
+    _assert_described(_frontmatter(ROOT / path), path)
+
+
+def test_only_the_user_starts_session_end():
+    assert _frontmatter(ROOT / ".claude/commands/session-end.md")["disable-model-invocation"] is True
+
+
+# What ships, written out: each of these faults is silent for a consumer.
+
+SKILLS = {
+    "shift-left-testing", "verifying-claims", "maintaining-the-common-operating-picture",
+    "using-topic-branches", "recording-architecture-decisions", "maintaining-project-context",
+    "maintaining-ubiquitous-language", "traversing-the-knowledge-base", "writing-simple-and-direct",
+    "designing-clear-data-displays",
+}
+
+
+def test_the_skills_and_agents_are_the_ones_decided():
+    assert set(shipped_skills()) == SKILLS
+    assert {Path(p).stem for p in ENTRY["agents"]} == {"test-runner", "code-reviewer", "proposer", "python-prototyper"}
+
+
+def test_the_commit_is_the_version():
+    """A `version` would stop every update until someone changed it (ARMORY D3)."""
+    assert ENTRY["source"] == "./"
+    assert "version" not in ENTRY
+    assert not (ROOT / ".claude-plugin" / "plugin.json").exists()
+
+
+def test_the_audit_hook_sees_every_write_and_edit():
+    (group,) = ENTRY["hooks"]["PostToolUse"]
+    assert group["matcher"] == "Write|Edit"
+    assert [Path(hook["command"]).name for hook in group["hooks"]] == ["post-tool-shift-left-audit.sh"]
+
+
+@pytest.mark.parametrize("event", KERNEL_EVENTS)
+def test_the_kernels_reach_every_session_and_agent(event):
+    assert [set(group) for group in ENTRY["hooks"][event]] == [{"hooks"}]  # no matcher, so no exception
 
 
 def test_every_hub_command_is_listed():
@@ -195,3 +229,12 @@ def test_kernel_hook_is_silent_without_a_claude_md(event, tmp_path):
 @pytest.mark.parametrize("event", ["PreToolUse", "PostToolUse", "UserPromptSubmit", "Stop"])
 def test_kernel_hook_is_silent_for_another_event(event, tmp_path):
     _assert_silent(_run_kernel_hook(event, ROOT, tmp_path))
+
+
+def test_kernel_hook_says_so_when_jq_is_missing(tmp_path):
+    """Both hooks need jq. A silent exit would leave a repo with no house style and no audit."""
+    env = {"PATH": str(tmp_path), "CLAUDE_PLUGIN_ROOT": str(ROOT)}
+    command = [shutil.which("bash"), str(KERNEL_HOOK)]
+    result = subprocess.run(command, input='{"hook_event_name": "SessionStart"}', text=True, capture_output=True, env=env)
+    assert result.returncode == 0
+    assert "jq" in json.loads(result.stdout)["systemMessage"]

@@ -1,3 +1,7 @@
+---
+description: "Load the project context, check health, and review tasks at the start of a session"
+---
+
 # Session Start - Load Context
 
 Load project context and prepare for a new development session.

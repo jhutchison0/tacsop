@@ -12,7 +12,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from scripts.new_repo import COPIED
+from scripts import new_repo as script
+from scripts.new_repo import COPIED, SEEDED
 from tests.shipped import shipped_files
 from tests.unit.test_pcc_reference_integrity import _file_pass
 
@@ -61,6 +62,34 @@ def test_an_occupied_destination_is_refused_untouched(tmp_path, state):
     assert sorted(tmp_path.rglob("*")) == before
 
 
+def test_a_repo_inside_the_hub_is_refused():
+    result = _run(str(ROOT / "my-tool"))
+    assert result.returncode != 0 and "Traceback" not in result.stderr
+    assert not (ROOT / "my-tool").exists()
+
+
+def test_a_write_that_fails_part_way_names_what_it_left(tmp_path, monkeypatch):
+    real, calls = Path.write_bytes, []
+
+    def full_disk(self, data):
+        calls.append(self)
+        if len(calls) > 3:
+            raise OSError("No space left on device")
+        return real(self, data)
+
+    monkeypatch.setattr(Path, "write_bytes", full_disk)
+    monkeypatch.setattr(sys, "argv", ["new_repo.py", str(tmp_path / "tool")])
+    with pytest.raises(SystemExit) as stopped:
+        script.main()
+    assert "No space left" in str(stopped.value) and f"delete {tmp_path / 'tool'}" in str(stopped.value)
+
+
+def test_the_seed_folder_holds_only_the_listed_files():
+    # Whatever sits there would travel: a stray .env is ignored by git, so nothing else would show it.
+    seed = ROOT / "scripts" / "seed"
+    assert sorted(SEEDED) == sorted(p.relative_to(seed).as_posix() for p in seed.rglob("*") if p.is_file())
+
+
 def test_an_empty_folder_is_filled(tmp_path):
     where = tmp_path / "empty"
     where.mkdir()
@@ -68,7 +97,8 @@ def test_an_empty_folder_is_filled(tmp_path):
     assert (where / "src" / "empty").is_dir()
 
 
-@pytest.mark.parametrize("name", ["9lives", "has space", "dot.name", "_lead", "trail_", "café", "class", "logging", "json", "tests", "src"])
+@pytest.mark.parametrize("name", ["9lives", "has space", "dot.name", "_lead", "trail_", "café", "class", "logging", "json", "tests", "src",
+                                  "yaml", "dotenv", "pytest", "hypothesis", "setuptools"])
 def test_a_folder_name_that_cannot_be_a_package_is_refused(tmp_path, name):
     result = _run(str(tmp_path / name))
     assert result.returncode != 0
@@ -126,6 +156,36 @@ def test_the_new_claude_md_leaves_house_style_to_the_plugin(new_repo):
     assert [kernel for kernel in ("Prose", "Figure", "Claim", "Picture") if f"{kernel} Style" in text] == []
     for needed in ("uv venv", "uv pip install --python .venv", "pytest", "config/project.yaml", "`sop` plugin"):
         assert needed in text
+
+
+INSTALL = [
+    "claude plugin marketplace add jhutchison0/tacsop --scope project",
+    "claude plugin install sop@tacsop --scope project",
+]
+UPDATE = ["claude plugin marketplace update tacsop", "claude plugin update sop@tacsop --scope project"]
+
+
+@pytest.mark.parametrize("name", ["CLAUDE.md", "README.md"])
+def test_the_setup_installs_the_plugin_and_names_jq(new_repo, name):
+    # Settings only turn the plugin on. Without the install a clone has no commands, agents, style or audit.
+    lines = _text(new_repo, name).splitlines()
+    assert [line for line in lines if line in INSTALL] == INSTALL
+    assert "`jq`" in _text(new_repo, name)
+
+
+def test_the_new_claude_md_names_its_own_documents_and_the_prefixed_commands(new_repo):
+    text = _text(new_repo, "CLAUDE.md")
+    for name in ("docs/design/pillars.md", "docs/tasks.md", "docs/gaps.md"):
+        assert name in text
+    assert [line for line in text.splitlines() if line in UPDATE] == UPDATE
+    assert re.findall(r"`/(?!sop:)[a-z-]+`", text) == []
+
+
+def test_session_start_finds_the_package_in_a_seeded_repo(new_repo):
+    command = (ROOT / ".claude" / "commands" / "session-start.md").read_text(encoding="utf-8")
+    line = next(line for line in command.splitlines() if line.startswith("pkg="))
+    result = subprocess.run(["bash", "-c", f'{line}\necho "$pkg"'], cwd=new_repo, capture_output=True, text=True)
+    assert result.stdout == "my_new_tool\n"
 
 
 def test_the_glossary_carries_the_hub_banned_words(new_repo):
@@ -194,8 +254,8 @@ def test_success_prints_what_to_run_next(tmp_path):
         "uv venv --managed-python --python 3.12",
         'uv pip install --python .venv -e ".[dev]"',
         ".venv/bin/pytest",
-        "claude plugin marketplace update tacsop",
-        "claude plugin update sop@tacsop --scope project",
+        *INSTALL,
+        *UPDATE,
     ]
     assert [line for line in commands if line in expected] == expected
 

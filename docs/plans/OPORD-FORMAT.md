@@ -97,7 +97,8 @@ all land at once.
 
 ### Coordinating Instructions
 - **Report-immediately conditions**: the CCIR of this operation.
-  Start from the usual escalation paths (agent
+  Start from the escalation paths in the repo's agent roster;
+  without one, use these (agent
   deadlock without evidence, >5 files, destructive operations,
   Critical review findings) and add any operation-specific triggers.
   Always included: **a mid-wave finding that invalidates a wave's

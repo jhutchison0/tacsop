@@ -385,6 +385,21 @@ None new; uses the existing roster. Reviewers write only their report and scratc
 - **2026-12-22, 1a merged** (`1cd4cdc`), reviewed GO-WITH-FIXES (`docs/reviews/20261222_armory_1a_layout_review.md`), every finding applied. Rollback for 1a also needs the reinstall. 1d landed as `efbc8a4`.
 - **2026-12-22, 1e amended again**, from 1b's review: its Standard also covers the four passages in `docs/design/from_template_to_project.md` that tell the reader to edit the hook's path (the file-table row, Step 6, section 4, and the pitfall).
 - **2026-12-22, Wave 1 is done except 1c.** 1b merged as `5933614`, 1f as `e8e04f7`, 1e as `c4b8278`, each reviewed by `code-reviewer`. The exit criterion holds on a fresh clone of local `main`: the README block gives 673 passed and 3 skipped, the package imports from outside its repo, its hook is byte-identical to the hub's, and an untested file logs `MISSING_TEST`. The block clones GitHub, so it works for a reader only once `main` is pushed. 1e's review found that a failed clone ran the block in the reader's own folder; four tests now hold the fix. MOE 3: the files `/session-start` always reads (`CLAUDE.md`, `config/project.yaml`, the task list, the gap register, the command itself, and the newest session doc) come to 101,365 bytes, about 25,300 tokens (est.), under the target of 27,000. Wave 2 waits for the check-in.
+- **2026-12-22, the Wave 1 check-in: the lead's four rulings.** (1) 1c: count on Nidhogg first, which is the next entry. (2) W6: the display skill ships in the plugin, so D2's list of skills that stay out loses "display" and A8's list gains `designing-clear-data-displays`. (3) W14: MOE 1, 2, and 4 are reworded; the wording below replaces the table's. (4) W15: the lead owns every kill-criterion and exit ruling, the session lead owns the measurements behind them, and the lead rules on the freeze again on 2027-01-31 if Wave 3 has not started.
+  - **MOE 1**: files in the pilot's `.claude/{skills,commands,agents,hooks}` plus logged workarounds. Every pilot session writes a line in the override log, "none" included. Target 3 or fewer, read 30 days after the first session and only with at least 10 sessions logged.
+  - **MOE 2**: two commands, `claude plugin marketplace update tacsop` and then `claude plugin update sop@tacsop --scope project`, plus the seeded files by hand. 2c lists those files.
+  - **MOE 4**: two builds of the plugin, with and without the Claim Style section and alike in everything else. The passing margin is set before the run.
+- **2026-12-22, 0c on Nidhogg: A2 is false for the fifteen rules, and 1c is narrowed.** Hub sessions only, because the rules live in the hub's settings: 29 sessions, 521 prompts, mean 17.97, median 3, maximum 226, and 14 sessions over the bar of 3. Muninn agrees: 8 sessions, mean 8.75, maximum 55. The kill-criterion says to narrow the rules first. A3 as corrected would have hidden this: over every project on Nidhogg it reports a mean of 1.55, because 624 sessions of other projects dilute the hub's 29. Any later count is per repo.
+
+  | What would prompt | Nidhogg mean | Sessions over 3 | Maximum | Muninn mean |
+  |---|---|---|---|---|
+  | The fifteen rules of A4 | 17.97 | 14 of 29 | 226 | 8.75 |
+  | Recursive `rm` outside temp folders, broad `git add` and `git commit -a`, and the last row (est.) | 9.86 | 10 of 29 | 125 | 5.25 |
+  | Recursive `rm` outside temp folders, and the last row (est.) | 2.97 | 5 of 29 | 52 | 2.62 |
+  | `git clean`, `mc rm`, `uv cache clean` | 0.17 | 0 of 29 | 2 | 0.88 |
+
+  The rows marked (est.) infer a target from the command's text, and an ask rule cannot exempt a folder, so either would need a `PreToolUse` hook. Subagents raised 432 of the 521. Evidence: a script on standard input to `ssh nidhogg 'python3 -I -'`, which printed counts and wrote nothing; the same script on Muninn.
+- **2026-12-22, 1c ships the last row, on the lead's word.** Four rules, because `git -C <dir> clean` is a spelling of the first (W3) and raises the mean only to 0.21. `tests/unit/test_permission_rules.py` pins the list and records seven commands that still run without asking, recursive `rm` and `git add -A` among them. A6's introduction and W5 no longer apply: no line of the README block prompts. Whether recursive `rm` gets a hook is OVERWATCH's question now, filed in `docs/tasks.md`.
 
 ---
 

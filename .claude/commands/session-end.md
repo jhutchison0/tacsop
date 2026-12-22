@@ -39,7 +39,7 @@ See `/pcc` for the full checklist and output format.
 - Push to the current branch
 
 ## Step 4: Update Task List
-- Read `docs/tasks.md` and update based on this session's work:
+- Read `docs/tasks.md`, and `docs/tasks-parked.md` where the repo keeps one and the session touched a P3 item. Update them based on this session's work:
   - Mark completed tasks with today's date: `- [x] YYYY-MM-DD: Description`, and move them to `docs/tasks-completed.md` where the repo keeps one
   - Add any new tasks discovered during the session; a P3 goes to `docs/tasks-parked.md` where the repo keeps one
   - Move blocked tasks if blockers were resolved

@@ -1,8 +1,8 @@
 """The README's new-repo block, run as a reader would paste it.
 
 Everything before the environment steps runs against a local clone, so the test needs
-no network. The clone holds the last commit, not the working tree. The full block,
-with its install and suite, is run by hand before a release.
+no network; the new repo's suite then runs on this environment. The clone holds the last
+commit, not the working tree, so commit an edit to the block's files before you run this.
 """
 
 import os
@@ -21,17 +21,21 @@ NAME = "my_new_project"
 
 
 def _files_part() -> str:
-    section = (ROOT / "README.md").read_text(encoding="utf-8").split("## Line of Effort 1", 1)[1]
+    section = (ROOT / "README.md").read_text(encoding="utf-8").partition("## Line of Effort 1")[2]
+    if not section or subprocess.run(["git", "-C", str(ROOT), "rev-parse", "-q", "--verify", "HEAD"], capture_output=True).returncode:
+        pytest.skip("this checkout has no new-repo block, or no commit to clone")
     block = re.search(r"^```bash\n(.*?)^```$", section, re.S | re.M).group(1)
-    return block.split("uv venv", 1)[0].replace("https://github.com/jhutchison0/tacsop", str(ROOT))
+    # The block ends in a group; the cut drops its closing parenthesis, so put it back.
+    return (block.split("uv venv", 1)[0] + ")\n").replace("https://github.com/jhutchison0/tacsop", str(ROOT))
 
 
 @pytest.fixture(scope="module")
 def new_repo(tmp_path_factory) -> Path:
     where = tmp_path_factory.mktemp("bootstrap")
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env |= {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "commit.gpgsign", "GIT_CONFIG_VALUE_0": "false"}
     env |= {f"GIT_{who}_{what}": "t@example.invalid" for who in ("AUTHOR", "COMMITTER") for what in ("NAME", "EMAIL")}
-    result = subprocess.run(["bash", "-euo", "pipefail", "-c", _files_part()], cwd=where, env=env, capture_output=True, text=True)
+    result = subprocess.run(["bash", "-c", _files_part()], cwd=where, env=env, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     return where / NAME
 
@@ -68,3 +72,36 @@ def test_the_living_docs_name_no_missing_file(new_repo):
 def test_the_first_commit_holds_everything(new_repo):
     status = subprocess.run(["git", "status", "--porcelain"], cwd=new_repo, capture_output=True, text=True)
     assert (status.returncode, status.stdout) == (0, "")
+
+
+def test_the_new_history_is_its_own(new_repo):
+    def git(*arguments):
+        return subprocess.run(["git", *arguments], cwd=new_repo, capture_output=True, text=True).stdout.strip()
+
+    assert (git("rev-list", "--count", "HEAD"), git("remote")) == ("1", "")
+    assert not (new_repo / "notebooks").exists()
+    assert (new_repo / "docs" / "gaps.md").read_text(encoding="utf-8").count("\n| G") == 1
+    assert (new_repo / "CHANGELOG.md").read_text(encoding="utf-8") == "# Changelog\n"
+
+
+def test_the_new_suite_passes(new_repo):
+    env = os.environ | {"PYTHONPATH": str(new_repo / "src")}
+    command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+    result = subprocess.run(command, cwd=new_repo, env=env, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout[-2000:]
+
+
+@pytest.mark.parametrize("name", [NAME, "", "my-new-project", "_lead"])
+def test_a_block_that_cannot_start_leaves_the_parent_folder_alone(tmp_path, name):
+    # The block deletes .git and rewrites files. Run in the reader's own folder, it destroys their work.
+    (tmp_path / NAME).mkdir()
+    (tmp_path / NAME / "x").write_text("x")
+    (tmp_path / "sibling.py").write_text("import myproject\n")
+    (tmp_path / "README.md").write_text("mine\n")
+    subprocess.run(["git", "init", "-q", "."], cwd=tmp_path, check=True)
+    before = sorted(p.relative_to(tmp_path) for p in tmp_path.rglob("*"))
+    result = subprocess.run(["bash", "-c", _files_part().replace(NAME, name, 1)], cwd=tmp_path, capture_output=True, text=True)
+    assert result.returncode != 0
+    assert sorted(p.relative_to(tmp_path) for p in tmp_path.rglob("*")) == before
+    assert (tmp_path / "README.md").read_text() == "mine\n"
+    assert (tmp_path / "sibling.py").read_text() == "import myproject\n"

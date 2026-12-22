@@ -12,7 +12,7 @@ This template gives you a working Python project scaffold with zero wasted code.
 
 - `src/myproject/` package with utility modules and a decision-science subpackage
 - `pyproject.toml` with optional dependency groups (install only what you need)
-- pytest infrastructure with 192 tests across 9 test files (53% coverage; `fail_under = 50`)
+- pytest infrastructure with unit and integration tests (`fail_under = 50`); `.venv/bin/pytest --co -q | tail -1` gives the count
 - Claude Code workflow: 6 session commands, **5 prepositioned agents** (proposer, code-reviewer, decision-scientist, python-prototyper, test-runner), PCC/PCI quality gates
 - **Doctrine infrastructure**: `LANGUAGE.md` (project glossary), `CONTEXT.md` (one-page project identity), `docs/adr/` (architecture decision records with ADR-0001 as worked example), `docs/session-doc-format.md` (session-doc spec), and a `PostToolUse` audit hook for test-first enforcement
 - Skills Framework v2 with 6 portable Level 0 skills in directory form (shift-left-testing, configuration-management, python-venv-management, maintaining-ubiquitous-language, maintaining-project-context, recording-architecture-decisions)
@@ -34,7 +34,7 @@ Do these steps in order. Every file that needs changing is listed.
 
 Paste the block under "Line of Effort 1" in the [README](../../README.md), with your project's name on its first line. It clones the template, renames the package everywhere, clears the hub's sessions, reviews, plans, tasks, and gaps, makes the first commit, builds `.venv`, and runs the suite. `tests/integration/test_new_repo_block.py` runs its file steps on every suite run here, so the block is the authority and this guide does not repeat it.
 
-The name must be a valid Python identifier, because it becomes the import name: `from newname.utils.logger import get_logger`. The rest of this guide calls it `$NEW`.
+The block says which names work. The name becomes the import name: `from newname.utils.logger import get_logger`. The rest of this guide calls it `$NEW`.
 
 The audit hook needs no edit. It covers any `src/<package>/`.
 
@@ -106,6 +106,7 @@ These files ship as templates. Fill them in now, before they pollute every agent
 | File | Action |
 |---|---|
 | `CONTEXT.md` | Replace every section's body with your project's content. Keep section headings (Identity, Mission, Current State, Constraints, Key Relationships, Reading Order, Distinguishing Table). The Constraints section lists `utils`'s Pillars — replace with yours (see §6). |
+| `CLAUDE.md` | It loads into every session and still describes the template. Rewrite Project Overview and Project Structure for your project. Keep the style kernels and the workflow sections. |
 | `LANGUAGE.md` | Delete the example sections (Decision Science, Agent Framework, Escalation Ladder, Governance & Propagation, Workflow Artifacts). Add 3–5 terms your project actually uses. Structure stays: bold term, one-line definition, `_Avoid:_` synonyms when ambiguity exists. |
 | `docs/adr/0001-directory-form-mandatory-for-new-skills.md` | Update the `Decision-maker(s)` field to name your team. The decision itself carries over because you are adopting Skills Framework v2. |
 | `docs/design/pillars.md` | Either fill in this template stub with your project's actual pillars OR delete it and rely on `CONTEXT.md` + `config/project.yaml` `design_pillars:` as the canonical home (recommended; less duplication). |
@@ -271,7 +272,7 @@ These ship as templates and become yours by filling in, not by deleting. Removin
 | `LANGUAGE.md` | Replace with your project's domain terms. See §3. |
 | `docs/adr/` (with ADR-FORMAT.md and ADR-0001) | Keep. Update ADR-0001's Decision-maker(s). Add new ADRs as warranted. |
 | `.claude/skills/` (entire tree) | Keep intact (`cp -r`). Level 0 skills are universal — do not modify. Add Level 1 skills as your domain requires. |
-| `.claude/hooks/post-tool-shift-left-audit.sh` | Keep. **Substitute the path glob** (see §4). |
+| `.claude/hooks/post-tool-shift-left-audit.sh` | Keep unedited. It covers any `src/<package>/` (see §4). |
 | `.claude/settings.json` | Keep. The hook configuration is already correct; do not remove the `hooks` block. |
 | `docs/session-doc-format.md` | Keep. Format spec referenced by `.claude/commands/session-end.md`. |
 
@@ -301,7 +302,7 @@ One caveat: the `Formatter.converter` assignment is a global mutation that affec
 
 **`parallel.py`** — Keep if you need multiprocessing. Two patterns: producer-consumer for heterogeneous tasks, starmap for homogeneous batch work. Well-designed default worker counts. Drop it if your workload is single-threaded.
 
-**`weights.py`** — Keep if you're doing multi-criteria decision analysis or ranking. Three weighting methods (SMARTER, rank reciprocal, rank sum) with tie handling. Requires `numpy` + `pandas` (`pip install -e ".[weights]"`). Drop it if you're not doing MCDA work.
+**`weights.py`** — Keep if you're doing multi-criteria decision analysis or ranking. Three weighting methods (SMARTER, rank reciprocal, rank sum) with tie handling. Requires `numpy` + `pandas` (`uv pip install --python .venv -e ".[weights]"`). Drop it if you're not doing MCDA work.
 
 **`excel.py`** — Keep if you're generating Excel reports. Handles DataFrame-to-table formatting cleanly. Requires `pandas`, `openpyxl`, `xlsxwriter`. Drop it if you're not generating Excel files.
 
@@ -313,9 +314,9 @@ One caveat: the `Formatter.converter` assignment is a global mutation that affec
 
 To drop the subpackage cleanly:
 1. `rm -rf src/<yourpkg>/decision_science/`
-2. `rm tests/unit/test_value_functions.py tests/unit/test_scorer.py tests/unit/test_sensitivity.py tests/unit/test_visualization.py tests/integration/test_decision_science_e2e.py`
+2. `rm tests/unit/test_value_functions.py tests/unit/test_scorer.py tests/unit/test_sensitivity.py tests/unit/test_visualization.py tests/unit/test_from_yaml_properties.py tests/integration/test_decision_science_e2e.py`
 3. Remove `decision-science` from the `[project.optional-dependencies]` table in `pyproject.toml`, and remove `numpy` from the base `dependencies` list (it can move to the `weights` extra if you keep `weights.py`).
-4. Delete `.claude/agents/decision-scientist.md`, `.claude/teams/decision-science.md`, and the corresponding rows in `.claude/README.md`.
+4. Delete `.claude/agents/decision-scientist.md`, `.claude/teams/decision-science.md`, and the corresponding rows in `.claude/README.md`. Then take both paths out of the two lists in `tests/unit/test_pcc_private_terms.py` that name them, or two of its tests fail.
 5. Update CLAUDE.md's agent table to drop `decision-scientist`.
 
 ### Consider removing
@@ -541,7 +542,7 @@ The PostToolUse audit hook (§4) fires after every `Write`/`Edit` to `src/<yourp
 
 ### The pattern to follow
 
-The template ships with 192 tests across 9 test files (8 unit + 1 integration). Key patterns:
+The template ships with unit and integration tests under `tests/`. Key patterns:
 
 - Tests are in `tests/unit/` for unit tests, `tests/integration/` for integration tests
 - Test file names match module names: `test_math_utils.py` tests `math_utils.py`
@@ -701,7 +702,7 @@ No GitHub Actions workflow exists. Tests run locally but not on push or PR.
 
 ### Informational: README and CHANGELOG are template stubs
 
-The template ships with a working README.md and CHANGELOG.md describing the `utils` project. Rewrite both for your project on Day 1.
+The README's block leaves a one-line `README.md` and an empty `CHANGELOG.md`. Write the README on Day 1.
 
 ---
 

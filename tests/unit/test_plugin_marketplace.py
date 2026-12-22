@@ -113,6 +113,14 @@ def test_registered_hook_script_exists_and_is_executable(event, command):
     assert os.access(script, os.X_OK), f"{script.relative_to(ROOT)} is not executable"
 
 
+def test_git_records_every_hook_as_executable():
+    """A consumer gets git's mode, not this checkout's: with core.fileMode off, chmod alone never lands."""
+    listing = subprocess.run(["git", "ls-files", "-s", ".claude/hooks"], cwd=ROOT, capture_output=True, text=True)
+    if listing.returncode or not listing.stdout:
+        pytest.skip("not a git checkout that tracks the hooks")
+    assert [line for line in listing.stdout.splitlines() if not line.startswith("100755 ")] == []
+
+
 @pytest.mark.parametrize("event", KERNEL_EVENTS)
 def test_kernel_hook_is_registered_for(event):
     assert any(e == event and KERNEL_HOOK.name in c for e, c in HOOK_COMMANDS)

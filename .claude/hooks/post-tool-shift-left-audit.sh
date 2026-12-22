@@ -2,7 +2,8 @@
 # PostToolUse audit for shift-left-testing discipline.
 #
 # Fires after every Write or Edit tool call. Never blocks the tool call.
-# Logs evidence of test-partner presence for new production code in src/myproject/.
+# Logs evidence of test-partner presence for new production code in src/<package>/.
+# It names no package, so a repo that renames its package keeps the audit.
 # See .claude/skills/shift-left-testing/ENFORCEMENT.md for rationale and gradient.
 #
 # Invariant: this script exits 0 on every path. A PostToolUse hook cannot undo
@@ -39,12 +40,13 @@ case "$tool_name" in
     *) exit 0 ;;
 esac
 
-# Only files under src/myproject/ are audited. Other paths (docs/, config/,
-# tests/ themselves, .claude/, scripts/) are out of scope — they don't need
+# Only files under src/<package>/ are audited. Other paths (docs/, config/,
+# tests/ themselves, .claude/, scripts/) are out of scope: they don't need
 # a test partner. `*` in case patterns matches across slashes, so this also
-# catches files in subdirectories like src/myproject/sub/foo.py.
+# catches files in subdirectories like src/<package>/sub/foo.py. It is a cheap
+# first cut on the full path; the check on $prefix below decides.
 case "$file_path" in
-    */src/myproject/*.py) ;;
+    */src/*/*.py) ;;
     *) exit 0 ;;
 esac
 
@@ -69,6 +71,15 @@ if [ -z "${project_root:-}" ]; then
     exit 0
 fi
 
+# Match inside the repository only: a checkout under ~/src/ is not a source tree.
+# The prefix is the file's directory as git spells it from the root, with a
+# trailing slash, so a symlink or a Windows drive letter cannot change it.
+prefix="/$(cd "$(dirname "$file_path")" 2>/dev/null && git rev-parse --show-prefix 2>/dev/null)"
+case "$prefix" in
+    */src/?*) ;;
+    *) exit 0 ;;
+esac
+
 audit_dir="$project_root/.claude/audits"
 audit_log="$audit_dir/shift-left-violations.log"
 mkdir -p "$audit_dir" 2>/dev/null
@@ -86,11 +97,10 @@ test_partners=$(find "$project_root/tests" -name "test_${module_basename}.py" 2>
 # suites log MISSING_TEST for every edit to a shared module: 27 false
 # positives in one downstream wave (stx-server, 2026-08-26, commit 62f20a1).
 if [ -z "$test_partners" ]; then
-    module_rel="${file_path#"$project_root"/src/}"    # myproject/domain/ledger.py
-    [ "$module_rel" = "$file_path" ] && module_rel="${file_path#*/src/}"   # path not under the root as git spells it
+    module_rel="${prefix#*/src/}$basename"            # mypackage/domain/ledger.py
     module_dotted="${module_rel%.py}"
-    module_dotted="${module_dotted//\//.}"           # myproject.domain.ledger
-    module_parent="${module_dotted%.*}"               # myproject.domain
+    module_dotted="${module_dotted//\//.}"           # mypackage.domain.ledger
+    module_parent="${module_dotted%.*}"               # mypackage.domain
     module_leaf="${module_dotted##*.}"                # ledger
     module_re="(src\\.)?${module_dotted//./\\.}"        # dots are literal in the ERE below; a test may import with the src. prefix
     parent_re="(src\\.)?${module_parent//./\\.}"

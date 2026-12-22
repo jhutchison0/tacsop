@@ -62,9 +62,10 @@ git status --short
 # Extension bound is {2,8}, not {2,4}: a 4-cap truncates .geojson/.service/.shtml
 # and then reports the truncated path as MISSING against a file that exists.
 # The task list is scanned from its first line, so the ## Focus section above
-# ## Active is covered; ## Completed and below are records and are not.
+# ## Active is covered; ## Completed and below are records and are not. Parked
+# items are open work, so docs/tasks-parked.md is scanned where a repo keeps one.
 { cat CLAUDE.md CONTEXT.md README.md LANGUAGE.md .claude/README.md 2>/dev/null; \
-  sed -n '1,/^## Completed/p' docs/tasks.md; } \
+  sed -n '1,/^## Completed/p' docs/tasks.md; cat docs/tasks-parked.md 2>/dev/null; } \
   | grep -oE '(docs|src|tests|config|scripts|\.claude|\.github)/[A-Za-z0-9_./-]+\.[A-Za-z0-9]{2,8}' \
   | grep -vE '^\.claude/(upstream-update\.md|upstream-lesson\.md|audits/)' \
   | sort -u | while read -r p; do [ -e "$p" ] || echo "MISSING: $p"; done

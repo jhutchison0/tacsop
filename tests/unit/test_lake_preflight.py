@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "scripts"
 
 import lake_preflight  # noqa: E402
 
-from src.myproject.utils.machine import Machine  # noqa: E402
+from myproject.utils.machine import Machine  # noqa: E402
 
 # --- fixtures ---
 

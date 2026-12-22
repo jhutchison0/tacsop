@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from src.myproject.utils.machine import Machine, resolve_machine
+from myproject.utils.machine import Machine, resolve_machine
 
 REFERENCE = "lakehouse"
 

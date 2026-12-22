@@ -12,7 +12,7 @@ Run from your downstream repo root:
     python scripts/adopt_doctrine.py [--upstream PATH] [--package NAME] [--dry-run] [--yes]
 
 Default --upstream is ~/projects/github/tacsop/. Default --package auto-detects
-from src/<pkg>/ if exactly one subdir exists; otherwise required.
+from src/<pkg>/ if exactly one package directory exists; otherwise required.
 """
 
 import argparse
@@ -69,13 +69,15 @@ class DetectionError(RuntimeError):
 def _detect_package(downstream_root: Path) -> str:
     """Auto-detect the downstream package name from src/<pkg>/.
 
-    Returns the name of the single subdirectory under src/. Raises DetectionError
-    if src/ is missing, contains no subdirectories, or contains more than one.
+    Returns the name of the single package directory under src/. A directory counts
+    if its name is a valid identifier other than __pycache__, so build leftovers
+    such as <pkg>.egg-info are ignored. Raises DetectionError if src/ is missing,
+    contains no package directory, or contains more than one.
     """
     src = downstream_root / "src"
     if not src.is_dir():
         raise DetectionError(f"no src/ directory at {src}")
-    subdirs = [p for p in src.iterdir() if p.is_dir()]
+    subdirs = [p for p in src.iterdir() if p.is_dir() and p.name.isidentifier() and p.name != "__pycache__"]
     if not subdirs:
         raise DetectionError(f"no src/<pkg>/ subdirectory found under {src}")
     if len(subdirs) > 1:

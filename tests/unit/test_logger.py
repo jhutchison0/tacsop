@@ -7,7 +7,7 @@ import zoneinfo
 
 import pytest
 
-from src.myproject.utils.logger import LoggerSetup, VisualConsoleHandler, get_logger
+from myproject.utils.logger import LoggerSetup, VisualConsoleHandler, get_logger
 
 
 class _TTYStream(io.StringIO):
@@ -116,7 +116,7 @@ class TestTimezoneFallback:
         def boom(_name):
             raise zoneinfo.ZoneInfoNotFoundError("simulated missing tzdata")
 
-        monkeypatch.setattr("src.myproject.utils.logger.ZoneInfo", boom)
+        monkeypatch.setattr("myproject.utils.logger.ZoneInfo", boom)
 
         # Must NOT raise — the except clause should catch
         # ZoneInfoNotFoundError just like ImportError / ValueError.

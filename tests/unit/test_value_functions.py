@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from src.myproject.decision_science.value_functions import (
+from myproject.decision_science.value_functions import (
     exponential,
     gaussian,
     linear,

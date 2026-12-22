@@ -24,7 +24,7 @@ import pytest
 NOTEBOOK_DIR = Path(__file__).resolve().parent.parent.parent / "notebooks"
 NOTEBOOKS = sorted(p for p in NOTEBOOK_DIR.rglob("*.ipynb") if ".ipynb_checkpoints" not in p.parts)
 DRAWING_LIBRARIES = ("matplotlib", "pylab", "plotly", "seaborn", "altair", "bokeh", "plotnine", "holoviews", "hvplot", "pygal")
-PACKAGE = "src.myproject.decision_science"  # the package the tour walks, as its cells import it; any figure comes from it
+PACKAGE = "myproject.decision_science"  # the package the tour walks, as its cells import it; any figure comes from it
 DISPLAY_NEEDS = "matplotlib"  # the optional dependency PACKAGE draws with; None where the tour draws nothing
 OWN_DATA_GUARDS = ("MY_MODEL", "MY_ALTERNATIVES")  # the names the own-data cell sets, each committed as None
 

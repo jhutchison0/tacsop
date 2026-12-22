@@ -273,7 +273,7 @@ These ship as templates and become yours by filling in, not by deleting. Removin
 | `docs/adr/` (with ADR-FORMAT.md and ADR-0001) | Keep. Update ADR-0001's Decision-maker(s). Add new ADRs as warranted. |
 | `.claude/skills/` (entire tree) | Keep intact (`cp -r`). Level 0 skills are universal — do not modify. Add Level 1 skills as your domain requires. |
 | `.claude/hooks/post-tool-shift-left-audit.sh` | Keep unedited. It covers any `src/<package>/` (see §4). |
-| `.claude/settings.json` | Keep. The hook configuration is already correct; do not remove the `hooks` block. |
+| `.claude/settings.json` | Keep. The hook configuration is already correct; do not remove the `hooks` block. The `ask` rules stop for you before `git clean`, `mc rm`, and `uv cache clean`; `tests/unit/test_permission_rules.py` pins them, so change both together. |
 | `docs/session-doc-format.md` | Keep. Format spec referenced by `.claude/commands/session-end.md`. |
 
 ### Standards (follow everywhere)

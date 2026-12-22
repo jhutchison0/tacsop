@@ -16,6 +16,12 @@
       "Bash(kill:*)",
       "Skill(update-config)"
     ],
+    "ask": [
+      "Bash(git clean*)",
+      "Bash(git -C * clean*)",
+      "Bash(mc rm*)",
+      "Bash(uv cache clean*)"
+    ],
     "deny": [],
     "defaultMode": "acceptEdits",
     "additionalDirectories": [

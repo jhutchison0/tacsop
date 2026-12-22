@@ -38,7 +38,7 @@ grep -rln "$(basename <path>)" --include="*.md" . | grep -v ".venv"
 
 **4. Why does this exist?** Chase the path between two docs from both ends: outbound links from A, backlinks to B, meet in the middle. Doctrine entries cite session docs; session docs cite reviews; reviews cite the evidence.
 
-**5. Integrity: do the references still resolve?** `/pcc` check 5 runs this over the orientation surfaces (CLAUDE.md, CONTEXT.md, README.md, LANGUAGE.md, `.claude/README.md`, and `docs/tasks.md` above its Completed section, the Focus included). Expected output: empty. Any MISSING line is a finding: record the check's count in the session doc, and a nonzero count fires the build trigger below.
+**5. Integrity: do the references still resolve?** `/pcc` check 5 runs this over the orientation surfaces (CLAUDE.md, CONTEXT.md, README.md, LANGUAGE.md, `.claude/README.md`, `docs/tasks.md` above its Completed section, the Focus included, and `docs/tasks-parked.md` where a repo keeps one). Expected output: empty. Any MISSING line is a finding: record the check's count in the session doc, and a nonzero count fires the build trigger below.
 
 Check 5 has three blind spots, listed in `.claude/commands/pcc.md` under the check: it cannot
 see directory references, it resolves every path against the repo root, and a missing surface

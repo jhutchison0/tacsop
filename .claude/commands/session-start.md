@@ -48,6 +48,8 @@ Read `docs/tasks.md` and report:
 - Any stale tasks (no update in 3+ sessions)
 - Suggest which active tasks align with today's work
 
+Where the repo keeps `docs/tasks-parked.md` (open P3 items) and `docs/tasks-completed.md`, do not read them here. Count the parked items with `grep -c '^- \[ \]' docs/tasks-parked.md`.
+
 ## Step 3.6: Check Upstream Doctrine Updates
 
 Check if `.claude/upstream-update.md` exists. If it does:

@@ -9,7 +9,7 @@ Generate a team-facing status report summarizing what was built, what was found,
 Read ALL of these to build the report:
 
 1. `config/project.yaml` — version and phase (identity), and `lessons_learned` if the repo keeps one
-2. `docs/tasks.md` — the `## Focus` section (the campaign's order), active and pending items, and the defects KNOWN ISSUES reports
+2. `docs/tasks.md` — the `## Focus` section (the campaign's order), active and pending items, and the defects KNOWN ISSUES reports; also `docs/tasks-parked.md` where the repo keeps one, for open defects ranked P3
 3. `docs/gaps.md` — open gaps: what nobody can see yet, and the decision each one blocks
 4. Newest file in `docs/sessions/` by name (`ls docs/sessions/*.md | sort | tail -1`; on a date with two docs, both) — last session details
 5. `git log --oneline -10` — recent commit messages

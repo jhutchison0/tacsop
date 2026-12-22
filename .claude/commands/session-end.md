@@ -40,8 +40,8 @@ See `/pcc` for the full checklist and output format.
 
 ## Step 4: Update Task List
 - Read `docs/tasks.md` and update based on this session's work:
-  - Mark completed tasks with today's date: `- [x] YYYY-MM-DD: Description`
-  - Add any new tasks discovered during the session
+  - Mark completed tasks with today's date: `- [x] YYYY-MM-DD: Description`, and move them to `docs/tasks-completed.md` where the repo keeps one
+  - Add any new tasks discovered during the session; a P3 goes to `docs/tasks-parked.md` where the repo keeps one
   - Move blocked tasks if blockers were resolved
   - Flag any tasks that should be promoted (use the `/task promote` escalation ladder)
 - Run `/task brief` mentally — does the backbrief make sense?

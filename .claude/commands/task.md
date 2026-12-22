@@ -9,7 +9,7 @@ Manage the project task list and escalate work items through the planning framew
 Read the current task file and the user's request, then take the appropriate action.
 
 **Current tasks**:
-Read `docs/tasks.md` to see all current tasks.
+Read `docs/tasks.md` to see all current tasks. A repo may keep two more files beside it: `docs/tasks-parked.md` for open P3 items and `docs/tasks-completed.md` for the record. Where they exist, a P3 item and a finished item go there, not into a section of `docs/tasks.md`.
 
 **User's request**: $ARGUMENTS
 
@@ -21,15 +21,16 @@ Interpret the user's arguments as one of these actions:
 - Add to the appropriate section (Active, or under a plan heading if specified)
 - Assign a priority: `P1` (do now), `P2` (do soon), `P3` (backlog)
 - If no priority given, default to `P2`
+- A `P3` goes to `docs/tasks-parked.md` where the repo keeps one
 - Format: `- [ ] [P2] Description — owner: unassigned`
 
 ### `list` or no arguments — Show current tasks
 - Read and display `docs/tasks.md`
-- Summarize: X active, Y blocked, Z completed recently
+- Summarize: X active, Y blocked, Z completed recently, and the count of parked items by `grep -c '^- \[ \]' docs/tasks-parked.md`
 - Flag any tasks that look stale (no update in 3+ sessions)
 
 ### `done <task description or number>` — Complete a task
-- Move from Active/Blocked to Completed with today's date
+- Move from Active/Blocked, or from the parked file, to Completed (`docs/tasks-completed.md` where the repo keeps one) with today's date
 - Format: `- [x] 2026-03-12: Description`
 
 ### `block <task> — <reason>` — Mark a task as blocked
@@ -164,6 +165,6 @@ RECOMMENDATIONS:
 
 ## File Location
 
-Task list: `docs/tasks.md`
+Task list: `docs/tasks.md`, with `docs/tasks-parked.md` and `docs/tasks-completed.md` where the repo keeps them
 
 If the file doesn't exist, create it with the initial template structure.

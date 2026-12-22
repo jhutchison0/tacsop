@@ -157,7 +157,7 @@ tacsop/
 │   ├── reviews/                  # Agent review reports
 │   ├── sessions/                 # Session documentation
 │   ├── gaps.md                   # Gap register
-│   └── tasks.md                  # Task list, Focus section at its head
+│   └── tasks.md                  # Task list, Focus section at its head; P3 and done items in tasks-parked.md, tasks-completed.md
 ├── .claude/
 │   ├── README.md                 # Agent roster, teams, scope matrix: the authoritative list
 │   ├── agents/                   # One file per agent

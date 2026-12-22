@@ -109,6 +109,8 @@ source .venv/bin/activate           # Activate before working
 .venv/bin/pytest                    # Run tests without activating
 ```
 
+A worktree needs its own `.venv`. On one shared with another checkout, pytest and the notebooks use the worktree's code, and `python -m`, `python -c`, and `scripts/` silently use the other checkout's; set `PYTHONPATH=src` for those.
+
 uv venvs do not bundle pip. Run every package operation from the project root as `uv pip <command> --python .venv ...`; never `sudo pip`, never system pip. Name the target every time: a `VIRTUAL_ENV` inherited from another repo's shell outranks the project's `.venv`, and a bare `uv pip install` lands there.
 
 ## Quick Commands

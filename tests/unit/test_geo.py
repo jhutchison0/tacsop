@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from src.myproject.utils.geo import EARTH_RADIUS_KM, get_bearing, get_distance
+from myproject.utils.geo import EARTH_RADIUS_KM, get_bearing, get_distance
 
 
 class TestGetDistance:

@@ -33,7 +33,7 @@ A config-driven repo reads the root from YAML in production and passes it in. Te
 
 ```toml
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = [".", "src"]
 addopts = ["-p", "tests.isolation"]
 ```
 
@@ -96,7 +96,7 @@ Do not write `with pytest.raises(OSError): shutil.rmtree("/data/x")`. On a box w
 ## Adopting Downstream
 
 1. Copy `tests/isolation.py` and `tests/unit/test_isolation.py`. The plugin needs `tests` importable as a package (`tests/__init__.py`). The test file is the registration canary: with the plugin unregistered, its catch tests fail.
-2. Add `"-p", "tests.isolation"` to `addopts` in `[tool.pytest.ini_options]`, beside `pythonpath = ["."]`. Add `"-p", "pytester"` too; the canary's fresh-project tests need it. Remove any `pytest_plugins` line for it from `conftest.py`.
+2. Add `"-p", "tests.isolation"` to `addopts` in `[tool.pytest.ini_options]`, beside `pythonpath = [".", "src"]`. Add `"-p", "pytester"` too; the canary's fresh-project tests need it. Remove any `pytest_plugins` line for it from `conftest.py`.
 3. Run the suite with and without `CI=true`, then read `.claude/audits/isolation-tripwire.log`. Each line is a test reaching the real world (fix the test: pass the root in) or a directory that belongs in `isolation_allow`.
 4. Check that `.claude/audits/` is gitignored. The shift-left audit hook already needs it.
 

@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from src.myproject.utils import gaps
+from myproject.utils import gaps
 
 REPO = gaps.REGISTER.parents[1]
 

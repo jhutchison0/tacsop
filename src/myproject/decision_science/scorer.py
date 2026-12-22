@@ -8,7 +8,7 @@ from typing import Callable
 
 import yaml
 
-from src.myproject.decision_science import value_functions as vf
+from myproject.decision_science import value_functions as vf
 
 
 @dataclass

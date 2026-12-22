@@ -1,14 +1,14 @@
 """Decision science utilities: MAUT scoring, value functions, sensitivity analysis, and visualization."""
 
-from src.myproject.decision_science.scorer import Criterion, DecisionResult, MAUTScorer, dominance_check
-from src.myproject.decision_science.sensitivity import (
+from myproject.decision_science.scorer import Criterion, DecisionResult, MAUTScorer, dominance_check
+from myproject.decision_science.sensitivity import (
     RobustnessReport,
     monte_carlo,
     one_at_a_time,
     robustness_report,
     scenario_compare,
 )
-from src.myproject.decision_science.value_functions import (
+from myproject.decision_science.value_functions import (
     exponential,
     gaussian,
     linear,
@@ -17,7 +17,7 @@ from src.myproject.decision_science.value_functions import (
     piecewise_linear,
     step,
 )
-from src.myproject.decision_science.visualization import (
+from myproject.decision_science.visualization import (
     passage_chart,
     radar_chart,
     rank_stability_heatmap,

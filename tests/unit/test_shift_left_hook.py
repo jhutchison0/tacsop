@@ -138,7 +138,7 @@ def test_without_jq_the_hook_is_silent(tmp_path):
         "import myproject.widgets\n",
         "from myproject import widgets\n",
         "from myproject import thing, widgets\n",
-        # Tests in a repo laid out like the template import with the src. prefix
+        # Tests in a repo laid out like the template before 2026-12-22 import with the src. prefix
         # (agent-eval, 2026-10-06: 53 such imports, 0 bare, so the fallback never fired).
         "from src.myproject.widgets import thing\n",
         "import src.myproject.widgets\n",

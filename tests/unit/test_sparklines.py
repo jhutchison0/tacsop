@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
-from src.myproject.utils.sparklines import ACCENT, SECOND_ACCENT, prose, short_stack, sparkline, table, tied
+from myproject.utils.sparklines import ACCENT, SECOND_ACCENT, prose, short_stack, sparkline, table, tied
 
 SVG = {"s": "http://www.w3.org/2000/svg"}
 

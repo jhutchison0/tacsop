@@ -1,3 +1,8 @@
+---
+description: Close the session with checks, commit, push, task list, session doc
+disable-model-invocation: true
+---
+
 # Session End Workflow
 
 Guide me through ending this development session properly.

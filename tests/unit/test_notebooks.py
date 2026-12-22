@@ -120,7 +120,7 @@ def test_every_code_cell_runs_in_order_over_the_committed_fixtures(path, monkeyp
         pytest.importorskip(DISPLAY_NEEDS)  # a skip here means no cell ran: keep it installed where the suite runs
         monkeypatch.setenv("MPLBACKEND", "Agg")  # no window, if a cell is the first to import matplotlib
     monkeypatch.chdir(NOTEBOOK_DIR)
-    monkeypatch.syspath_prepend(str(NOTEBOOK_DIR))  # restores sys.path after the cells insert the repo root
+    monkeypatch.syspath_prepend(str(NOTEBOOK_DIR))  # restores sys.path after the cells insert the repo's src/
     namespace: dict = {"__name__": "__main__"}
     try:
         for number, cell in enumerate(cells(path, "code")):

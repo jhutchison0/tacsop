@@ -69,15 +69,14 @@ class DetectionError(RuntimeError):
 def _detect_package(downstream_root: Path) -> str:
     """Auto-detect the downstream package name from src/<pkg>/.
 
-    Returns the name of the single package directory under src/. A directory counts
-    if its name is a valid identifier other than __pycache__, so build leftovers
-    such as <pkg>.egg-info are ignored. Raises DetectionError if src/ is missing,
+    Returns the name of the single package directory under src/. Build leftovers
+    (<pkg>.egg-info, __pycache__) and hidden directories are not packages. Raises DetectionError if src/ is missing,
     contains no package directory, or contains more than one.
     """
     src = downstream_root / "src"
     if not src.is_dir():
         raise DetectionError(f"no src/ directory at {src}")
-    subdirs = [p for p in src.iterdir() if p.is_dir() and p.name.isidentifier() and p.name != "__pycache__"]
+    subdirs = [p for p in src.iterdir() if p.is_dir() and not p.name.startswith((".", "__")) and p.suffix not in {".egg-info", ".dist-info"}]
     if not subdirs:
         raise DetectionError(f"no src/<pkg>/ subdirectory found under {src}")
     if len(subdirs) > 1:

@@ -43,7 +43,9 @@ pytest tests/unit/test_lake_preflight.py
 ```
 
 It imports `resolve_machine` from the repo's own package. Fix that import to
-match the local package name; nothing else is repo-specific.
+match the local package name; nothing else is repo-specific. If your
+repo imports its package as `src.<pkg>`, write `src.<pkg>.utils.machine`;
+the hub has imported by the bare name since 2026-12-22.
 
 Skip this step for a read-only consumer. A preflight nobody runs is worse than
 none, because it looks like coverage.

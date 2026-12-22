@@ -46,6 +46,12 @@ class TestDetectPackage:
             (downstream / "src" / name).mkdir(parents=True)
         assert adopt_doctrine._detect_package(downstream) == "myrepo"
 
+    def test_a_hyphenated_directory_beside_another_is_not_guessed_away(self, downstream):
+        for name in ("my-tool", "assets"):
+            (downstream / "src" / name).mkdir(parents=True)
+        with pytest.raises(adopt_doctrine.DetectionError, match="multiple"):
+            adopt_doctrine._detect_package(downstream)
+
     def test_src_with_only_build_leftovers_raises(self, downstream):
         for name in ("myrepo.egg-info", "__pycache__"):
             (downstream / "src" / name).mkdir(parents=True)

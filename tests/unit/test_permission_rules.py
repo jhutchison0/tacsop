@@ -5,7 +5,9 @@ rules were counted over 29 past hub sessions on one machine: a mean of 18 prompt
 session, against a bar of 3. These four come to 0.21.
 
 ``prompts`` models Claude Code's matching: split a command on shell operators, then
-match each part against a rule where ``*`` is any text. It is close, not identical.
+match each part against a rule where ``*`` is any text. It is close, not identical:
+Claude Code also strips leading wrappers such as ``timeout``, and does not split inside
+quotes, so a pass here on the "no rule stops" side is the weaker of the two.
 """
 
 import json
@@ -61,6 +63,11 @@ def test_an_ordinary_command_does_not(command):
     assert not prompts(command)
 
 
+def test_a_known_false_alarm_asks_anyway():
+    """The ``-C`` rule reads "clean" anywhere after the folder. Asking once too often is the safe side."""
+    assert prompts("git -C sub commit -m 'Tidy: clean up logs'")
+
+
 @pytest.mark.parametrize(
     "command",
     [
@@ -70,9 +77,12 @@ def test_an_ordinary_command_does_not(command):
         "mc rb --force alias/bucket",
         "uv cache prune",
         "/usr/bin/git clean -fdx",
+        "git -c a.b=c clean -fd",  # a global flag first
+        "bash -c 'git clean -fdx'",  # inside another program
+        "ssh host 'mc rm --recursive --force alias/bucket'",  # on another host
         "find . -delete",
     ],
 )
-def test_a_known_gap_still_runs_without_asking(command):
+def test_no_rule_stops_a_known_gap(command):
     """Not a wish: a record. A rule that closes one of these moves its line up."""
     assert not prompts(command)

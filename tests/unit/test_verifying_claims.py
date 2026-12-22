@@ -214,7 +214,7 @@ def test_skill_is_registered():
 
 def test_reviewer_checks_claims_for_evidence():
     line = _reviewer_line()
-    assert "`.claude/skills/verifying-claims/SKILL.md`" in line
+    assert "the verifying-claims skill" in line
     assert "`Evidence:`" in line
     assert "`UNVERIFIED: <blocker>`" in line
     assert "refutes" in line

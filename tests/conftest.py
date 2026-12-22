@@ -4,7 +4,7 @@ import os
 
 from hypothesis import settings
 
-# Property-test profiles (see .claude/skills/shift-left-testing/PROPERTY-BASED.md):
+# Property-test profiles (see the shift-left-testing skill's PROPERTY-BASED.md):
 # fast search in the inner loop, deeper search in CI. GitHub Actions sets CI=true,
 # so the switch needs no workflow configuration.
 settings.register_profile("dev", max_examples=50)

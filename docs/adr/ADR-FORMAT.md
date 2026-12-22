@@ -1,6 +1,6 @@
 # ADR Format
 
-This is the template for Architecture Decision Records in this repo. ADRs live in `docs/adr/NNNN-slug.md`. See the [`recording-architecture-decisions`](../../.claude/skills/recording-architecture-decisions/SKILL.md) skill for when to write one.
+This is the template for Architecture Decision Records in this repo. ADRs live in `docs/adr/NNNN-slug.md`. See the recording-architecture-decisions skill for when to write one.
 
 The triple filter at the top of every ADR is the **gate**, not a formality. If any of the three boxes is unchecked, the decision does not warrant an ADR; document it elsewhere (commit message, session doc, design doc, inline comment).
 
@@ -118,4 +118,4 @@ ADRs are **append-only**. Once accepted, do not edit content. To change a decisi
 
 - Matt Pocock, [`mattpocock/skills/skills/engineering/grill-with-docs/ADR-FORMAT.md`](https://github.com/mattpocock/skills) — the triple filter, adopted verbatim.
 - Michael Nygard, "Documenting Architecture Decisions" (2011) — the original ADR pattern.
-- This project's [`recording-architecture-decisions` skill](../../.claude/skills/recording-architecture-decisions/SKILL.md) — when to invoke.
+- The recording-architecture-decisions skill — when to invoke.

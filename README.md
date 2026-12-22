@@ -31,6 +31,8 @@ mv src/myproject "src/$NEW"
 rm -r notebooks tests/unit/test_notebooks.py tests/unit/test_case_notebooks.py \
   tests/unit/test_notebook_module_port.py tests/unit/test_case_notebook_module_port.py \
   tests/integration/test_new_repo_block.py
+rm -r .claude-plugin scripts/new_repo.py scripts/seed tests/shipped.py tests/unit/test_new_repo.py \
+  tests/unit/test_plugin_marketplace.py tests/unit/test_shipped_text.py tests/integration/test_new_repo_suite.py
 rm docs/sessions/*.md docs/reviews/*.md docs/tasks-parked.md docs/tasks-completed.md
 find docs/plans -name '*.md' ! -name '*-FORMAT.md' -delete
 echo "# $NEW" > README.md

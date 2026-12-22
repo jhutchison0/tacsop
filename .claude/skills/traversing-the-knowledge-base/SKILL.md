@@ -40,7 +40,7 @@ grep -rln "$(basename <path>)" --include="*.md" . | grep -v ".venv"
 
 **5. Integrity: do the references still resolve?** `/pcc` check 5 runs this over the orientation surfaces (CLAUDE.md, CONTEXT.md, README.md, LANGUAGE.md, `.claude/README.md`, `docs/tasks.md` above its Completed section, the Focus included, and `docs/tasks-parked.md` where a repo keeps one). Expected output: empty. Any MISSING line is a finding: record the check's count in the session doc, and a nonzero count fires the build trigger below.
 
-Check 5 has three blind spots, listed in `.claude/commands/pcc.md` under the check: it cannot
+Check 5 has three blind spots, listed in `/pcc` under the check: it cannot
 see directory references, it resolves every path against the repo root, and a missing surface
 costs coverage silently. A zero is clean only within those. Two foreign-corpus runs
 (`contract-knowledge-graph` 2026-08-21, `aar_ai_pipeline` 2026-08-22) found all three.
@@ -72,6 +72,6 @@ Outcomes at window close, full matrix, no undefined cells:
 | | M3 >= 1 (verified) | M3 = 0 |
 |---|---|---|
 | **M1 >= 3/5** | Keep; candidate doctrine entry next cycle | Read but not load-bearing: extend the window 3 sessions; if still M3 = 0, drop the evidence-line requirement and keep the recipes as reference |
-| **M1 < 3/5** | Value shown, uptake weak: one escalation rung (orientation pointer in `/session-start`) | Retire-or-escalate decision per the gradient philosophy in `.claude/skills/shift-left-testing/ENFORCEMENT.md` |
+| **M1 < 3/5** | Value shown, uptake weak: one escalation rung (orientation pointer in `/session-start`) | Retire-or-escalate decision per the gradient philosophy in the shift-left-testing skill's `ENFORCEMENT.md` |
 
 No cell triggers automatically; each outcome is a recorded human decision in `docs/tasks.md`.

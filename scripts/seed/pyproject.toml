@@ -1,0 +1,43 @@
+[build-system]
+# setuptools>=77 is the floor for PEP 639 SPDX license expressions.
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "myproject"
+version = "0.1.0"
+description = "TODO: one line on what this does"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
+    # Windows ships no time zone data, and the logger names a zone.
+    "tzdata; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "hypothesis>=6.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
+addopts = ["-p", "tests.isolation", "-p", "pytester"]  # isolation: no test may delete or connect outside its sandbox
+
+[tool.coverage.run]
+source = ["src/myproject"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 50
+exclude_lines = [
+    "if __name__",
+    "pragma: no cover",
+]

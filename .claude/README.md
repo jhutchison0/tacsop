@@ -33,6 +33,9 @@ This directory contains agent definitions, team templates, slash commands, and s
 │   ├── sitrep.md          # /sitrep — narrative status report
 │   ├── pcc.md             # /pcc — pre-commit check
 │   └── pci.md             # /pci — pre-code inspection
+├── hooks/                 # Shell hooks
+│   ├── post-tool-shift-left-audit.sh  # logs source written without a test
+│   └── session-start-kernels.sh       # sends the style kernels to repos on the `sop` plugin; not registered here
 └── skills/                # Reusable procedural knowledge
     ├── SKILLS_FRAMEWORK.md
     │

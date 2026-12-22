@@ -1,3 +1,7 @@
+---
+description: "Manage the task list, and promote work to a TCS, CONOP, or OPORD"
+---
+
 # Task — Project Work Tracker
 
 Manage the project task list and escalate work items through the planning framework.

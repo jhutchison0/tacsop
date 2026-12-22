@@ -148,7 +148,7 @@ tacsop/
 │   └── decision_science/         # MAUT scorer, value functions, sensitivity, visualization
 ├── config/
 │   └── project.yaml              # Project identity, pillars, machines, phases
-├── scripts/                      # Doctrine propagation and adoption, lake preflight
+├── scripts/                      # Doctrine propagation and adoption, new_repo.py and its seed/, lake preflight
 ├── tests/                        # pytest suites: unit/, integration/, fixtures/, isolation.py
 ├── docs/
 │   ├── adr/                      # Architecture decision records
@@ -163,8 +163,9 @@ tacsop/
 │   ├── agents/                   # One file per agent
 │   ├── teams/                    # Team composition templates
 │   ├── commands/                 # Slash commands (Workflow Commands below)
-│   ├── hooks/                    # PostToolUse shift-left audit hook
+│   ├── hooks/                    # Shift-left audit hook; kernel hook for repos on the `sop` plugin
 │   └── skills/                   # Level 0 skills in directory form; SKILLS_FRAMEWORK.md indexes them
+├── .claude-plugin/               # marketplace.json: what the `sop` plugin ships
 ├── CONTEXT.md                    # One-page project narrative
 ├── LANGUAGE.md                   # Glossary and the banned-word list
 ├── pyproject.toml

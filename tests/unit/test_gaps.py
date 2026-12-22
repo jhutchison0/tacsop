@@ -28,6 +28,8 @@ def test_the_repo_register_holds_rule_5():
     assert gaps.problems(gaps.REGISTER.read_text()) == []
 
 
+# A repo that takes its commands from the plugin holds no copy to check.
+@pytest.mark.skipif(not (REPO / ".claude" / "commands").is_dir(), reason="no command files in this repo")
 @pytest.mark.parametrize("command", ["session-end.md", "sitrep.md"])
 def test_known_unknowns_live_only_in_the_register(command):
     # The config's known_issues list was the register's predecessor; two homes

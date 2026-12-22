@@ -4,9 +4,12 @@
 **Date**: 2026-12-22
 **Type**: Code review (gate surface, CONOP WHETSTONE D4)
 
-**Verdict: GO-WITH-FIXES.** The hook does what task 1b asks: a renamed package keeps its audit, and a checkout under a folder named `src` logs nothing for its `scripts/`. It exited 0 on all 57 hostile and scope cases and printed nothing or one JSON object on each. There are no Critical findings. Six Warnings follow. The first is the same silent failure this task set out to remove: a repo that widens the path filter the way our own doc says now gets no audit and no message.
+**Verdict: GO**, after the fixes in `39cfdc3` and `c7e8d8a`. See "Fixes confirmed" at the end. Everything between here and there is the first pass, kept as written.
+
+**First-pass verdict: GO-WITH-FIXES.** The hook does what task 1b asks: a renamed package keeps its audit, and a checkout under a folder named `src` logs nothing for its `scripts/`. It exited 0 on all 57 hostile and scope cases and printed nothing or one JSON object on each. There are no Critical findings. Six Warnings follow. The first is the same silent failure this task set out to remove: a repo that widens the path filter the way our own doc says now gets no audit and no message.
 
 **Scope**: commits `8885b86` (`[gate]`, the hook) and `d3ed74f` (`[test]`, seven tests and two skill files) on `topic/armory-hook`. Commit `43996b4` (task 1a) has another reviewer.
+**Hashes**: the branch was rebased after the first pass. `8885b86` is now `2237e95` and `d3ed74f` is now `902d913`; task 1a is `ef3daea` and `9578f61`. The hook is unchanged by the rebase, and the hook's test file differs by one comment. The first pass below cites the old hashes.
 **Method**: a scratch clone with its own `.venv`. "Old" is the hook at `43996b4`; "new" is the hook at `d3ed74f`. Each probe fed both hooks the same JSON on stdin. bash 5.1.16, jq 1.6, git 2.34.1, Linux.
 
 ## Critical
@@ -239,3 +242,74 @@ The log line format, the JSON object, the log path, and the exit code are unchan
 ## Verdict
 
 **GO-WITH-FIXES.** Before the merge: W1, W2, and W3's comment in a `[gate]` commit, then W4's tests, with the evidence for W6 in the merge message. W5 may move to task 1e if its Standard names the three passages. The Suggestions can wait.
+
+## Fixes confirmed
+
+**Date**: 2026-12-22
+**Scope**: `39cfdc3` (`[gate]`, the hook) and `c7e8d8a` (`[test]`, ten test cases, two skill files, this report). "First version" is the hook at `2237e95`; "fixed" is the hook at `c7e8d8a`.
+**Verdict: GO.** The code fixes do what they say. One finding is open and closes in the merge message (W6); one has moved to task 1e (W5).
+
+### Each finding
+
+| Finding | State | Evidence |
+|---|---|---|
+| W1, two filters | Closed | The line as `SCRIPTS.md:135` spells it, `/scripts/*.py\|*/src/*/*.py) ;;`: a script with no test logs `MISSING_TEST`, and one with `tests/scripts/test_e.py` logs `OK_TEST_EXISTS` |
+| W2, logs in other repos | Closed | A committed repo with no `.claude/`: `git status --porcelain -uall` prints nothing after the hook runs |
+| W3, comment and "Misses" | Closed | The comment now says a symlinked package is judged at its target. `ENFORCEMENT.md` lists the three layouts |
+| W4, surviving mutants | Closed | All four fail the hook's tests. The `.py` one needs both cuts loosened, because each now covers for the other: `1 failed, 36 passed` |
+| W5, the long guide | Moved to 1e, not yet written there | The 1e row names neither Step 6 nor section 4. The stale lines are 61, 158, 265 to 295, and 773 |
+| W6, evidence lines | **Open** | Three figures do not reproduce. See below |
+| S1, fixtures | Closed for `tests/` | `docs/` and `.claude/` source trees are still audited, by choice, and the comment no longer says otherwise |
+| S2, S3, S4 | Open, can wait | Nested `backend/tests/`, the `adopt_doctrine.py` message, `CHANGELOG.md` and the consumer draft |
+
+### W6, still open: three figures in the commit messages do not reproduce
+
+| Message | Says | Re-run |
+|---|---|---|
+| `39cfdc3` | "37 passed in the hook's test file" | At that commit the file holds 27 tests: `21 failed, 6 passed`. The 37 come from the next commit |
+| `c7e8d8a` | "761 passed and 3 skipped" | `TOTAL passed=765 failed=0 skipped=3`; 768 tests collected |
+| `902d913` | "751 passed and 3 skipped" | 758 tests collected, so 751 and 3 cannot be the count. The rebase brought in four tests from 1a |
+
+`39cfdc3` is red alone because the hook now needs `.claude/` and `_repo()` creates it only in `c7e8d8a`. A bisect that lands there fails on 21 tests that have nothing wrong with them.
+
+**Fix**: state the right figures in the merge message: 765 passed and 3 skipped at `c7e8d8a`, 37 in the hook's file, and `39cfdc3` red alone. If the branch is rewritten anyway, move the one `_repo()` line into `902d913`; `39cfdc3` then passes all 27.
+
+The other claims I re-ran hold. Two of the ten new cases fail on the first version. Three of the first seven fail on the hook before this branch.
+
+### What the two new guards silence
+
+**The `.claude` check** is right for the case it was written for, and it has a cost my first pass did not name. It looks only at the git root, so two kinds of adopter now get no audit and no message:
+
+- A repo whose `.claude/` sits in a subfolder, such as `backend/.claude/` in a larger repository. The first version logged at the git root.
+- A linked worktree of a repo that does not track `.claude/`.
+
+The template tracks `.claude/` at its root, so neither affects a new repo. "Misses" says the hook "leaves no log where nobody adopted it", and in these two somebody did. Suggested wording: "Files in a repository with no `.claude/` at its git root. That includes a project whose `.claude/` sits in a subfolder, and a worktree when `.claude/` is not tracked." This does not block the merge.
+
+**The `/tests/*` line** silences only the `tests/` folder at the repository root. These are still audited: `src/tests/factory.py`, `src/<package>/tests/factory.py`, `src/<package>/tests.py`, and a whole checkout that sits under a folder named `tests`. A fixture tree in `backend/tests/` is still audited too, which the comment ("a source tree inside tests/") does not say.
+
+### Nothing else changed
+
+69 cases: the first pass's 57 and 12 new ones. The fixed hook exited 0 on every case and printed nothing or one object. It differs from the first version in six:
+
+- Two are the `tests/` source trees, as intended.
+- Two are the layouts under the `.claude` check above.
+- A relative path with `CDPATH` set no longer writes to a misnamed folder.
+- A relative path that starts with a dash (`-w.py`) puts usage errors from `basename` and `dirname` on stderr, because the first cut no longer needs `/src/`. The harness sends absolute paths.
+
+The hook is still mode 100755, and `39cfdc3` touches it alone.
+
+### Mutants of the fixed hook
+
+29 changed hooks, 37 tests: 21 killed, 8 survived.
+
+- **Same behavior**: either `.py` cut dropped alone, and the no-repository guard removed.
+- **Rare**: `mysrc/` counts as `src/`; the module name cut at the last `src/`; the `tests/` line widened to `*/tests/*`.
+- **Older gaps**: any tool is audited; `Write` is not audited.
+
+### One more suggestion
+
+**S5. A path widened past `src/` never matches by import.** With `/scripts/*.py` added, `from scripts.f import x` in a feature-named test still gives `MISSING_TEST`, because the module name keeps its leading slash. The hook before this branch did the same. `module_rel="${module_rel#/}"` after line 104 logs `OK_TEST_EXISTS`. `SCRIPTS.md` prescribes name-matched tests for scripts, so this can wait.
+
+### Not checked in this pass
+
+Windows, macOS, bash 3.2, a live session, and any consumer's own copy, as before. The `c7e8d8a` message counts nine mutants without naming them, so I ran my own set in place of theirs.

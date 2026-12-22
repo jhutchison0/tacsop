@@ -384,6 +384,7 @@ None new; uses the existing roster. Reviewers write only their report and scratc
 - **2026-12-22, 0b passed; A1 holds.** On Muninn, in Auto mode, the lead ran `echo probe && git clean -n` in two new VS Code sessions (extension 2.1.355 is the newest installed). With `"ask": ["Bash(git clean*)"]` in `.claude/settings.local.json`, Claude Code asked first. With the rule removed, the command ran without asking. The rule is gone from the machine. 1c still waits on A2.
 - **2026-12-22, 1a merged** (`1cd4cdc`), reviewed GO-WITH-FIXES (`docs/reviews/20261222_armory_1a_layout_review.md`), every finding applied. Rollback for 1a also needs the reinstall. 1d landed as `efbc8a4`.
 - **2026-12-22, 1e amended again**, from 1b's review: its Standard also covers the four passages in `docs/design/from_template_to_project.md` that tell the reader to edit the hook's path (the file-table row, Step 6, section 4, and the pitfall).
+- **2026-12-22, Wave 1 is done except 1c.** 1b merged as `5933614`, 1f as `e8e04f7`, 1e as `c4b8278`, each reviewed by `code-reviewer`. The exit criterion holds on a fresh clone of local `main`: the README block gives 673 passed and 3 skipped, the package imports from outside its repo, its hook is byte-identical to the hub's, and an untested file logs `MISSING_TEST`. The block clones GitHub, so it works for a reader only once `main` is pushed. 1e's review found that a failed clone ran the block in the reader's own folder; four tests now hold the fix. MOE 3: the files `/session-start` always reads (`CLAUDE.md`, `config/project.yaml`, the task list, the gap register, the command itself, and the newest session doc) come to 101,365 bytes, about 25,300 tokens (est.), under the target of 27,000. Wave 2 waits for the check-in.
 
 ---
 
@@ -529,6 +530,47 @@ for log in root.rglob("*.jsonl"):
         prompts.append(count)
 mean = sum(prompts) / max(len(prompts), 1)
 print(f"sessions={len(prompts)} prompts={sum(prompts)} mean={mean:.2f} max={max(prompts, default=0)}")
+for rule, total in per_rule.most_common():
+    print(f"{total:6d}  {rule}")
+```
+
+### A3, corrected 2026-12-22. Ask-rule replay (task 0c)
+
+Use this in place of the script above. It charges a subagent's calls to the session that started it and counts each call once. It prints counts only, and still counts a command quoted inside a heredoc, so it runs high.
+
+```python
+"""Prompts per session that the candidate ask rules would have raised. Counts only."""
+import json
+import re
+from collections import Counter
+from pathlib import Path
+
+RULES = ["rm -r*", "rm -R*", "rm -fr*", "rm -fR*", "rm --recursive*", "git add -A*", "git add --all*",
+         "git add .", "git add . *", "git add -u*", "git commit -a*", "git commit --all*", "git clean*",
+         "mc rm*", "uv cache clean*"]
+PATTERNS = {rule: re.compile(".*".join(map(re.escape, rule.split("*"))), re.S) for rule in RULES}
+
+root = Path.home() / ".claude" / "projects"
+seen, prompts, per_rule = set(), Counter(), Counter()
+for log in root.rglob("*.jsonl"):
+    project, top = log.relative_to(root).parts[:2]
+    session = f"{project}/{top.removesuffix('.jsonl')}"
+    for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            content = json.loads(line).get("message", {}).get("content", [])
+        except (json.JSONDecodeError, AttributeError):
+            continue
+        for block in content if isinstance(content, list) else []:
+            if not isinstance(block, dict) or block.get("name") != "Bash" or block.get("id") in seen:
+                continue
+            seen.add(block.get("id"))
+            parts = [p.strip() for p in re.split(r"&&|\|\||\|&|[;|&\n()]", block.get("input", {}).get("command", ""))]
+            hits = {rule for rule in RULES if any(PATTERNS[rule].fullmatch(part) for part in parts)}
+            per_rule.update(hits)
+            prompts[session] += bool(hits)
+counts = sorted(prompts.values())
+print(f"sessions={len(counts)} prompts={sum(counts)} mean={sum(counts) / max(len(counts), 1):.2f} "
+      f"median={counts[len(counts) // 2] if counts else 0} max={max(counts, default=0)}")
 for rule, total in per_rule.most_common():
     print(f"{total:6d}  {rule}")
 ```

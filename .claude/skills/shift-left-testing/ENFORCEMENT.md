@@ -23,7 +23,7 @@ Layers 1–4 are currently active in this repo. Layer 5 is a candidate for the n
 
 ## What the Audit Hook Does (Layer 4)
 
-The PostToolUse hook at `.claude/hooks/post-tool-shift-left-audit.sh` fires after every `Write` or `Edit` tool call. It:
+The PostToolUse hook `post-tool-shift-left-audit.sh` fires after every `Write` or `Edit` tool call. It:
 
 1. Exits silently for tools other than `Write` / `Edit`.
 2. Exits silently for paths outside `src/<package>/**/*.py`.
@@ -36,7 +36,7 @@ The hook never blocks. Output is evidence, not friction. The script `set -uo pip
 
 ## Why Not Hard Blocks (Layer 6)
 
-A `PreToolUse` hook on `Write|Edit` to `src/myproject/**/*.py` that refused the tool call when no test partner existed would be the strictest form of enforcement. It was MAUT-evaluated against soft-deterministic alternatives in `docs/reviews/20260519_pass4_enforcement_maut.md` and lost on three counts:
+A `PreToolUse` hook on `Write|Edit` to `src/<package>/**/*.py` that refused the tool call when no test partner existed would be the strictest form of enforcement. It was MAUT-evaluated against soft-deterministic alternatives in `docs/reviews/20260519_pass4_enforcement_maut.md` and lost on three counts:
 
 - **False positives**: legitimate refactors, renames, doc-string fixes, and exploratory prototyping have no immediate test-first need. A hard block would punish every one of them.
 - **Bypass cost is too low**: an agent that wants to route around the block can write to a different path, then move the file. Or write to a tests file first as a stub. The friction lands on legitimate work; the workaround for bad behavior is trivial.
@@ -92,7 +92,7 @@ The re-evaluation should re-run the MAUT in `docs/reviews/20260519_pass4_enforce
 
 ## Propagation
 
-This sidecar propagates downstream as part of the `shift-left-testing` skill bundle. The hook script (`.claude/hooks/post-tool-shift-left-audit.sh`) and the `settings.json` snippet propagate alongside as **template-copy** artifacts. Downstream repos may customize the `src/<project>/` and `tests/` path patterns inside the hook script to match their layout; the audit log path and behavior should remain unchanged.
+This sidecar propagates downstream as part of the `shift-left-testing` skill bundle. The hook script (`post-tool-shift-left-audit.sh`) and the `settings.json` snippet propagate alongside as **template-copy** artifacts. Downstream repos may customize the `src/<project>/` and `tests/` path patterns inside the hook script to match their layout; the audit log path and behavior should remain unchanged.
 
 The propagation entry must call out that adopting this enforcement layer is the consumer repo's choice: a `settings.local.json` override can disable the hook per developer without modifying the propagated `settings.json`.
 

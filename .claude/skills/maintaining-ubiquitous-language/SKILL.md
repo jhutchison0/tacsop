@@ -75,4 +75,4 @@ To prevent scope creep, LANGUAGE.md is **not**:
 
 - Eric Evans, *Domain-Driven Design* — the original "ubiquitous language" pattern, adapted here.
 - Matt Pocock, [`mattpocock/skills/skills/engineering/grill-with-docs/CONTEXT-FORMAT.md`](https://github.com/mattpocock/skills) — the format and discipline adopted here.
-- This project's [LANGUAGE.md](../../../LANGUAGE.md) — the artifact this skill maintains.
+- This project's `LANGUAGE.md` — the artifact this skill maintains.

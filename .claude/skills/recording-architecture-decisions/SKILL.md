@@ -48,7 +48,7 @@ ADRs live in `docs/adr/NNNN-slug.md` where:
 
 ## Format
 
-See [`docs/adr/ADR-FORMAT.md`](../../../docs/adr/ADR-FORMAT.md) for the canonical template.
+See `docs/adr/ADR-FORMAT.md` for the canonical template.
 
 Briefly: every ADR has Status, Date, the triple-filter check, Context, Decision, Alternatives Considered, Consequences, and References.
 
@@ -75,4 +75,4 @@ When a decision lands that you believe is ADR-worthy:
 
 - Matt Pocock, [`mattpocock/skills/skills/engineering/grill-with-docs/ADR-FORMAT.md`](https://github.com/mattpocock/skills) — the triple filter, adopted verbatim.
 - Michael Nygard's original ADR pattern (2011) — the format ancestor.
-- This project's [`docs/adr/ADR-FORMAT.md`](../../../docs/adr/ADR-FORMAT.md) — the template this skill uses.
+- This project's `docs/adr/ADR-FORMAT.md` — the template this skill uses.

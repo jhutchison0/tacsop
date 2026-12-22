@@ -14,7 +14,8 @@ Read `config/project.yaml` - the central source of truth containing:
 ## Step 1.5: Identify the Machine
 
 ```bash
-.venv/bin/python -m myproject.utils.machine
+pkg=$(sed -n 's/^  source: *"\{0,1\}src\/\([A-Za-z0-9_]*\).*/\1/p' config/project.yaml)   # paths.source
+.venv/bin/python -m "$pkg.utils.machine"
 ```
 
 Prints one line, for example `titanx (workstation, work+personal)`. Report it.
@@ -115,7 +116,7 @@ Never restate a count or a status from a record or the task list as if it were
 current. If a decision today rests on it, run the command that measures it (Picture
 Style rule 6) and report that instead.
 
-1. **Machine**: Which box this is, from Step 1.5 `[measured: .venv/bin/python -m myproject.utils.machine]`
+1. **Machine**: Which box this is, from Step 1.5 `[measured: .venv/bin/python -m <package>.utils.machine]`
 2. **Version**: Current version `[identity: config/project.yaml]`
 3. **Phase**: Current build phase and its deliverable `[identity: config/project.yaml]`
 4. **Recent Work**: Last session summary `[record: <newest docs/sessions/ file by name>, <its date>]`

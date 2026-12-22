@@ -30,8 +30,8 @@ file_path=$(echo "$input" | jq -r '.tool_input.file_path // empty' 2>/dev/null)
 # Normalize Windows backslash paths to forward slashes so the case globs
 # match on both Git Bash (Windows) and POSIX shells. The harness passes
 # file_path verbatim from the tool call; on Windows that is backslash-
-# separated. Without normalization, the `*/src/<pkg>/*.py` glob below
-# would never match a Windows path and the hook would silently no-op.
+# separated. Without normalization, dirname below would not find the
+# file's folder and the hook would silently no-op.
 file_path=${file_path//\\//}
 
 # Only Write and Edit are audited; everything else (Read, Bash, Grep, ...) is a no-op.
@@ -40,13 +40,9 @@ case "$tool_name" in
     *) exit 0 ;;
 esac
 
-# Only files under src/<package>/ are audited. Other paths (docs/, config/,
-# tests/ themselves, .claude/, scripts/) are out of scope: they don't need
-# a test partner. `*` in case patterns matches across slashes, so this also
-# catches files in subdirectories like src/<package>/sub/foo.py. It is a cheap
-# first cut on the full path; the check on $prefix below decides.
+# Only Python files can be in scope. Where the file sits is decided once, below.
 case "$file_path" in
-    */src/*/*.py) ;;
+    *.py) ;;
     *) exit 0 ;;
 esac
 
@@ -71,12 +67,20 @@ if [ -z "${project_root:-}" ]; then
     exit 0
 fi
 
-# Match inside the repository only: a checkout under ~/src/ is not a source tree.
-# The prefix is the file's directory as git spells it from the root, with a
-# trailing slash, so a symlink or a Windows drive letter cannot change it.
+# A repository with no .claude/ has not adopted this hook: leave no log there.
+[ -d "$project_root/.claude" ] || exit 0
+
+# The one place that decides scope. To audit another path, such as scripts/, add
+# its pattern here. `*` matches across slashes, so src/<package>/sub/foo.py is in
+# and so is a nested backend/src/<package>/. A file directly under src/ is out,
+# and so is a source tree inside tests/, which is a fixture.
+# The path starts at the repository root, as git spells it, so a checkout under
+# ~/src/ or reached through a symlink is judged by its own layout. A symlinked
+# package folder is judged at its target.
 prefix="/$(cd "$(dirname "$file_path")" 2>/dev/null && git rev-parse --show-prefix 2>/dev/null)"
-case "$prefix" in
-    */src/?*) ;;
+case "$prefix$basename" in
+    /tests/*) exit 0 ;;
+    */src/*/*.py) ;;
     *) exit 0 ;;
 esac
 

@@ -64,6 +64,13 @@ def test_no_hub_record_travels(new_repo):
     assert not list((new_repo / "docs").glob("tasks-*.md"))
 
 
+def test_the_plugin_channel_stays_in_the_hub(new_repo):
+    # A copy that kept the marketplace file would offer a second marketplace of the same name.
+    assert not (new_repo / ".claude-plugin").exists()
+    assert not (new_repo / "scripts" / "new_repo.py").exists()
+    assert not (new_repo / "scripts" / "seed").exists()
+
+
 def test_the_living_docs_name_no_missing_file(new_repo):
     result = subprocess.run(["bash", "-c", _file_pass()], cwd=new_repo, capture_output=True, text=True)
     assert result.stdout == ""

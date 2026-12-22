@@ -30,79 +30,37 @@ What you do **not** get: a CI pipeline. That gap is documented in Section 11.
 
 Do these steps in order. Every file that needs changing is listed.
 
-### Step 1: Rename the package
+### Step 1: Run the README's block
 
-Replace `myproject` with your project name everywhere. Pick a name that is a valid Python identifier (lowercase, underscores, no hyphens).
+Paste the block under "Line of Effort 1" in the [README](../../README.md), with your project's name on its first line. It clones the template, renames the package everywhere, clears the hub's sessions, reviews, plans, tasks, and gaps, makes the first commit, builds `.venv`, and runs the suite. `tests/integration/test_new_repo_block.py` runs its file steps on every suite run here, so the block is the authority and this guide does not repeat it.
 
-```bash
-# In the terminal — replace "newname" with your actual project name
-NEW=newname
+The name must be a valid Python identifier, because it becomes the import name: `from newname.utils.logger import get_logger`. The rest of this guide calls it `$NEW`.
 
-# Rename the source directory
-mv src/myproject src/$NEW
-
-# See every occurrence before substituting (authoritative list):
-grep -rln myproject . \
-  --exclude-dir=.venv --exclude-dir=.git --exclude-dir=.pytest_cache \
-  --exclude-dir=dist --exclude-dir=build --exclude-dir='*.egg-info' \
-  --exclude-dir=audits
-```
-
-Files that contain `myproject` and need to be updated, grouped by category:
-
-| Category | Files / locations | What to change |
-|---|---|---|
-| **Source** | `src/$NEW/**/*.py` | Any internal `myproject.*` imports; module docstrings |
-| **Tests** | `tests/unit/*.py`, `tests/integration/*.py` | `from myproject...` imports throughout |
-| **Packaging** (`pyproject.toml`, 3 locations) | `[project] name = "myproject"`; `[project.optional-dependencies] all = ["myproject[dev,excel,slack,database,weights,decision-science]"]`; `[tool.coverage.run] source = ["src/myproject"]` | Substitute all three |
-| **Runtime config** | `config/project.yaml`: `project.name`, `paths.source` | Substitute both |
-| **Top-level docs** | `CLAUDE.md`, `README.md`, `CHANGELOG.md`, `LANGUAGE.md`, `CONTEXT.md` | All contain `myproject` references; substitute carefully (do not break the structure of LANGUAGE.md / CONTEXT.md when substituting) |
-| **Agent infrastructure** | `.claude/agents/python-prototyper.md` (3 sections: Project Layout, Scope, Shift-Left Testing principle); `.claude/agents/decision-scientist.md` (verify); `.claude/README.md` (Scope Matrix row); `.claude/commands/pci.md`; `.claude/teams/*.md` | Substitute everywhere |
-| **The audit hook** (CRITICAL — see §4) | `.claude/hooks/post-tool-shift-left-audit.sh` line ~33: `*/src/myproject/*.py)` | Substitute the package name. **If you skip this, the hook silently does nothing** — see §4 for the bash `case` syntax warning |
-| **Environment** | `.env.example` (two comments referencing `src/myproject/utils/slack.py` and `src/myproject/utils/database.py`) | Substitute |
-| **Historical docs** | `docs/sessions/*.md`, `docs/reviews/*.md`, `docs/plans/*.md`, `docs/doctrine-updates.md` | These are template history — usually deleted on Day 1 (see Step 5) rather than substituted |
-
-After substitution, run `grep -rln myproject . --exclude-dir=.venv --exclude-dir=.git` once more. If anything remains and it is not a historical doc you intend to delete, the rename is incomplete.
+The audit hook needs no edit. It covers any `src/<package>/`.
 
 ### Step 2: Update project metadata
 
-In `pyproject.toml`:
-```toml
-[project]
-name = "newname"
-version = "0.1.0"
-description = "What your project actually does"
-# Add these if you want them:
-authors = [{name = "Your Name", email = "you@example.com"}]
-```
+The block set the name. The rest of the metadata is yours to set:
 
-In `config/project.yaml`:
-```yaml
-project:
-  name: "newname"
-  version: "0.1.0"
-  description: "What your project actually does"
-```
+| File | What to set |
+|---|---|
+| `pyproject.toml` | `description`, and `authors = [{name = "Your Name", email = "you@example.com"}]` if you want it |
+| `config/project.yaml` | `project.description`; and `machines:`, which still lists the hub's machines (keep `unknown`) |
 
-### Step 3: Set up the environment
+### Step 3: Finish the environment
+
+The block installed the base and test dependencies. Add the extras for the utilities you keep, and your secrets:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"          # Base + test deps only
-cp .env.example .env             # Then fill in any secrets you need
+uv pip install --python .venv -e ".[excel]"            # If keeping excel.py
+uv pip install --python .venv -e ".[slack]"            # If keeping slack.py
+uv pip install --python .venv -e ".[database]"         # If keeping database.py
+uv pip install --python .venv -e ".[weights]"          # If keeping weights.py
+uv pip install --python .venv -e ".[decision-science]" # If keeping the decision_science subpackage
+cp .env.example .env                                   # Then fill in any secrets you need
 ```
 
-Install optional deps for any utilities you're keeping:
-```bash
-pip install -e ".[excel]"            # If keeping excel.py
-pip install -e ".[slack]"            # If keeping slack.py
-pip install -e ".[database]"         # If keeping database.py
-pip install -e ".[weights]"          # If keeping weights.py
-pip install -e ".[decision-science]" # If keeping the decision_science subpackage
-```
-
-`jq` is required by the audit hook (`§4`). Install it system-wide:
+The audit hook requires `jq` (§4). Install it system-wide:
 ```bash
 command -v jq || sudo apt-get install jq    # Linux
 command -v jq || brew install jq            # macOS
@@ -119,22 +77,27 @@ rm tests/unit/test_geo.py
 # Remove the dep group from pyproject.toml if one exists
 ```
 
-Then clean up template artifacts:
+The block already cleared the hub's records. What is left to clean up:
 
 | Action | Why |
 |---|---|
-| Delete `docs/sessions/*.md` | Template session history, not yours |
-| Delete `docs/reviews/*.md` | Template Pass-N audit reports, not yours |
-| Delete `docs/plans/*.md` | Template plans (e.g., `decision_science_utility.md`), not yours |
-| Delete `docs/design/from_template_to_project.md` | You've read it — it's template scaffolding |
-| Reset `docs/tasks.md` to an empty `## Focus` section and empty Active/Blocked/Completed sections | Template tasks, not yours |
-| Reset `CHANGELOG.md` to empty | Template changelog, not yours |
-| Delete `docs/doctrine-updates.md` AND `docs/propagation-protocol.md` | **Unless your project will itself serve as a doctrine source to other repos** (rare), these belong to the hub repo only |
+| Keep `docs/plans/CONOP-FORMAT.md` and `docs/plans/OPORD-FORMAT.md` | `/task` builds plans from them |
+| Delete `docs/design/from_template_to_project.md` once you finish it | It's template scaffolding |
+| Delete the hub's files, all seven together (list below) | **Unless your project will itself serve as a doctrine source to other repos** (rare), these belong to the hub repo only |
 | Clean `.claude/README.md` of template-specific wording | Update agent roster and scope matrix for your project |
 | Remove the `all` dep group from `pyproject.toml` if it points to groups you deleted | Dead indirection |
-| Preserve `.claude/commands/`, `.claude/skills/` (copy with `-r`; directory form), `.claude/hooks/`, `.claude/teams/`, `.claude/agents/` intact | These carry workflow logic, not template scaffolding |
+| Preserve `.claude/commands/`, `.claude/skills/`, `.claude/hooks/`, `.claude/teams/`, `.claude/agents/` intact | These carry workflow logic, not template scaffolding |
 
-`.claude/skills/session-end.md` does not exist; it was demoted to `docs/session-doc-format.md`. If you saw a reference to it elsewhere, ignore it. Three skills (`shift-left-testing`, `configuration-management`, `python-venv-management`) are now directories, so copy with `cp -r`, not `cp`.
+```bash
+# The hub's files. The tests go with the scripts they test.
+rm docs/doctrine-updates.md docs/propagation-protocol.md docs/adr/0002-rename-repository-to-tacsop.md \
+  scripts/propagate_doctrine.py scripts/adopt_doctrine.py \
+  tests/unit/test_propagate_doctrine.py tests/unit/test_adopt_doctrine.py
+```
+
+Delete the `propagation:` block from `config/project.yaml` in the same step; only those scripts read it.
+
+`/pcc` check 5 then prints a MISSING line for each of these that `CLAUDE.md`, `CONTEXT.md`, or `LANGUAGE.md` still names. Step 5 clears them.
 
 ### Step 5: Fill in the doctrine artifacts (do not skip)
 
@@ -149,49 +112,35 @@ These files ship as templates. Fill them in now, before they pollute every agent
 
 See §3 for what each doctrine artifact is and why it matters.
 
-### Step 6: Configure the test-first audit hook (do not skip)
+### Step 6: Check the test-first audit hook (do not skip)
 
-See §4 for the full procedure and the syntax warning. Minimum steps here:
+The hook needs no configuration, but it stays silent when `jq` is missing or its executable bit is lost, so see it work once:
 
 ```bash
-# 1. Substitute the path glob in .claude/hooks/post-tool-shift-left-audit.sh
-#    Find the case block and replace "myproject" with $NEW.
-#    DO NOT use parentheses for multi-package alternation — see §4.
-
-# 2. Make it executable (lost on Windows / core.fileMode=false)
-chmod +x .claude/hooks/post-tool-shift-left-audit.sh
-
-# 3. Verify jq is installed (the script needs it)
 command -v jq || echo "INSTALL JQ FIRST"
+chmod +x .claude/hooks/post-tool-shift-left-audit.sh    # the bit is lost on Windows / core.fileMode=false
 
-# 4. Add audit dir to gitignore (already there in the template, but verify)
-grep -q '^\.claude/audits/$' .gitignore || echo ".claude/audits/" >> .gitignore
-
-# 5. Merge the hooks.PostToolUse block into .claude/settings.json
-#    See §4 — do NOT replace the whole file. The block is already correct
-#    in the template; you only need to substitute the path glob in the script.
-
-# 6. Smoke test: edit any file in src/$NEW/, then verify the log got a fresh entry
+# Edit any file in src/$NEW/ through Claude Code, then look for a fresh entry
 tail -1 .claude/audits/shift-left-violations.log
 ```
 
 ### Step 7: Verify tests pass
 
 ```bash
-pytest
+.venv/bin/pytest
 ```
 
-You should see all remaining tests pass. If anything fails, the rename step missed something, so re-run the `grep -rln myproject .` and substitute.
+You should see all remaining tests pass. The suite was green at the end of Step 1, so a failure here comes from something you removed or edited since.
 
 ### Step 8: Update the task list
 
-Create `docs/tasks.md` if it doesn't exist (run `/task list` in Claude Code to generate the stub). Add your first real tasks here.
+The block left `docs/tasks.md` with one Focus step and empty sections. Add your first real tasks here.
 
-### Step 9: Initial commit
+### Step 9: Commit the setup
 
 ```bash
 git add -A
-git commit -m "[config] Rename myproject → newname; fill in doctrine artifacts; configure audit hook"
+git commit -m "[config] Fill in doctrine artifacts; drop unused modules"
 ```
 
 This is your project's starting line. Everything before this point is template. Everything after is yours.
@@ -246,13 +195,13 @@ Level 0 skills (`shift-left-testing`, `configuration-management`, `python-venv-m
 
 ### Propagation protocol — for hub repos only
 
-`docs/propagation-protocol.md` governs how a hub repo propagates doctrine to downstream consumers. The `utils` template is the only current hub. **Your project is a downstream consumer, not a hub.** Delete `docs/propagation-protocol.md` and `docs/doctrine-updates.md` on Day 1 unless you have a specific reason to be a hub yourself.
+`docs/propagation-protocol.md` governs how a hub repo propagates doctrine to downstream consumers. The `utils` template is the only current hub. **Your project is a downstream consumer, not a hub.** Delete the hub's files on Day 1 (Step 4 lists them) unless you have a specific reason to be a hub yourself.
 
 ---
 
 ## 4. Test-First Enforcement Layer
 
-The `shift-left-testing` skill describes the discipline (write a failing test, then the minimum implementation that passes it, then the next slice). The enforcement layer makes it stick even when agents don't read the skill. This section explains the mechanism and the one substitution you must make for it to work.
+The `shift-left-testing` skill describes the discipline (write a failing test, then the minimum implementation that passes it, then the next slice). The enforcement layer makes it stick even when agents don't read the skill. This section explains the mechanism and how to widen what it covers.
 
 ### The PostToolUse audit hook
 
@@ -260,44 +209,34 @@ A shell script at `.claude/hooks/post-tool-shift-left-audit.sh` fires after ever
 
 The full enforcement gradient (probabilistic → deterministic, six layers) is documented in `.claude/skills/shift-left-testing/ENFORCEMENT.md`. Short version: hard-block hooks were rejected because false-positive risk on legitimate refactors / config edits outweighs the determinism gain, and agents route around them trivially. The soft audit produces durable evidence without false positives. Reasoning: `docs/reviews/20260519_pass4_enforcement_maut.md` (the MAUT that picked the soft design).
 
-### The required path substitution
+### What the hook covers
 
-The hook ships pre-configured for the template package name. **If you do not change this, the hook matches nothing and silently logs nothing**: no error, no warning, empty audit log. This is the worst-case failure mode flagged in the Pass 5 review: the hook appears installed but does nothing.
-
-Find this block in `.claude/hooks/post-tool-shift-left-audit.sh`:
+The hook names no package. It audits every `src/<package>/**/*.py` in the repository, including a nested tree such as `backend/src/<package>/`, and skips `tests/`, `__init__.py`, and `conftest.py`. One pattern in `.claude/hooks/post-tool-shift-left-audit.sh` decides this:
 
 ```bash
-case "$file_path" in
-    */src/myproject/*.py) ;;
+case "$prefix$basename" in
+    /tests/*) exit 0 ;;
+    */src/*/*.py) ;;
     *) exit 0 ;;
 esac
 ```
 
-Replace `myproject` with your package name. Examples:
+To audit another path, add its pattern with `|`. Paths start at the repository root:
 
 ```bash
-# Single package named "myapp"
-*/src/myapp/*.py) ;;
-
-# Wildcard — any package under src/
-*/src/*/*.py) ;;
-
-# Two specific packages (pipe syntax — no parentheses)
-*/src/pkg1/*.py|*/src/pkg2/*.py) ;;
+/scripts/*.py|*/src/*/*.py) ;;
 ```
 
-**Important**: do **not** use `(pkg1|pkg2)` parenthesis syntax. That is regex/extglob and is invalid in plain bash `case` patterns. The script does not enable `extglob`. The correct multi-package form joins full patterns with `|`, as shown above. The wrong form silently matches nothing because the script always `exit 0`s.
+**Important**: do **not** write `(scripts|src)`. That is regex/extglob and is invalid in plain bash `case` patterns. The wrong form matches nothing, and the script exits 0 without a word.
 
 ### Installation checklist
 
-Do these after Step 1 (rename) and as part of Step 6 in the Day-1 checklist:
+The template ships all of this. Check it if the log stays empty (Step 6):
 
-1. Substitute the package path glob in the hook script (above).
-2. `chmod +x .claude/hooks/post-tool-shift-left-audit.sh` (the executable bit is lost on Windows / `git config core.fileMode false`).
-3. Verify `jq` is installed: `command -v jq || echo "install jq"`. The hook requires it.
-4. Confirm the `hooks.PostToolUse` block exists in `.claude/settings.json`. It ships with the template; you do not need to author it.
-5. Confirm `.gitignore` includes `.claude/audits/`.
-6. Smoke test: edit a real file in `src/<yourpkg>/` via Claude Code, then `tail -1 .claude/audits/shift-left-violations.log`. Expect a fresh entry within seconds. If empty, open the `/hooks` menu in Claude Code to reload settings, or restart the session.
+1. `jq` is installed: `command -v jq || echo "install jq"`.
+2. The hook is executable: `chmod +x .claude/hooks/post-tool-shift-left-audit.sh`.
+3. `.claude/settings.json` holds the `hooks.PostToolUse` block, and `.gitignore` holds `.claude/audits/`.
+4. Claude Code has loaded the settings: open the `/hooks` menu, or restart the session.
 
 ### Per-developer override
 
@@ -770,11 +709,11 @@ The template ships with a working README.md and CHANGELOG.md describing the `uti
 
 **Keeping modules you don't need.** Dead code accumulates debt. If your project isn't doing geo work, delete `geo.py` on Day 1. Removing it later is harder.
 
-**Skipping the path substitution in the audit hook.** If `*/src/myproject/*.py` remains in `.claude/hooks/post-tool-shift-left-audit.sh` after your rename, the hook matches nothing and logs nothing. You will see no error, because the hook still exits 0. Check `tail -5 .claude/audits/shift-left-violations.log` after editing any source file; if the log is empty or stale, the substitution was missed. See §4 for the bash `case` syntax warning (no parentheses for multi-package alternation).
+**Trusting an empty audit log.** The hook exits 0 when `jq` is missing, when it is not executable, and when a file is out of scope, so silence proves nothing. Edit a source file that has no test and run `tail -5 .claude/audits/shift-left-violations.log`; a fresh `MISSING_TEST` line is the proof.
 
 **Forgetting `chmod +x` on the hook script.** Windows clones and repos with `git config core.fileMode false` lose the executable bit. `test -x .claude/hooks/post-tool-shift-left-audit.sh || chmod +x .claude/hooks/post-tool-shift-left-audit.sh` is safe to run any time.
 
-**Not installing `jq`.** The audit hook requires it. The script exits silently if `jq` is missing rather than crashing: same observable outcome as the substitution-skipped failure (empty audit log, no error).
+**Not installing `jq`.** The audit hook requires it. The script exits silently if `jq` is missing rather than crashing: an empty audit log and no error.
 
 **Editing `.claude/settings.json` instead of `.claude/settings.local.json` for personal overrides.** The team-wide file is checked in. Personal overrides (disabling the hook for local debugging, custom env vars) belong in the local file, which is gitignored.
 

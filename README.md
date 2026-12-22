@@ -20,28 +20,34 @@ This repo serves two purposes:
 
 ## Line of Effort 1: Build a New Repo
 
-Clone this template and strip it down to what your project needs.
+Paste this block with your project's name on the first line. It clones the template, renames the package, clears this repo's own records, makes the first commit, and ends with a green suite.
 
 ```bash
-git clone <this-repo> my-new-project
-cd my-new-project
-rm -rf .git && git init
+NEW=my_new_project     # a valid Python identifier
+git clone https://github.com/jhutchison0/tacsop "$NEW" && cd "$NEW"
+rm -rf .git
+mv src/myproject "src/$NEW"
 
-# Rename the package
-mv src/myproject src/my_new_project
-# Update references in: pyproject.toml, config/project.yaml, CLAUDE.md, tests/
+# This repo's records, and the tests that check them
+rm -r notebooks tests/unit/test_notebooks.py tests/unit/test_case_notebooks.py \
+  tests/unit/test_notebook_module_port.py tests/unit/test_case_notebook_module_port.py \
+  tests/integration/test_new_repo_block.py
+rm docs/sessions/*.md docs/reviews/*.md docs/tasks-parked.md docs/tasks-completed.md
+find docs/plans -name '*.md' ! -name '*-FORMAT.md' -delete
+echo "# $NEW" > README.md && echo '# Changelog' > CHANGELOG.md
+printf '%s\n\n' '# Task Tracker' '## Focus' '1. Write the first design doc.' \
+  '## Active' '## Blocked' '## Completed' > docs/tasks.md
+sed -i '/^| G[0-9]/d' docs/gaps.md
+echo "| G1 | Whether the suite passes on any machine but this one. | A CI run, or the suite on a second machine. | Whether a green suite here can stand for the project. | $(date +%F) | open |" >> docs/gaps.md
 
-# Set up environment (uv: https://docs.astral.sh/uv/)
-uv python install 3.12
-uv venv --managed-python
+grep -rIl myproject . | xargs sed -i "s/myproject/$NEW/g"
+git init -q -b main . && git add . && git commit -qm "[infra] Start from the tacsop template"
+uv venv --managed-python --python 3.12     # uv: https://docs.astral.sh/uv/
 uv pip install --python .venv -e ".[dev]"
-source .venv/bin/activate
-
-# Verify
-pytest
+.venv/bin/pytest -q
 ```
 
-Delete modules you don't need, reset `docs/tasks.md` and `docs/sessions/`, and make your first commit. See **[From Template to Project](docs/design/from_template_to_project.md)** for the full Day-1 checklist.
+The suite passing means the rename worked. These still describe this repo: `CONTEXT.md`, `LANGUAGE.md`, and the `machines:` and `propagation:` blocks in `config/project.yaml`. **[From Template to Project](docs/design/from_template_to_project.md)** covers those, which modules to drop, and which files only a doctrine hub needs.
 
 ## Line of Effort 2: Propagate Updates Downstream
 

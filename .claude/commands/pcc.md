@@ -70,7 +70,7 @@ git status --short
   | grep -vE '^\.claude/(upstream-update\.md|upstream-lesson\.md|audits/)' \
   | sort -u | while read -r p; do [ -e "$p" ] || echo "MISSING: $p"; done
 ```
-- Expected output: empty. WARN on any MISSING line, and record the run's count in the session doc (it is metric M2 in `.claude/skills/traversing-the-knowledge-base/SKILL.md`; an unrecorded run is indistinguishable from an unrun check)
+- Expected output: empty. WARN on any MISSING line, and record the run's count in the session doc (it is metric M2 in the traversing-the-knowledge-base skill; an unrecorded run is indistinguishable from an unrun check)
 - Any MISSING line is caught drift and fires that skill's build trigger
 
 **Three known blind spots. A clean run means clean only within them:**
@@ -142,7 +142,7 @@ PCC Results
 ===========
 [PASS] No secrets in staged files
 [PASS] Tests pass (12 tests in 0.8s)
-[WARN] Debug statement found: src/myproject/utils/logger.py:45
+[WARN] Debug statement found: src/<package>/utils/logger.py:45
 [INFO] Branch: main, 3 files staged
 
 PCC Status: READY TO PUSH (1 warning)

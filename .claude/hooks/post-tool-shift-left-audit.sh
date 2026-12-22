@@ -4,7 +4,7 @@
 # Fires after every Write or Edit tool call. Never blocks the tool call.
 # Logs evidence of test-partner presence for new production code in src/<package>/.
 # It names no package, so a repo that renames its package keeps the audit.
-# See .claude/skills/shift-left-testing/ENFORCEMENT.md for rationale and gradient.
+# The shift-left-testing skill's ENFORCEMENT.md holds the rationale and gradient.
 #
 # Invariant: this script exits 0 on every path. A PostToolUse hook cannot undo
 # the write that already happened: exit 2 would show the warning to Claude but
@@ -121,7 +121,7 @@ if [ -z "$test_partners" ]; then
     warning="[shift-left-audit] No test partner found for $file_path.
   Expected: tests/**/test_${module_basename}.py
   Vertical-slice TDD says: write a failing test first, then minimum impl to pass it.
-  See .claude/skills/shift-left-testing/VERTICAL-SLICING.md
+  See the shift-left-testing skill, VERTICAL-SLICING.md
   Log: .claude/audits/shift-left-violations.log"
     jq -n -c --arg ctx "$warning" \
         --arg msg "[shift-left-audit] No test partner for $basename; expected tests/**/test_${module_basename}.py" \

@@ -389,17 +389,19 @@ None new; uses the existing roster. Reviewers write only their report and scratc
   - **MOE 1**: files in the pilot's `.claude/{skills,commands,agents,hooks}` plus logged workarounds. Every pilot session writes a line in the override log, "none" included. Target 3 or fewer, read 30 days after the first session and only with at least 10 sessions logged.
   - **MOE 2**: two commands, `claude plugin marketplace update tacsop` and then `claude plugin update sop@tacsop --scope project`, plus the seeded files by hand. 2c lists those files.
   - **MOE 4**: two builds of the plugin, with and without the Claim Style section and alike in everything else. The passing margin is set before the run.
-- **2026-12-22, 0c on Nidhogg: A2 is false for the fifteen rules, and 1c is narrowed.** Hub sessions only, because the rules live in the hub's settings: 29 sessions, 521 prompts, mean 17.97, median 3, maximum 226, and 14 sessions over the bar of 3. Muninn agrees: 8 sessions, mean 8.75, maximum 55. The kill-criterion says to narrow the rules first. A3 as corrected would have hidden this: over every project on Nidhogg it reports a mean of 1.55, because 624 sessions of other projects dilute the hub's 29. Any later count is per repo.
+- **2026-12-22, 0c on Nidhogg: A2 is false for the fifteen rules, and 1c is narrowed.** Hub sessions only, because the rules live in the hub's settings: 29 sessions, 521 prompts, mean 17.97, median 3, maximum 226, and 14 sessions over the bar of 3. Muninn agrees on the mean and not on the median: 8 sessions, mean 8.75, median 0.5, maximum 55. The kill-criterion says to narrow the rules first. A3 as corrected would have hidden this: over every project on Nidhogg it reports a mean of 1.55, because 624 sessions of other projects dilute the hub's 29. Any later count is per repo.
 
-  | What would prompt | Nidhogg mean | Sessions over 3 | Maximum | Muninn mean |
+  | What would prompt | Nidhogg mean | Nidhogg sessions over 3 | Nidhogg maximum | Muninn mean |
   |---|---|---|---|---|
   | The fifteen rules of A4 | 17.97 | 14 of 29 | 226 | 8.75 |
   | Recursive `rm` outside temp folders, broad `git add` and `git commit -a`, and the last row (est.) | 9.86 | 10 of 29 | 125 | 5.25 |
   | Recursive `rm` outside temp folders, and the last row (est.) | 2.97 | 5 of 29 | 52 | 2.62 |
   | `git clean`, `mc rm`, `uv cache clean` | 0.17 | 0 of 29 | 2 | 0.88 |
 
-  The rows marked (est.) infer a target from the command's text, and an ask rule cannot exempt a folder, so either would need a `PreToolUse` hook. Subagents raised 432 of the 521. Evidence: a script on standard input to `ssh nidhogg 'python3 -I -'`, which printed counts and wrote nothing; the same script on Muninn.
-- **2026-12-22, 1c ships the last row, on the lead's word.** Four rules, because `git -C <dir> clean` is a spelling of the first (W3) and raises the mean only to 0.21. `tests/unit/test_permission_rules.py` pins the list and records seven commands that still run without asking, recursive `rm` and `git add -A` among them. A6's introduction and W5 no longer apply: no line of the README block prompts. Whether recursive `rm` gets a hook is OVERWATCH's question now, filed in `docs/tasks.md`.
+  The rows marked (est.) infer a target from the command's text, and an ask rule cannot exempt a folder, so either would need a `PreToolUse` hook, and one that follows shell variables: see the review entry below. Subagents raised 432 of the 521. Evidence: three scripts on standard input to `ssh nidhogg 'python3 -I -'`, which printed counts and wrote nothing, and the same three on Muninn. "A3, per repo" in Appendix A holds one script that replaces them.
+- **2026-12-22, 1c ships the last row, on the lead's word.** Four rules, because `git -C <dir> clean` is a spelling of the first (W3) and raises the mean only to 0.21. `tests/unit/test_permission_rules.py` pins the list and records ten commands no rule stops, recursive `rm` and `git add -A` among them. A6's introduction and W5 no longer apply: no line of the README block prompts. Whether recursive `rm` gets a hook is OVERWATCH's question now, filed in `docs/tasks.md`.
+- **2026-12-22, 1c reviewed**: GO-WITH-FIXES, 0 Critical, 5 Warning, 6 Suggestion (`docs/reviews/20261222_armory_1c_ask_rules_review.md`). Applied: W3 to W5 and the Suggestions. **W5 changes what a hook would cost.** The third row's 2.97 needs a hook that follows a variable set earlier in the same command. One that reads literal paths comes to 10.59 on Nidhogg and 6.50 on Muninn, over the bar on both. **W1 is not applied**: `Bash(git -C * clean*)` also stops a `git -C` commit whose message holds " clean". The narrower rule the review offers would let `git -C sub clean build -f` through, and loosening a permission rule is the lead's call. The test records the false alarm. **W2 is owed**: 0b saw only `git clean*` prompt, from local settings. After the merge, in a new session, `git -C . clean -n`, `uv cache clean --help` and `mc rm --help` should each ask. The undo for 1c is now to revert its `[gate]` and `[test]` commits together, because the test fails without the `ask` key.
+  Evidence: "A3, per repo" → Nidhogg `all fifteen rules sessions=29 prompts=522 mean=18.00 over3=14 max=226`, `rm outside temp, lost ... mean=3.00`, `the same, variables not traced ... mean=10.59 over3=11 max=96`, `lost: the rules shipped ... prompts=6 mean=0.21 over3=0 max=2`; Muninn `variables not traced ... mean=6.50`, `the rules shipped ... mean=1.38 over3=2 max=5`, higher than the table because today's sessions wrote and tested these very commands.
 
 ---
 
@@ -588,6 +590,76 @@ print(f"sessions={len(counts)} prompts={sum(counts)} mean={sum(counts) / max(len
       f"median={counts[len(counts) // 2] if counts else 0} max={max(counts, default=0)}")
 for rule, total in per_rule.most_common():
     print(f"{total:6d}  {rule}")
+```
+
+### A3, per repo, 2026-12-22. Replaces both scripts above for any later count
+
+The rules live in one repo's settings, so the count covers one repo: pass a pattern for its folder name under `~/.claude/projects`, or none for the hub. It drops heredoc bodies, and it still splits inside quotes, so it runs a little high. It prints counts only.
+
+```python
+"""Prompts per session in ONE repo, for four candidate guards. Counts only; writes nothing."""
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+REPO = re.compile(sys.argv[1] if len(sys.argv) > 1 else r"github-(tacsop|utils)(-|$)")
+HEREDOC = re.compile(r"(<<-?\s*(['\"]?)(\w+)\2[^\n]*)\n.*?^\t*\3[ \t]*$", re.S | re.M)
+SPLIT = re.compile(r"&&|\|\||\|&|[;|&\n()]")
+KINDS = {"lost": re.compile(r"git (-C .* )?clean|mc rm|uv cache clean"),
+         "stage": re.compile(r"git add (-A|--all|-u|\.$|\. )|git commit (-a|--all)"),
+         "rm": re.compile(r"rm (-[rR]|-f[rR]|--recursive)")}
+TEMP = re.compile(r"^(/tmp/|/var/tmp/|/dev/shm/)|scratchpad|mktemp|\$\{?(TMPDIR|TMP|SCRATCH)", re.I)
+CACHE = re.compile(r"(^|/)(__pycache__|\.pytest_cache|\.ruff_cache|\.mypy_cache|node_modules|\.hypothesis)(/|$)")
+
+
+def kinds(command, trace):
+    text = HEREDOC.sub(r"\1", command)
+    temp = set()
+    if trace:  # follow D=$(mktemp -d), then E=$D/x
+        temp = {m[1] for m in re.finditer(r"\b(\w+)=[\"']?(\$\(mktemp|[^\s;&|]+)", text) if TEMP.search(m[2])}
+        for _ in range(3):
+            temp |= {m[1] for m in re.finditer(r"\b(\w+)=[\"']?\$\{?(\w+)", text) if m[2] in temp}
+
+    def is_temp(arg):
+        name = re.match(r"\$\{?(\w+)", arg)
+        return ".." not in arg and bool(TEMP.search(arg) or (name and name[1] in temp))
+
+    found, in_temp = set(), False
+    for part in (p.strip() for p in SPLIT.split(text)):
+        if part.startswith("cd "):
+            in_temp = is_temp(part[3:].strip().strip("\"'"))
+        found |= {kind for kind, pattern in KINDS.items() if pattern.match(part)}
+        if KINDS["rm"].match(part):
+            args = [a.strip("'\"") for a in part.split()[1:] if not a.startswith("-") and not re.match(r"\d*[<>]", a)]
+            if not args or not all(is_temp(a) or (".." not in a and (CACHE.search(a) or (in_temp and a[0] not in "/~$"))) for a in args if a):
+                found.add("rm outside temp")
+    return found
+
+
+root, seen, sessions = Path.home() / ".claude" / "projects", set(), {}
+for log in root.rglob("*.jsonl"):
+    project, top = log.relative_to(root).parts[:2]
+    if not REPO.search(project):
+        continue
+    for line in log.open(encoding="utf-8", errors="replace"):
+        try:
+            content = json.loads(line).get("message", {}).get("content", []) if '"Bash"' in line else []
+        except (json.JSONDecodeError, AttributeError):
+            continue
+        for block in content if isinstance(content, list) else []:
+            if isinstance(block, dict) and block.get("name") == "Bash" and block.get("id") not in seen:
+                seen.add(block.get("id"))
+                command = block.get("input", {}).get("command", "") or ""
+                sessions.setdefault((project, top.removesuffix(".jsonl")), []).append((kinds(command, True), kinds(command, False)))
+GUARDS = {"all fifteen rules": ({"lost", "stage", "rm"}, 0), "rm outside temp, stage, lost": ({"lost", "stage", "rm outside temp"}, 0),
+          "rm outside temp, lost": ({"lost", "rm outside temp"}, 0), "the same, variables not traced": ({"lost", "rm outside temp"}, 1),
+          "lost: the rules shipped": ({"lost"}, 0)}
+for name, (wanted, column) in GUARDS.items():
+    counts = sorted(sum(bool(call[column] & wanted) for call in calls) for calls in sessions.values())
+    print(f"{name:32s} sessions={len(counts)} prompts={sum(counts)} mean={sum(counts) / max(len(counts), 1):.2f} "
+          f"over3={sum(c > 3 for c in counts)} max={max(counts, default=0)}")
 ```
 
 ### A4. Ask rules (task 1c)

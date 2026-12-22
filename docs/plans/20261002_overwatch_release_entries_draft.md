@@ -363,4 +363,4 @@ tests/unit/test_pcc_private_terms.py
 
 ## G. YYYY-MM-DD: `permissions.ask` Rules for Irreversible Commands (task 1e)
 
-FILL WHEN 1e LANDS. Ships alone as a `[gate]` change to `.claude/settings.json`: `permissions.ask` over `rm` with recursive flags, `git add -A`, `git add .`, `git add -u`, `git commit -a`, `git clean`, and `mc rm`, as tuned by falsifier A4. Record the Claude Code version and the permission mode the rules were verified in (falsifier 0b), and whether `bypassPermissions` honors them.
+FILL WHEN 1e LANDS, and decide the list again first: counted over the hub's own sessions on 2026-12-22, the list below would have prompted about 18 times a session, and the hub shipped three commands (OVERWATCH Status Log, same date). Ships alone as a `[gate]` change to `.claude/settings.json`: `permissions.ask` over `rm` with recursive flags, `git add -A`, `git add .`, `git add -u`, `git commit -a`, `git clean`, and `mc rm`, as tuned by falsifier A4. Record the Claude Code version and the permission mode the rules were verified in (falsifier 0b), and whether `bypassPermissions` honors them.

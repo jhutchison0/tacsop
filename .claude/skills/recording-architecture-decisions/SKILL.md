@@ -1,7 +1,7 @@
 ---
 name: recording-architecture-decisions
 description: "Record significant architectural decisions in docs/adr/NNNN-slug.md only after a decision satisfies all three of Pocock's triple-filter gates: hard to reverse, surprising without context, and the result of a real trade-off between genuine alternatives. If any one filter fails, do not write an ADR."
-version: "1.0.0"
+version: "1.0.1"
 ---
 
 # Recording Architecture Decisions
@@ -48,7 +48,7 @@ ADRs live in `docs/adr/NNNN-slug.md` where:
 
 ## Format
 
-See `docs/adr/ADR-FORMAT.md` for the canonical template.
+The canonical template is `docs/adr/ADR-FORMAT.md` in this repo if it exists, else `${CLAUDE_PLUGIN_ROOT}/docs/adr/ADR-FORMAT.md`.
 
 Briefly: every ADR has Status, Date, the triple-filter check, Context, Decision, Alternatives Considered, Consequences, and References.
 
@@ -75,4 +75,4 @@ When a decision lands that you believe is ADR-worthy:
 
 - Matt Pocock, [`mattpocock/skills/skills/engineering/grill-with-docs/ADR-FORMAT.md`](https://github.com/mattpocock/skills) — the triple filter, adopted verbatim.
 - Michael Nygard's original ADR pattern (2011) — the format ancestor.
-- This project's `docs/adr/ADR-FORMAT.md` — the template this skill uses.
+- `docs/adr/ADR-FORMAT.md`: the template this skill uses, found as step 3 says.

@@ -8,6 +8,8 @@ Context-aware code inspection based on what you changed. The inspection adapts t
 
 **Military origin**: Pre-Combat Inspection - the leader's check based on the specific mission. Going to the mountains? Check cold weather gear. Night mission? Check NVGs and IR. The inspection fits the operation.
 
+**Project notes**: if `.claude/project/pci.md` exists, read it before you start. It adds to what follows, and where the two differ it wins.
+
 ## Philosophy
 
 PCI is **contextual and intelligent**. It answers: "What should I look closely at given these changes?"

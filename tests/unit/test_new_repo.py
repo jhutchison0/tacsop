@@ -3,6 +3,7 @@
 import json
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tomllib
@@ -16,6 +17,7 @@ from scripts import new_repo as script
 from scripts.new_repo import COPIED, SEEDED
 from tests.shipped import shipped_files
 from tests.unit.test_pcc_reference_integrity import _file_pass
+from tests.unit.test_session_start_any_repo import _block
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "new_repo.py"
@@ -111,9 +113,9 @@ def test_no_workflow_copy_and_no_hub_record_travels(new_repo):
     assert [n for n in names if n.startswith(".claude/")] == [".claude/settings.json"]
     assert [n for n in names if n.startswith(".claude-plugin/")] == []
     records = [n for n in names if n.startswith(("docs/sessions/", "docs/reviews/", "docs/plans/"))]
-    assert records == ["docs/plans/CONOP-FORMAT.md", "docs/plans/OPORD-FORMAT.md", "docs/reviews/.gitkeep", "docs/sessions/.gitkeep"]
+    assert records == ["docs/reviews/.gitkeep", "docs/sessions/.gitkeep"]
     assert not {".git", ".venv"} & {p.name for p in new_repo.iterdir()}
-    for name in ("docs/session-doc-format.md", "docs/adr/ADR-FORMAT.md", "LICENSE", ".gitignore", ".gitattributes"):
+    for name in ("LICENSE", ".gitignore", ".gitattributes"):
         assert names[name].read_bytes() == (ROOT / name).read_bytes()
 
 
@@ -195,11 +197,16 @@ def test_the_new_claude_md_names_its_own_documents_and_the_prefixed_commands(new
     assert re.findall(r"`/(?!sop:)[a-z-]+`", text) == []
 
 
-def test_session_start_finds_the_package_in_a_seeded_repo(new_repo):
-    command = (ROOT / ".claude" / "commands" / "session-start.md").read_text(encoding="utf-8")
-    line = next(line for line in command.splitlines() if line.startswith("pkg="))
-    result = subprocess.run(["bash", "-c", f'{line}\necho "$pkg"'], cwd=new_repo, capture_output=True, text=True)
-    assert result.stdout == "my_new_tool\n"
+def test_session_start_runs_the_machine_module_of_a_seeded_repo(new_repo, tmp_path):
+    repo = shutil.copytree(new_repo, tmp_path / "repo")
+    python = repo / ".venv" / "bin" / "python"
+    python.parent.mkdir(parents=True)
+    python.write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')
+    python.chmod(0o755)
+    subprocess.run("git init -q . && git add src", shell=True, cwd=repo, check=True)
+    result = subprocess.run(["bash", "-c", _block("1.5")], cwd=repo, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.startswith(socket.gethostname()) and "no machine module" not in result.stdout
 
 
 def test_the_glossary_carries_the_hub_banned_words(new_repo):
@@ -289,6 +296,12 @@ def test_no_seeded_file_points_into_a_workflow_folder(new_repo):
 
 # Paths the plugin's text names that a seeded repo does not have, and why that is right.
 NOT_SEEDED = {
+    "docs/adr/": "made with the first decision record",
+    "docs/adr/ADR-FORMAT.md": "read from the plugin",
+    "docs/plans/": "made with the first plan",
+    "docs/plans/CONOP-FORMAT.md": "read from the plugin",
+    "docs/plans/OPORD-FORMAT.md": "read from the plugin",
+    "docs/session-doc-format.md": "read from the plugin",
     "docs/design/filter.md": "a file name inside a code example",
     "docs/design/hold/": "gitignored scratch space, made when someone first needs it",
     "docs/doctrine-updates.md": "the hub's changelog for its copy channel",
@@ -302,6 +315,7 @@ NOT_SEEDED = {
     "docs/tasks-completed.md": "optional: the commands read it where a repo keeps one",
     "docs/tasks-parked.md": "optional: the commands read it where a repo keeps one",
     "scripts/": "the new repo has no script yet; the text names the folder scripts would go in",
+    "scripts/setup.sh": "an example script name in the venv skill",
     "scripts/propagate_doctrine.py": "a hub script, cited as an example of testing one",
 }
 
@@ -311,6 +325,8 @@ def _named_paths() -> dict[str, set[str]]:
     pattern = re.compile(r"(?<![\w/.-])(?:\.\.?/)*((?:docs|config|scripts)/[\w./<>*{}\[\]-]*)")
     named: dict[str, set[str]] = {}
     for source in shipped_files():
+        if source.parent.name == "configuration-management":
+            continue  # it teaches with an invented config/ tree, and names no real file
         for found in pattern.findall(source.read_text(encoding="utf-8")):
             path = found.rstrip("*].")  # markdown bold, a tag's bracket, a full stop
             if not re.search(r"[<>*{}]|NNNN|YYYY", path):

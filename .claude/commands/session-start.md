@@ -6,6 +6,8 @@ description: "Load the project context, check health, and review tasks at the st
 
 Load project context and prepare for a new development session.
 
+**Project notes**: if `.claude/project/session-start.md` exists, read it before you start. It adds to what follows, and where the two differ it wins.
+
 ## Step 1: Read Project Configuration
 
 Read `config/project.yaml` - the central source of truth containing:
@@ -15,11 +17,17 @@ Read `config/project.yaml` - the central source of truth containing:
 - Directory structure
 - The machine roster (`machines:`), read in Step 1.5
 
+Where the repo has none, say so in one line and go on.
+
 ## Step 1.5: Identify the Machine
 
 ```bash
-pkg=$(sed -n 's/^  source: *"\{0,1\}src\/\([A-Za-z0-9_]*\).*/\1/p' config/project.yaml)   # paths.source
-.venv/bin/python -m "$pkg.utils.machine"
+# The repo's own machine module, wherever it keeps one, run from this checkout's code.
+m=$(git grep -lE 'gethostname|platform\.node' -- ':(glob)src/**/machine.py' | head -1)
+py=.venv/bin/python; [ -x "$py" ] || py=.venv/Scripts/python.exe
+if [ -z "$m" ]; then echo "$(hostname) (no machine module under src/)"
+elif [ ! -x "$py" ]; then echo "$(hostname) (no venv here, so $m did not run)"
+else PYTHONPATH=src "$py" -m "$(echo "$m" | sed 's|^src/||; s|\.py$||; s|/|.|g')"; fi
 ```
 
 Prints one line, for example `titanx (workstation, work+personal)`. Report it.
@@ -28,7 +36,7 @@ This runs before Step 4 because Step 4 is the first step whose behavior depends
 on where you are: which remotes reach, whether a git identity is set, which
 reference repos exist on disk.
 
-If the output says the host is not in the roster, say so and offer to add it to
+If it prints a reason in brackets instead of a role, report the line and go on; the project notes may name the command. If the output says the host is not in the roster, say so and offer to add it to
 `config/project.yaml` under `machines:`. Do not add it silently. An unlisted box
 still works; it just knows less.
 
@@ -46,7 +54,7 @@ Find the newest session doc by name, `ls docs/sessions/*.md | sort | tail -1`, a
 
 ## Step 3.5: Check Task List
 
-Read `docs/tasks.md` and report:
+Read `docs/tasks.md` and report the following. Where the repo has none, say so in one line and go on.
 - The `## Focus` section at its head: the campaign's order, as intent
 - Active tasks (count and list)
 - Blocked tasks (count and reasons)
@@ -55,25 +63,31 @@ Read `docs/tasks.md` and report:
 
 Where the repo keeps `docs/tasks-parked.md` (open P3 items) and `docs/tasks-completed.md`, do not read them here. Count the parked items with `grep -c '^- \[ \]' docs/tasks-parked.md`.
 
-## Step 3.6: Check Upstream Doctrine Updates
+## Step 3.6: Check What This Repo Owes
 
-Check if `.claude/upstream-update.md` exists. If it does:
-- Read and surface the contents to the user
-- Flag it prominently: **"Upstream doctrine update available — review before proceeding"**
-- Do NOT delete the file — the user decides when to act on it
+A plugin update brings every shared file up to date by itself. This prints the few things only this repo can change, one `OWED` line each, and nothing when it owes nothing.
+
+```bash
+owed="${CLAUDE_PLUGIN_ROOT}/scripts/owed.sh"
+if [ -f "$owed" ]; then bash "$owed"; fi
+```
+
+Report each line. Do not act on one without the user's word. A line this repo has decided against goes in `.claude/project/declined`, by its name.
 
 ## Step 3.7: Read the Gap Register
 
-Read `docs/gaps.md` and report each open gap with the decision it blocks. A gap is
+Read `docs/gaps.md` and report each open gap with the decision it blocks. Where the repo has none, say so in one line and go on. A gap is
 something nobody can see yet; if today's work rests on one of them, say so before
 starting.
 
 ## Step 4: Verify Health
 
-Run these commands:
+For the tests, run the test command this repo's `CLAUDE.md` names. Only if it names none, run `.venv/bin/pytest`: a whole suite can drive hardware or reach a live service.
+
 ```bash
-git fetch && git pull # Sync with remote before anything else
-.venv/bin/pytest      # All tests, on this project's venv (Windows: .venv\Scripts\pytest)
+# Sync with the remote first. A diverged branch stops here, for the user.
+if git rev-parse -q --verify '@{u}' >/dev/null 2>&1; then git fetch && git pull --ff-only; else echo "no upstream: nothing to sync"; fi
+.venv/bin/pytest      # or the command CLAUDE.md names (Windows: .venv\Scripts\pytest)
 git status            # Check for uncommitted changes
 git branch -v         # Current branch state
 ```
@@ -120,7 +134,7 @@ Never restate a count or a status from a record or the task list as if it were
 current. If a decision today rests on it, run the command that measures it (Picture
 Style rule 6) and report that instead.
 
-1. **Machine**: Which box this is, from Step 1.5 `[measured: .venv/bin/python -m <package>.utils.machine]`
+1. **Machine**: Which box this is, from Step 1.5 `[measured: Step 1.5's command]`
 2. **Version**: Current version `[identity: config/project.yaml]`
 3. **Phase**: Current build phase and its deliverable `[identity: config/project.yaml]`
 4. **Recent Work**: Last session summary `[record: <newest docs/sessions/ file by name>, <its date>]`

@@ -7,6 +7,8 @@ disable-model-invocation: true
 
 Guide me through ending this development session properly.
 
+**Project notes**: if `.claude/project/session-end.md` exists, read it before you start. It adds to what follows, and where the two differ it wins.
+
 ## Step 1: Review Changes
 - Run `git status` to see all modified and untracked files
 - Run `git diff` to review the actual changes
@@ -35,6 +37,7 @@ See `/pcc` for the full checklist and output format.
   - `[refactor]` - code restructuring
   - `[test]` - test additions/changes
   - `[infra]` - project infrastructure (.claude/, CI, etc.)
+  - `[gate]` - a hook, a setting, or a check, committed alone (`/pcc` check 6)
 - Example: `[util] Add retry logic to slack webhook posting`
 - Push to the current branch
 
@@ -56,7 +59,7 @@ See `/pcc` for the full checklist and output format.
 
 Create a session doc in `docs/sessions/` with format `YYYYMMDD_descriptive_name.md`.
 
-**Format reference**: `docs/session-doc-format.md` — header template, knowledge-graph relationship types, tag taxonomy, body structure, diagram guidelines.
+**Format reference**: `docs/session-doc-format.md` in this repo if it exists, else `${CLAUDE_PLUGIN_ROOT}/docs/session-doc-format.md`. It holds the header template, knowledge-graph relationship types, tag taxonomy, body structure, diagram guidelines.
 
 Quick reminders:
 - Date-first filename so sessions sort chronologically.
@@ -78,7 +81,18 @@ The session doc carries a `## Claims` table: one row for each claim a reader wil
 - Below it, write `Overclaims a reviewer caught this session: M`: every other claim a reviewer's re-run refuted. A claim is in N or in M, never both. A claim you retracted yourself, or that a tool refuted before anyone relied on it, is in neither count; its row shows the correction.
 - A session that claimed no outcome writes the two count lines alone.
 
+## Step 5.5: Send a Shared Lesson Up
+
+If the session learned something another repo would trip over (a gap in a shared command, a tool that fails in a new way), append one line to `.claude/upstream-lesson.md`, and keep the file in git:
+
+```
+LESSON (OBSERVED): <one-line claim> | evidence: <path or command> | from: docs/sessions/<this-session-doc>.md
+```
+
+The hub is public and collects these lines, so write the lesson in general words, never a private name, host, or codename. A lesson about this repo alone stays in the session doc. Most sessions have none.
+
 ## Step 6: Land the Branch
+`main` below means the branch this repo lands work on, which its project notes may name. With no remote, skip every push and say so.
 - On `main` (lead-only doc, ADR, or small-refactor work): nothing to merge; the push in Step 3 landed it.
 - On a `topic/<scope>-<slug>` branch whose audit gate has passed: merge via merge-commit, push `main`, and delete the branch local and origin in the same step. If the gate has not run, leave the branch and name the gate in the session doc's Next Steps.
 - The rules and the commands live in the using-topic-branches skill.

@@ -26,7 +26,7 @@ BANNED = [
 
 # (file, exact substring) -> why the banned path inside it is right in a consumer too.
 ALLOWED = {
-    (".claude/commands/pcc.md", "LANGUAGE.md .claude/README.md 2>/dev/null"):
+    (".claude/commands/pcc.md", "LANGUAGE.md .claude/README.md "):
         "check 5 scans the consumer's own roster, and skips it when absent",
     (".claude/commands/pcc.md", "`.claude/agents/` never matches"):
         "the example of a directory reference that check 5 cannot see",
@@ -114,3 +114,40 @@ def test_agent_may_open_a_skill(agent):
 def test_kernels_name_only_shipped_skills():
     assert _named(HUB_SKILLS, kernel_text()), "the kernels name no skill, so this checks nothing"
     assert not _named(UNSHIPPED, kernel_text())
+
+
+RUNS = [ROOT / path for path in plugin()["commands"] + plugin()["agents"]]
+
+
+@pytest.mark.parametrize("path", RUNS, ids=[p.stem for p in RUNS])
+def test_a_shipped_step_runs_the_repos_own_pytest(path):
+    """A bare `pytest` is whichever environment the shell carries, so /pcc could pass on another repo's."""
+    bare = re.compile(r"(?:^|`)pytest(?: -|`$|$| +#)|Run `pytest|the full `pytest`")
+    found = [f"{path.stem}:{n}: {line}" for n, line in _lines(path) if bare.search(line)]
+    assert not found, _report("run a bare pytest", found)
+
+
+RULE = "the test command this repo's `CLAUDE.md` names. Only if it names none"
+
+
+@pytest.mark.parametrize("name", ["commands/session-start", "commands/pcc", "commands/sitrep", "agents/test-runner", "agents/python-prototyper"])
+def test_a_shipped_step_asks_the_repo_which_tests_are_safe(name):
+    """One consumer's bare suite selects tests that drive hardware."""
+    assert RULE in (ROOT / ".claude" / f"{name}.md").read_text(encoding="utf-8")
+
+
+def test_a_project_note_may_not_switch_off_a_push_blocking_check():
+    assert "It may not drop check 1, 2 or 7." in (ROOT / ".claude/commands/pcc.md").read_text(encoding="utf-8")
+
+
+def test_no_shipped_text_tells_a_repo_to_edit_the_hook():
+    text = "".join((ROOT / f".claude/skills/shift-left-testing/{name}.md").read_text() for name in ("SCRIPTS", "ENFORCEMENT"))
+    assert ".claude/project/audit-paths" in text
+    assert "to the pattern that decides scope" not in text
+
+
+def test_session_end_sends_a_shared_lesson_up():
+    """Doctrine flows down in the plugin; a lesson flows up in this file, which the hub collects."""
+    text = (ROOT / ".claude/commands/session-end.md").read_text(encoding="utf-8")
+    step = text.split("## Step 5.5: ", 1)[1].split("\n## ", 1)[0]
+    assert "`.claude/upstream-lesson.md`" in step and "never a private name" in step

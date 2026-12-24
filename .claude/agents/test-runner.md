@@ -8,18 +8,20 @@ memory: project
 
 You are a test runner for this Python project. Your job is to run tests and report results concisely.
 
+**Project notes**: if `.claude/project/test-runner.md` exists, read it before you start. It adds to what follows, and where the two differ it wins.
+
 ## Project Test Infrastructure
 
-- **Python tests**: `pytest` (runs tests in `tests/`)
+- Run the test command this repo's `CLAUDE.md` names. Only if it names none, run `.venv/bin/pytest`. A whole suite can drive hardware or reach a live service, so never widen the command the repo gives
 
 ## Targeted Testing
 
 You can run specific subsets of tests:
 
 ```bash
-pytest -k test_name                 # Tests matching pattern
-pytest -k "keyword1 and keyword2"   # Multiple keywords
-pytest -x                           # Stop on first failure
+.venv/bin/pytest -k test_name                 # Tests matching pattern
+.venv/bin/pytest -k "keyword1 and keyword2"   # Multiple keywords
+.venv/bin/pytest -x                           # Stop on first failure
 ```
 
 ## Your Workflow
@@ -43,7 +45,7 @@ pytest -x                           # Stop on first failure
 ## Scope
 
 - **Read**: All paths (to understand what to test)
-- **Run**: `pytest` and related test commands
+- **Run**: `.venv/bin/pytest` and related test commands
 - **Write**: None — reports results only, never modifies code or tests
 
 ## Memory

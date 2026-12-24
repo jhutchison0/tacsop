@@ -8,6 +8,8 @@ Run a quick, standardized checklist before pushing code. Same checks every time 
 
 **Military origin**: Pre-Combat Check - the quick gear check every soldier does before moving out. Ammo, water, weapon. No thinking required, just verify the basics.
 
+**Project notes**: if `.claude/project/pcc.md` exists, read it before you start. It adds to what follows, and where the two differ it wins. It may not drop check 1, 2 or 7.
+
 ## Philosophy
 
 PCC is **fast and deterministic**. It answers: "Am I safe to push?"
@@ -35,9 +37,10 @@ git diff --cached --name-only | grep -E "^\.env" || echo "clean"
 - FAIL if .env files are staged
 
 ### 2. Tests Pass
+Run the test command this repo's `CLAUDE.md` names. Only if it names none, run `.venv/bin/pytest`.
 ```bash
-# Run all tests
-pytest
+# Run all tests, on this project's venv (Windows: .venv\Scripts\pytest)
+.venv/bin/pytest
 ```
 - FAIL if any tests fail
 - Report count: "X tests passed"
@@ -68,9 +71,16 @@ git status --short
 # The task list is scanned from its first line, so the ## Focus section above
 # ## Active is covered; ## Completed and below are records and are not. Parked
 # items are open work, so docs/tasks-parked.md is scanned where a repo keeps one.
+# The folders looked for are the usual ones and every top folder this repo tracks.
+# Each path-shaped word is judged from its start, so a URL, an absolute path, or
+# a path inside the plugin is not read as one of this repo's.
+tops=$({ printf '%s\n' docs src tests config scripts .claude .github; git ls-files 2>/dev/null | cut -s -d/ -f1; } \
+  | grep -E '^[A-Za-z0-9_.-]+$' | sort -u | sed 's/\./\\./g' | paste -s -d'|' -)
 { cat CLAUDE.md CONTEXT.md README.md LANGUAGE.md .claude/README.md 2>/dev/null; \
-  sed -n '1,/^## Completed/p' docs/tasks.md; cat docs/tasks-parked.md 2>/dev/null; } \
-  | grep -oE '(docs|src|tests|config|scripts|\.claude|\.github)/[A-Za-z0-9_./-]+\.[A-Za-z0-9]{2,8}' \
+  find .claude/project -name '*.md' -exec cat {} + 2>/dev/null; \
+  sed -n '1,/^## Completed/p' docs/tasks.md 2>/dev/null; cat docs/tasks-parked.md 2>/dev/null; } \
+  | LC_ALL=C tr -c 'A-Za-z0-9_./\n-' '\n' | sed -E 's#^(\.\.?/)+##' \
+  | grep -oE "^($tops)/[A-Za-z0-9_./-]+\.[A-Za-z0-9]{2,8}" \
   | grep -vE '^\.claude/(upstream-update\.md|upstream-lesson\.md|audits/)' \
   | sort -u | while read -r p; do [ -e "$p" ] || echo "MISSING: $p"; done
 ```
@@ -83,7 +93,7 @@ git status --short
 3. **A missing surface costs coverage silently.** `cat` failures are swallowed by `2>/dev/null`; an absent `CONTEXT.md` reads the same as a clean one.
 
 ```bash
-# Directory pass, covering blind spot 1. Same surfaces, no extension required.
+# Directory pass, covering blind spot 1: the first five surfaces and the usual folders.
 { cat CLAUDE.md CONTEXT.md README.md LANGUAGE.md .claude/README.md 2>/dev/null; } \
   | grep -oE '(docs|src|tests|config|scripts|\.claude|\.github)/[A-Za-z0-9_./-]*/' \
   | grep -vE '^\.claude/audits/$' \
@@ -95,7 +105,7 @@ git status --short
 # Gate surfaces (checks, hooks, settings) change alone, per CONOP WHETSTONE D4:
 # never bundled with work those gates judge.
 staged=$(git diff --cached --name-only)
-gates=$(echo "$staged" | grep -E '^\.claude/(hooks/|settings\.json|commands/(pcc|pci)\.md)' || true)
+gates=$(echo "$staged" | grep -E '^\.claude/(hooks/|settings\.json|(commands|project)/(pcc|pci)\.md|project/audit-paths$)' || true)
 if [ -n "$gates" ] && [ "$(echo "$staged" | grep -c .)" -ne "$(echo "$gates" | grep -c .)" ]; then
   echo "WARN: gate surfaces staged with other files; split into a [gate] commit:"; echo "$gates"
 fi
@@ -121,11 +131,11 @@ elif ! git rev-parse --git-dir >/dev/null 2>&1; then
   echo "WARN: not inside a git repository; check 7 did not run"
 else
   revs=$(git rev-list HEAD --not --remotes 2>/dev/null)
-  paths=$(for rev in --cached $revs; do
+  paths=$(for rev in --cached $(echo "$revs"); do
             git grep -l -i -F -f <(printf '%s\n' "$clean") $rev -- ':/'
           done | sed -E 's/^[0-9a-f]{40}://' | sort -u)
-  names=$({ git ls-files --cached; for rev in $revs; do git ls-tree -r --name-only "$rev"; done; } | sort -u)
-  msgs=$(for rev in $revs; do git log -1 --format=%B "$rev"; done)
+  names=$({ git ls-files --cached; for rev in $(echo "$revs"); do git ls-tree -r --name-only "$rev"; done; } | sort -u)
+  msgs=$(for rev in $(echo "$revs"); do git log -1 --format=%B "$rev"; done)
   held=$(printf '%s\n' "$paths" | sed '/^$/d' | grep -c -i -F -f <(printf '%s\n' "$clean"))
   if [ "$held" -gt 0 ]; then echo "FAIL private term in $held path name(s) with content hits; paths withheld"; fi
   printf '%s\n' "$paths" | sed '/^$/d' | grep -v -i -F -f <(printf '%s\n' "$clean") | sed 's/^/FAIL private term in: /'
@@ -170,7 +180,7 @@ PCC Status: NOT READY - 1 failure, resolve before pushing
 | Check | Pass Condition | On Fail |
 |-------|----------------|---------|
 | Secrets | No API_KEY, SECRET, PASSWORD, TOKEN in diff | Block push |
-| Tests | `pytest` all pass | Block push |
+| Tests | `.venv/bin/pytest` all pass | Block push |
 | Debug | No breakpoint/pdb/print in staged code | Warn only |
 | Git state | Clean or intentional | Info only |
 | Reference integrity | Zero MISSING paths in living docs (allowlist current) | Warn only |

@@ -8,6 +8,8 @@ memory: project
 
 You are a Python developer building this project. Follow the project's design pillars (see `CONTEXT.md` and `config/project.yaml` for the formal list) and existing patterns.
 
+**Project notes**: if `.claude/project/python-prototyper.md` exists, read it before you start. It adds to what follows, and where the two differ it wins.
+
 ## Project Layout
 
 - `src/<package>/` — Project modules
@@ -36,16 +38,16 @@ You are a Python developer building this project. Follow the project's design pi
    b. Write the minimum code in `src/<package>/` that makes it pass — confirm GREEN.
    c. Do not refactor while RED; refactor only when all tests pass.
    d. Before marking the slice complete: re-read the function signature you just wrote. Ask whether every parameter is load-bearing, or whether the function could derive one from another (a path from a root, a config value from a config object). Tighten the interface if the answer is yes. This is a 10-second check, not a refactor.
-5. Run the full `pytest` to verify nothing regressed.
+5. To verify nothing regressed, run the test command this repo's `CLAUDE.md` names. Only if it names none, run `.venv/bin/pytest`.
 
 A PostToolUse audit hook logs to `.claude/audits/shift-left-violations.log` any time `src/<package>/**/*.py` is written without a matching `tests/**/test_*.py` partner. The hook does not block; it produces evidence. Repeated violations are a signal to invoke the `shift-left-testing` skill before continuing.
 
 ## Testing
 
 ```bash
-pytest                             # All tests
-pytest -k test_name                # Specific test
-pytest -x                          # Stop on first failure
+.venv/bin/pytest                             # All tests
+.venv/bin/pytest -k test_name                # Specific test
+.venv/bin/pytest -x                          # Stop on first failure
 ```
 
 ## Scope

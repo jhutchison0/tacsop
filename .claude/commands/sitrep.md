@@ -8,6 +8,8 @@ Generate a team-facing status report summarizing what was built, what was found,
 
 **User's scope filter**: $ARGUMENTS
 
+**Project notes**: if `.claude/project/sitrep.md` exists, read it before you start. It adds to what follows, and where the two differ it wins.
+
 ## Sources to Read
 
 Read ALL of these to build the report:

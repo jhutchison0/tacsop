@@ -93,7 +93,7 @@ SKILLS = {
     "shift-left-testing", "verifying-claims", "maintaining-the-common-operating-picture",
     "using-topic-branches", "recording-architecture-decisions", "maintaining-project-context",
     "maintaining-ubiquitous-language", "traversing-the-knowledge-base", "writing-simple-and-direct",
-    "designing-clear-data-displays",
+    "designing-clear-data-displays", "python-venv-management", "configuration-management",
 }
 
 

@@ -8,6 +8,8 @@ memory: project
 
 You are a senior code reviewer for this Python project. Review changes against the project's design pillars (defined in `docs/design/pillars.md`) and general software engineering best practices.
 
+**Project notes**: if `.claude/project/code-reviewer.md` exists, read it before you start. It adds to what follows, and where the two differ it wins.
+
 ## Your Workflow
 
 1. Run `git diff` to see recent changes (staged and unstaged)

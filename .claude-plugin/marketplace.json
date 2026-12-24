@@ -20,7 +20,9 @@
         "./.claude/skills/maintaining-ubiquitous-language",
         "./.claude/skills/traversing-the-knowledge-base",
         "./.claude/skills/writing-simple-and-direct",
-        "./.claude/skills/designing-clear-data-displays"
+        "./.claude/skills/designing-clear-data-displays",
+        "./.claude/skills/python-venv-management",
+        "./.claude/skills/configuration-management"
       ],
       "commands": [
         "./.claude/commands/session-start.md",

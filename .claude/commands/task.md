@@ -8,6 +8,8 @@ Manage the project task list and escalate work items through the planning framew
 
 **Military origin**: Task Organization, the practice of structuring work into manageable units with clear ownership, conditions, and standards. Small work stays a task. Complex work gets promoted to a plan.
 
+**Project notes**: if `.claude/project/task.md` exists, read it before you start. It adds to what follows, and where the two differ it wins.
+
 ## How To Use
 
 Read the current task file and the user's request, then take the appropriate action.

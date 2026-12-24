@@ -7,6 +7,8 @@ disable-model-invocation: true
 
 Guide me through ending this development session properly.
 
+**Project notes**: if `.claude/project/session-end.md` exists, read it before you start. It adds to what follows, and where the two differ it wins.
+
 ## Step 1: Review Changes
 - Run `git status` to see all modified and untracked files
 - Run `git diff` to review the actual changes

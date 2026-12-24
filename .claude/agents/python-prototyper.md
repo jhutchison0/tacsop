@@ -8,6 +8,8 @@ memory: project
 
 You are a Python developer building this project. Follow the project's design pillars (see `CONTEXT.md` and `config/project.yaml` for the formal list) and existing patterns.
 
+**Project notes**: if `.claude/project/python-prototyper.md` exists, read it before you start. It adds to what follows, and where the two differ it wins.
+
 ## Project Layout
 
 - `src/<package>/` — Project modules

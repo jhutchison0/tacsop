@@ -76,9 +76,10 @@ git status --short
 # a path inside the plugin is not read as one of this repo's.
 tops=$({ printf '%s\n' docs src tests config scripts .claude .github; git ls-files 2>/dev/null | cut -s -d/ -f1; } \
   | grep -E '^[A-Za-z0-9_.-]+$' | sort -u | sed 's/\./\\./g' | paste -s -d'|' -)
-{ cat CLAUDE.md CONTEXT.md README.md LANGUAGE.md .claude/README.md .claude/project/*.md 2>/dev/null; \
+{ cat CLAUDE.md CONTEXT.md README.md LANGUAGE.md .claude/README.md 2>/dev/null; \
+  find .claude/project -name '*.md' -exec cat {} + 2>/dev/null; \
   sed -n '1,/^## Completed/p' docs/tasks.md 2>/dev/null; cat docs/tasks-parked.md 2>/dev/null; } \
-  | tr -c 'A-Za-z0-9_./\n-' '\n' | sed 's|^\./||' \
+  | LC_ALL=C tr -c 'A-Za-z0-9_./\n-' '\n' | sed -E 's#^(\.\.?/)+##' \
   | grep -oE "^($tops)/[A-Za-z0-9_./-]+\.[A-Za-z0-9]{2,8}" \
   | grep -vE '^\.claude/(upstream-update\.md|upstream-lesson\.md|audits/)' \
   | sort -u | while read -r p; do [ -e "$p" ] || echo "MISSING: $p"; done
@@ -92,7 +93,7 @@ tops=$({ printf '%s\n' docs src tests config scripts .claude .github; git ls-fil
 3. **A missing surface costs coverage silently.** `cat` failures are swallowed by `2>/dev/null`; an absent `CONTEXT.md` reads the same as a clean one.
 
 ```bash
-# Directory pass, covering blind spot 1. Same surfaces, no extension required.
+# Directory pass, covering blind spot 1: the first five surfaces and the usual folders.
 { cat CLAUDE.md CONTEXT.md README.md LANGUAGE.md .claude/README.md 2>/dev/null; } \
   | grep -oE '(docs|src|tests|config|scripts|\.claude|\.github)/[A-Za-z0-9_./-]*/' \
   | grep -vE '^\.claude/audits/$' \
@@ -130,11 +131,11 @@ elif ! git rev-parse --git-dir >/dev/null 2>&1; then
   echo "WARN: not inside a git repository; check 7 did not run"
 else
   revs=$(git rev-list HEAD --not --remotes 2>/dev/null)
-  paths=$(for rev in --cached $revs; do
+  paths=$(for rev in --cached $(echo "$revs"); do
             git grep -l -i -F -f <(printf '%s\n' "$clean") $rev -- ':/'
           done | sed -E 's/^[0-9a-f]{40}://' | sort -u)
-  names=$({ git ls-files --cached; for rev in $revs; do git ls-tree -r --name-only "$rev"; done; } | sort -u)
-  msgs=$(for rev in $revs; do git log -1 --format=%B "$rev"; done)
+  names=$({ git ls-files --cached; for rev in $(echo "$revs"); do git ls-tree -r --name-only "$rev"; done; } | sort -u)
+  msgs=$(for rev in $(echo "$revs"); do git log -1 --format=%B "$rev"; done)
   held=$(printf '%s\n' "$paths" | sed '/^$/d' | grep -c -i -F -f <(printf '%s\n' "$clean"))
   if [ "$held" -gt 0 ]; then echo "FAIL private term in $held path name(s) with content hits; paths withheld"; fi
   printf '%s\n' "$paths" | sed '/^$/d' | grep -v -i -F -f <(printf '%s\n' "$clean") | sed 's/^/FAIL private term in: /'

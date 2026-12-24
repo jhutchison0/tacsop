@@ -1,5 +1,7 @@
 # Draft: Correction Entry for the Notebook Tour
 
+**Not to be sent (2026-12-24).** Superseded already; the log it fed is closed. See [the review of the outgoing updates](../reviews/20261223_outgoing_updates_review.md).
+
 **Date**: 2026-11-15
 **Status**: Superseded 2026-11-16 by the entry "2026-11-16: Notebook Tour Correction" in `docs/doctrine-updates.md`. The user ruled: a correction entry, not a skill, and the narrow module change (rename to `PACKAGE`, `DISPLAY_NEEDS = None`, the split test, plus a cell that skips now fails the run test). This draft's counts ("five tests", "one failure and four skips") predate that change; the entry's are measured.
 **Corrects**: the entry "2026-11-14: A Notebook Tour, Held by the Suite", delivered to 23 repos on 2026-11-14.

@@ -8,7 +8,7 @@ Maintained via the `maintaining-project-context` skill. Update when the project'
 
 ## Identity
 
-`tacsop` (Tactical Standing Operating Procedure; renamed from `utils` 2026-07-17, [ADR-0002](docs/adr/0002-rename-repository-to-tacsop.md)) is a Python project template **and** a doctrine source. It serves two missions through one codebase: contributors clone it to start new projects, and existing downstream consumers receive convention updates from it via a propagation script.
+`tacsop` (Tactical Standing Operating Procedure; renamed from `utils` 2026-07-17, [ADR-0002](docs/adr/0002-rename-repository-to-tacsop.md)) is a Python project template **and** a doctrine source. It serves two missions through one codebase: contributors start new projects from it, and downstream repos draw the shared workflow from it through the `sop` plugin.
 
 The two missions are deliberately co-located. Doctrine that lives only in documentation drifts; doctrine that lives only in code becomes invisible. Keeping both in one repo forces every convention to survive contact with a working Python codebase before it is propagated.
 
@@ -17,7 +17,7 @@ The two missions are deliberately co-located. Doctrine that lives only in docume
 ## Mission
 
 - **Provide a working Python project template** with utility modules, test scaffolding, and a Claude Code agent framework that a contributor can clone and have running in under an hour.
-- **Source and propagate framework doctrine** to a roster of downstream consumer repos via `scripts/propagate_doctrine.py`, with append semantics so unread updates are never lost.
+- **Hold the framework doctrine** in one place, and publish it to downstream repos as the `sop` plugin, so that no repo keeps a copy to fall behind.
 - **Codify our way of working** (the design pillars, the escalation ladder, the agent roster, the skills framework) in a form that can be read, audited, and reused.
 
 This project is not a research artifact, not a product, and not a one-off tool. Treat changes here as having multiplicative downstream impact.
@@ -32,8 +32,8 @@ This section names where each part of the current state lives and holds no snaps
 - **Campaign focus**: the `## Focus` section at the head of [docs/tasks.md](docs/tasks.md). Intent, not state.
 - **Known unknowns**: [docs/gaps.md](docs/gaps.md), each with the decision it blocks.
 - **Last session**: the newest file in [docs/sessions/](docs/sessions/) by name (names are date-first). A record, true as of its date.
-- **Downstream consumers on this machine**: `.venv/bin/python scripts/propagate_doctrine.py --dry-run`, which writes nothing. Discovery is per machine; no command lists the whole fleet (gap G3).
-- **Doctrine history**: [docs/doctrine-updates.md](docs/doctrine-updates.md) holds every entry; the session doc for each propagation cycle records what it reached.
+- **Downstream repos on this machine**: the two commands under "Bringing a Repo Over" in [docs/propagation-protocol.md](docs/propagation-protocol.md). Each sees one machine; no command lists the whole fleet (gap G3).
+- **Doctrine history**: [CHANGELOG.md](CHANGELOG.md). The dated entries pushed before 2026-12-24 are in [docs/doctrine-updates.md](docs/doctrine-updates.md), which is closed.
 - **Suite, branch, and tools**: measured by command at `/session-start`, never written down.
 
 ---
@@ -66,7 +66,7 @@ The hard rules. Violating these requires explicit user override per change.
 
 ## Key Relationships
 
-**Downstream consumers**: auto-discovered by the propagation script (presence of `.claude/commands/` directory under `~/projects/`) rather than maintained as an explicit registry. Discovery is per machine; the dry run under Current State lists what this machine can see. See [docs/propagation-protocol.md](docs/propagation-protocol.md) for the full process.
+**Downstream repos**: each turns the `sop` plugin on in its own `.claude/settings.json` and keeps what is its own in `.claude/project/`. Repos that still hold copies are being moved over. See [docs/propagation-protocol.md](docs/propagation-protocol.md).
 
 **Agent roster** (current, in `.claude/agents/`):
 - `proposer` — analyzes problems and proposes bold approaches; debates with code-reviewer.

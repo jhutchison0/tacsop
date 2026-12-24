@@ -61,7 +61,7 @@ When a decision lands that you believe is ADR-worthy:
 3. **Draft the file** following `docs/adr/ADR-FORMAT.md`. Fill the triple-filter checkboxes at the top. Be specific about the alternatives: naming what was rejected matters as much as naming what was chosen.
 4. **Confirm with the user.** ADRs become permanent project history. Always confirm before committing.
 5. **Cross-link.** If the decision references prior ADRs, link them. If it supersedes a prior decision, mark the prior ADR's status as "Superseded by ADR-NNNN".
-6. **Commit and propagate.** ADR additions are doctrine candidates, so consider whether the decision affects downstream repos. If so, draft a `docs/doctrine-updates.md` entry. If not, just commit.
+6. **Commit.** If other repos should follow the decision, say so to the maintainer of the shared workflow; do not copy the ADR into them.
 
 ## Anti-Patterns to Avoid
 

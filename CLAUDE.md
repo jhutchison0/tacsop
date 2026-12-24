@@ -148,7 +148,7 @@ tacsop/
 │   └── decision_science/         # MAUT scorer, value functions, sensitivity, visualization
 ├── config/
 │   └── project.yaml              # Project identity, pillars, machines, phases
-├── scripts/                      # Doctrine propagation and adoption, new_repo.py and its seed/, lake preflight
+├── scripts/                      # new_repo.py and its seed/, migrate_to_plugin.py, split_tasks.py, owed.sh, lake preflight
 ├── tests/                        # pytest suites: unit/, integration/, fixtures/, isolation.py
 ├── docs/
 │   ├── adr/                      # Architecture decision records

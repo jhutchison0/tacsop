@@ -240,7 +240,7 @@ These skills are portable to any software project. They contain no project names
 
 ## Level 0 Drafts
 
-A skill below 1.0.0 that the hub is still testing on itself. It is not in the roster above, so `scripts/adopt_doctrine.py` does not copy it and no doctrine entry carries it. It moves into the roster, and into the copy list, in the commit that makes it 1.0.0.
+A skill below 1.0.0 that the hub is still testing on itself. It is not in the roster above and the `sop` plugin does not ship it; a test holds both. It moves into the roster, and into `.claude-plugin/marketplace.json`, in the commit that makes it 1.0.0.
 
 ### writing-tours-and-case-notebooks (directory form, draft)
 

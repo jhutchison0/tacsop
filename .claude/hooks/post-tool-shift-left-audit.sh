@@ -87,16 +87,18 @@ named_by_the_repo() {
 
 # The one place that decides scope. `*` matches across slashes, so
 # src/<package>/sub/foo.py is in and so is a nested backend/src/<package>/. A
-# file directly under src/ is out unless the repo names it, and so is anything
-# below a tests/ folder, a source tree kept there as a fixture included.
+# file directly under src/ is out unless the repo names it. The top tests/ folder
+# is out, a source tree kept there as a fixture included, and so is a tests/
+# folder anywhere outside src/.
 # The path starts at the repository root, as git spells it, so a checkout under
 # ~/src/ or reached through a symlink is judged by its own layout. A symlinked
 # package folder is judged at its target.
 prefix="/$(cd "$(dirname "$file_path")" 2>/dev/null && git rev-parse --show-prefix 2>/dev/null)"
 relative="${prefix#/}$basename"
 case "/$relative" in
-    */tests/*) exit 0 ;;
+    /tests/*) exit 0 ;;
     */src/*/*.py) ;;
+    */tests/*) exit 0 ;;
     *) named_by_the_repo "$relative" || exit 0 ;;
 esac
 

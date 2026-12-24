@@ -2,7 +2,8 @@
 # PostToolUse audit for shift-left-testing discipline.
 #
 # Fires after every Write or Edit tool call. Never blocks the tool call.
-# Logs evidence of test-partner presence for new production code in src/<package>/.
+# Logs evidence of test-partner presence for new production code in src/<package>/,
+# and in any path the repo names in .claude/project/audit-paths.
 # It names no package, so a repo that renames its package keeps the audit.
 # The shift-left-testing skill's ENFORCEMENT.md holds the rationale and gradient.
 #
@@ -70,18 +71,33 @@ fi
 # A repository with no .claude/ has not adopted this hook: leave no log there.
 [ -d "$project_root/.claude" ] || exit 0
 
-# The one place that decides scope. To audit another path, such as scripts/, add
-# its pattern here. `*` matches across slashes, so src/<package>/sub/foo.py is in
-# and so is a nested backend/src/<package>/. A file directly under src/ is out,
-# and so is a source tree inside tests/, which is a fixture.
+# True when the repo names this path in .claude/project/audit-paths, one pattern
+# a line from the repository root, such as scripts/*.py. For code that sits
+# outside src/<package>/. A line is matched as a pattern and never run.
+named_by_the_repo() {
+    local line list="$project_root/.claude/project/audit-paths"
+    [ -f "$list" ] || return 1
+    while IFS= read -r line || [ -n "$line" ]; do
+        line=${line%$'\r'}
+        case "$line" in ''|\#*) continue ;; esac
+        [[ $1 == $line ]] && return 0
+    done < "$list"
+    return 1
+}
+
+# The one place that decides scope. `*` matches across slashes, so
+# src/<package>/sub/foo.py is in and so is a nested backend/src/<package>/. A
+# file directly under src/ is out unless the repo names it, and so is anything
+# below a tests/ folder, a source tree kept there as a fixture included.
 # The path starts at the repository root, as git spells it, so a checkout under
 # ~/src/ or reached through a symlink is judged by its own layout. A symlinked
 # package folder is judged at its target.
 prefix="/$(cd "$(dirname "$file_path")" 2>/dev/null && git rev-parse --show-prefix 2>/dev/null)"
-case "$prefix$basename" in
-    /tests/*) exit 0 ;;
+relative="${prefix#/}$basename"
+case "/$relative" in
+    */tests/*) exit 0 ;;
     */src/*/*.py) ;;
-    *) exit 0 ;;
+    *) named_by_the_repo "$relative" || exit 0 ;;
 esac
 
 audit_dir="$project_root/.claude/audits"
@@ -91,9 +107,22 @@ timestamp=$(date -Iseconds 2>/dev/null || date)
 
 module_basename="${basename%.py}"
 
-# Look for a test partner anywhere under tests/. Convention is
+# Tests live in the repository's tests/, or in the nearest tests/ folder above
+# the file: game/tests/ for game/maps/tiles.py.
+test_folders=("$project_root/tests")
+above="$relative"
+while [[ $above == */* ]]; do
+    above="${above%/*}"
+    if [ -d "$project_root/$above/tests" ]; then
+        test_folders+=("$project_root/$above/tests")
+        break
+    fi
+    [[ $above == */* ]] || above=""
+done
+
+# Look for a test partner anywhere under them. Convention is
 # tests/**/test_<basename>.py.
-test_partners=$(find "$project_root/tests" -name "test_${module_basename}.py" 2>/dev/null)
+test_partners=$(find "${test_folders[@]}" -name "test_${module_basename}.py" 2>/dev/null)
 
 # Second check: a test file that imports the module counts as a partner even
 # when it is named by feature rather than by module (tests/integration/
@@ -101,16 +130,24 @@ test_partners=$(find "$project_root/tests" -name "test_${module_basename}.py" 2>
 # suites log MISSING_TEST for every edit to a shared module: 27 false
 # positives in one downstream wave (stx-server, 2026-08-26, commit 62f20a1).
 if [ -z "$test_partners" ]; then
-    module_rel="${prefix#*/src/}$basename"            # mypackage/domain/ledger.py
-    module_dotted="${module_rel%.py}"
-    module_dotted="${module_dotted//\//.}"           # mypackage.domain.ledger
-    module_parent="${module_dotted%.*}"               # mypackage.domain
-    module_leaf="${module_dotted##*.}"                # ledger
-    module_re="(src\\.)?${module_dotted//./\\.}"        # dots are literal in the ERE below; a test may import with the src. prefix
-    parent_re="(src\\.)?${module_parent//./\\.}"
-    test_partners=$(grep -rlE \
-        "^(from ${module_re} import|import ${module_re}([^a-zA-Z0-9_]|$)|from ${parent_re} import (.*[^a-zA-Z0-9_])?${module_leaf}([^a-zA-Z0-9_]|$))" \
-        "$project_root/tests" --include='test_*.py' 2>/dev/null || true)
+    # The names a test may import it by: from below src/, or, outside src/, from
+    # the repository root and from the folder that holds its tests.
+    case "/$relative" in
+        */src/*) names=("${prefix#*/src/}$basename") ;;       # mypackage/domain/ledger.py
+        *) names=("$relative" "${relative#"${above:+$above/}"}") ;;
+    esac
+    for module_rel in "${names[@]}"; do
+        module_dotted="${module_rel%.py}"
+        module_dotted="${module_dotted//\//.}"           # mypackage.domain.ledger
+        module_parent="${module_dotted%.*}"               # mypackage.domain
+        module_leaf="${module_dotted##*.}"                # ledger
+        module_re="(src\\.)?${module_dotted//./\\.}"        # dots are literal in the ERE below; a test may import with the src. prefix
+        parent_re="(src\\.)?${module_parent//./\\.}"
+        test_partners=$(grep -rlE \
+            "^(from ${module_re} import|import ${module_re}([^a-zA-Z0-9_]|$)|from ${parent_re} import (.*[^a-zA-Z0-9_])?${module_leaf}([^a-zA-Z0-9_]|$))" \
+            "${test_folders[@]}" --include='test_*.py' 2>/dev/null || true)
+        [ -z "$test_partners" ] || break
+    done
 fi
 
 if [ -z "$test_partners" ]; then

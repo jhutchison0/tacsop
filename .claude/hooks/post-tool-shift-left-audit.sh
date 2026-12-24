@@ -110,15 +110,12 @@ module_basename="${basename%.py}"
 # Tests live in the repository's tests/, or in the nearest tests/ folder above
 # the file: game/tests/ for game/maps/tiles.py.
 test_folders=("$project_root/tests")
-above="$relative"
-while [[ $above == */* ]]; do
-    above="${above%/*}"
-    if [ -d "$project_root/$above/tests" ]; then
-        test_folders+=("$project_root/$above/tests")
-        break
-    fi
-    [[ $above == */* ]] || above=""
+folder="$relative" beside=""
+while [ -z "$beside" ] && [[ $folder == */* ]]; do
+    folder="${folder%/*}"
+    [ -d "$project_root/$folder/tests" ] && beside="$folder/"
 done
+[ -z "$beside" ] || test_folders+=("$project_root/${beside}tests")
 
 # Look for a test partner anywhere under them. Convention is
 # tests/**/test_<basename>.py.
@@ -134,7 +131,7 @@ if [ -z "$test_partners" ]; then
     # the repository root and from the folder that holds its tests.
     case "/$relative" in
         */src/*) names=("${prefix#*/src/}$basename") ;;       # mypackage/domain/ledger.py
-        *) names=("$relative" "${relative#"${above:+$above/}"}") ;;
+        *) names=("$relative" "${relative#"$beside"}") ;;
     esac
     for module_rel in "${names[@]}"; do
         module_dotted="${module_rel%.py}"

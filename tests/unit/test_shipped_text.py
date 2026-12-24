@@ -114,3 +114,20 @@ def test_agent_may_open_a_skill(agent):
 def test_kernels_name_only_shipped_skills():
     assert _named(HUB_SKILLS, kernel_text()), "the kernels name no skill, so this checks nothing"
     assert not _named(UNSHIPPED, kernel_text())
+
+
+RUNS = [ROOT / path for path in plugin()["commands"] + plugin()["agents"]]
+
+
+@pytest.mark.parametrize("path", RUNS, ids=[p.stem for p in RUNS])
+def test_a_shipped_step_runs_the_repos_own_pytest(path):
+    """A bare `pytest` is whichever environment the shell carries, so /pcc could pass on another repo's."""
+    bare = re.compile(r"(?:^|`)pytest(?: -|`$|$| +#)|Run `pytest|the full `pytest`")
+    found = [f"{path.stem}:{n}: {line}" for n, line in _lines(path) if bare.search(line)]
+    assert not found, _report("run a bare pytest", found)
+
+
+def test_no_shipped_text_tells_a_repo_to_edit_the_hook():
+    text = "".join((ROOT / f".claude/skills/shift-left-testing/{name}.md").read_text() for name in ("SCRIPTS", "ENFORCEMENT"))
+    assert ".claude/project/audit-paths" in text
+    assert "to the pattern that decides scope" not in text

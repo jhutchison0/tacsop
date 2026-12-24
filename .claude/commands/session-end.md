@@ -81,6 +81,7 @@ The session doc carries a `## Claims` table: one row for each claim a reader wil
 - A session that claimed no outcome writes the two count lines alone.
 
 ## Step 6: Land the Branch
+`main` below means the branch this repo lands work on, which its project notes may name. With no remote, skip every push and say so.
 - On `main` (lead-only doc, ADR, or small-refactor work): nothing to merge; the push in Step 3 landed it.
 - On a `topic/<scope>-<slug>` branch whose audit gate has passed: merge via merge-commit, push `main`, and delete the branch local and origin in the same step. If the gate has not run, leave the branch and name the gate in the session doc's Next Steps.
 - The rules and the commands live in the using-topic-branches skill.

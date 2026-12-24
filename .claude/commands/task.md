@@ -54,6 +54,10 @@ Interpret the user's arguments as one of these actions:
 - The plan must exist and reach Approved **before** its first wave launches: a plan written after the build documents, it does not plan
 - Every exit/kill-criterion in the plan carries a named owner; an ownerless criterion defers itself indefinitely
 
+### `plan <task>` — Say which level a task needs, and why
+- Run the task through the Decision Point Guidance (below) and recommend a level
+- Write nothing; `promote` creates the document
+
 ### `update <task> — <note>` — Add a status note to a task
 
 ### `assign <task> — <owner>` — Assign ownership

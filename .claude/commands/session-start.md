@@ -64,12 +64,16 @@ Read `docs/tasks.md` and report the following. Where the repo has none, say so i
 
 Where the repo keeps `docs/tasks-parked.md` (open P3 items) and `docs/tasks-completed.md`, do not read them here. Count the parked items with `grep -c '^- \[ \]' docs/tasks-parked.md`.
 
-## Step 3.6: Check Upstream Doctrine Updates
+## Step 3.6: Check What This Repo Owes
 
-Check if `.claude/upstream-update.md` exists. If it does:
-- Read and surface the contents to the user
-- Flag it prominently: **"Upstream doctrine update available — review before proceeding"**
-- Do NOT delete the file — the user decides when to act on it
+A plugin update brings every shared file up to date by itself. This prints the few things only this repo can change, one `OWED` line each, and nothing when it owes nothing.
+
+```bash
+owed="${CLAUDE_PLUGIN_ROOT}/scripts/owed.sh"
+if [ -f "$owed" ]; then bash "$owed"; fi
+```
+
+Report each line. Do not act on one without the user's word. A line this repo has decided against goes in `.claude/project/declined`, by its name.
 
 ## Step 3.7: Read the Gap Register
 
@@ -81,7 +85,7 @@ starting.
 
 Run these commands:
 ```bash
-git fetch && git pull # Sync with remote before anything else
+git fetch && git pull --ff-only # Sync with the remote first; a diverged branch stops here, for the user
 .venv/bin/pytest      # All tests, on this project's venv (Windows: .venv\Scripts\pytest)
 git status            # Check for uncommitted changes
 git branch -v         # Current branch state

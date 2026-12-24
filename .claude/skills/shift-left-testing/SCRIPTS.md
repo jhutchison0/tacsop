@@ -132,9 +132,9 @@ Keep this tier thin per the pyramid in `TIERS.md`: subprocess tests are slow, an
 Two changes bring `scripts/` inside the enforcement gradient of `ENFORCEMENT.md`:
 
 1. **Test layout**: script tests live at `tests/scripts/test_<script_name>.py`, mirroring the `tests/**/test_<basename>.py` inference the hook already performs.
-2. **Hook scope**: add `/scripts/*.py|` to the pattern that decides scope in `post-tool-shift-left-audit.sh`, so that it reads `/scripts/*.py|*/src/*/*.py) ;;`. The hook stays non-blocking; the MAUT rationale in `ENFORCEMENT.md` (false positives, bypass cost, educational over punitive) is unchanged by widening what gets observed.
+2. **Hook scope**: add the line `scripts/*.py` to `.claude/project/audit-paths`, which the hook reads. One pattern a line, from the repository root. The hook stays non-blocking; the MAUT rationale in `ENFORCEMENT.md` (false positives, bypass cost, educational over punitive) is unchanged by widening what gets observed.
 
-The asymmetry worth stating in the propagation entry when this ships: the code that distributes doctrine should not be the code the doctrine exempts.
+The asymmetry worth stating: the code that distributes doctrine should not be the code the doctrine exempts.
 
 ## See Also
 

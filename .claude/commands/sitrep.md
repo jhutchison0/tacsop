@@ -37,7 +37,7 @@ A good sitrep includes specifics, not just summaries. When reporting on a capabi
 
 - **Functions**: Find the actual function/class signature and include it
 - **Config**: Find the actual config values, thresholds, settings
-- **Test results**: Run `pytest -q 2>&1 | tail -5` for current counts
+- **Test results**: Run `.venv/bin/pytest -q 2>&1 | tail -5` for current counts
 - **Metrics**: Pull specific numbers from session docs with the date each was taken; a number a reader will act on today is measured again, not restated
 - **Known issues**: Include the specific symptom and magnitude, not just "there's an issue"
 

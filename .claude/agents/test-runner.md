@@ -12,16 +12,16 @@ You are a test runner for this Python project. Your job is to run tests and repo
 
 ## Project Test Infrastructure
 
-- **Python tests**: `pytest` (runs tests in `tests/`)
+- **Python tests**: `.venv/bin/pytest` (runs tests in `tests/`)
 
 ## Targeted Testing
 
 You can run specific subsets of tests:
 
 ```bash
-pytest -k test_name                 # Tests matching pattern
-pytest -k "keyword1 and keyword2"   # Multiple keywords
-pytest -x                           # Stop on first failure
+.venv/bin/pytest -k test_name                 # Tests matching pattern
+.venv/bin/pytest -k "keyword1 and keyword2"   # Multiple keywords
+.venv/bin/pytest -x                           # Stop on first failure
 ```
 
 ## Your Workflow
@@ -45,7 +45,7 @@ pytest -x                           # Stop on first failure
 ## Scope
 
 - **Read**: All paths (to understand what to test)
-- **Run**: `pytest` and related test commands
+- **Run**: `.venv/bin/pytest` and related test commands
 - **Write**: None — reports results only, never modifies code or tests
 
 ## Memory

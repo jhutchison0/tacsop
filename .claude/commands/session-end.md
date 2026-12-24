@@ -81,6 +81,16 @@ The session doc carries a `## Claims` table: one row for each claim a reader wil
 - Below it, write `Overclaims a reviewer caught this session: M`: every other claim a reviewer's re-run refuted. A claim is in N or in M, never both. A claim you retracted yourself, or that a tool refuted before anyone relied on it, is in neither count; its row shows the correction.
 - A session that claimed no outcome writes the two count lines alone.
 
+## Step 5.5: Send a Shared Lesson Up
+
+If the session learned something another repo would trip over (a gap in a shared command, a tool that fails in a new way), append one line to `.claude/upstream-lesson.md`, and keep the file in git:
+
+```
+LESSON (OBSERVED): <one-line claim> | evidence: <path or command> | origin: <repo>/docs/sessions/<this-session-doc>.md
+```
+
+The hub is public and collects these lines, so write the lesson in general words, never a private name, host, or codename. A lesson about this repo alone stays in the session doc. Most sessions have none.
+
 ## Step 6: Land the Branch
 `main` below means the branch this repo lands work on, which its project notes may name. With no remote, skip every push and say so.
 - On `main` (lead-only doc, ADR, or small-refactor work): nothing to merge; the push in Step 3 landed it.

@@ -144,3 +144,10 @@ def test_no_shipped_text_tells_a_repo_to_edit_the_hook():
     text = "".join((ROOT / f".claude/skills/shift-left-testing/{name}.md").read_text() for name in ("SCRIPTS", "ENFORCEMENT"))
     assert ".claude/project/audit-paths" in text
     assert "to the pattern that decides scope" not in text
+
+
+def test_session_end_sends_a_shared_lesson_up():
+    """Doctrine flows down in the plugin; a lesson flows up in this file, which the hub collects."""
+    text = (ROOT / ".claude/commands/session-end.md").read_text(encoding="utf-8")
+    step = text.split("## Step 5.5: ", 1)[1].split("\n## ", 1)[0]
+    assert "`.claude/upstream-lesson.md`" in step and "never a private name" in step

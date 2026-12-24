@@ -57,7 +57,7 @@ def _run(block: str, repo: Path) -> str:
 
 @pytest.mark.parametrize("home", ["src/tool/utils", "src/tool", "src", "src/ops"])
 def test_the_machine_module_is_found_wherever_it_lives(repo, home):
-    _track(repo, f"{home}/machine.py", "print('box (workstation)')\n")
+    _track(repo, f"{home}/machine.py", "import socket\nsocket.gethostname()\nprint('box (workstation)')\n")
     assert _run(_block("1.5"), repo) == "box (workstation)"
 
 
@@ -66,10 +66,15 @@ def test_a_module_that_only_ends_in_machine_is_not_it(repo):
     assert _run(_block("1.5"), repo) == f"{socket.gethostname()} (no machine module under src/)"
 
 
-def test_a_repo_with_no_venv_still_names_the_host(repo):
-    _track(repo, "src/tool/utils/machine.py", "print('box')\n")
-    shutil.rmtree(repo / ".venv")
+def test_a_machine_module_of_another_kind_is_not_run(repo):
+    _track(repo, "src/tool/machine.py", "print('a lathe')\n")
     assert _run(_block("1.5"), repo) == f"{socket.gethostname()} (no machine module under src/)"
+
+
+def test_a_repo_with_no_venv_says_so(repo):
+    _track(repo, "src/tool/utils/machine.py", "import socket\nprint(socket.gethostname())\n")
+    shutil.rmtree(repo / ".venv")
+    assert _run(_block("1.5"), repo) == f"{socket.gethostname()} (no venv here, so src/tool/utils/machine.py did not run)"
 
 
 @pytest.mark.parametrize("number,file", [("1", "config/project.yaml"), ("3.5", "docs/tasks.md"), ("3.7", "docs/gaps.md")])

@@ -47,6 +47,7 @@ OWES = {
     "timezone": {"src/tool/clock.py": "from zoneinfo import ZoneInfo\nZ = ZoneInfo('UTC')\n"},
     "exponential": {"src/tool/value_functions.py": "def exponential(x, rate):\n    return x / rate\n"},
     "lake": {".claude/skills/lake-conventions/SKILL.md": "old copy\n"},
+    "audit-paths": {".claude/project/audit-paths": "./tools/*.py\n"},
     "scientist": {".claude/agents/decision-scientist.md": "old copy\n"},
 }
 
@@ -87,6 +88,36 @@ def test_a_repo_may_decline_a_check(tmp_path):
 def test_agent_memory_a_repo_tracks_on_purpose_is_not_owed(tmp_path):
     files = CLEAN | {".gitignore": ".claude/audits/\n.claude/settings.local.json\n", ".claude/agent-memory/a/MEMORY.md": "x\n"}
     assert _owed(_repo(tmp_path / "r", files)) == []
+
+
+def test_it_reads_the_whole_repo_from_a_subfolder(tmp_path):
+    repo = _repo(tmp_path / "r", CLEAN | OWES["copies"] | {"docs/a.md": "x\n"})
+    assert _owed(repo / "docs") == ["copies"]
+
+
+def test_outside_a_repo_it_says_nothing(tmp_path):
+    assert _owed(tmp_path) == []
+
+
+def test_a_name_git_would_quote_is_read(tmp_path):
+    assert _owed(_repo(tmp_path / "r", CLEAN | {"src/tool/horló\u0301.py": OWES["timezone"]["src/tool/clock.py"]})) == ["timezone"]
+
+
+def test_a_tracked_file_that_is_gone_prints_no_error(tmp_path):
+    repo = _repo(tmp_path / "r", CLEAN | OWES["timezone"])
+    (repo / "src/tool/clock.py").unlink()
+    assert _owed(repo) == []
+
+
+def test_declining_one_check_silences_no_other(tmp_path):
+    files = CLEAN | OWES["notice"] | OWES["python"] | {".claude/project/declined": "not\nice\npython-3\n"}
+    assert sorted(_owed(_repo(tmp_path / "r", files))) == ["notice", "python"]
+
+
+@pytest.mark.parametrize("pattern", ["/scripts/*.py", "*/scripts/*.py", "./scripts/*.py", "scripts/*.py ", "scripts/*.py"])
+def test_an_audit_path_that_can_never_match_is_owed(tmp_path, pattern):
+    files = CLEAN | {".claude/project/audit-paths": f"# note\n{pattern}\n", "scripts/a.py": "x = 1\n"}
+    assert _owed(_repo(tmp_path / "r", files)) == ([] if pattern == "scripts/*.py" else ["audit-paths"])
 
 
 def test_every_check_in_the_script_is_tested():

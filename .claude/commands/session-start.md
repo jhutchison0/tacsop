@@ -23,12 +23,11 @@ Where the repo has none, say so in one line and go on.
 
 ```bash
 # The repo's own machine module, wherever it keeps one, run from this checkout's code.
-m=$(git ls-files ':(glob)src/**/machine.py' | head -1)
-if [ -n "$m" ] && [ -x .venv/bin/python ]; then
-  PYTHONPATH=src .venv/bin/python -m "$(echo "$m" | sed 's|^src/||; s|\.py$||; s|/|.|g')"
-else
-  echo "$(hostname) (no machine module under src/)"
-fi
+m=$(git grep -lE 'gethostname|platform\.node' -- ':(glob)src/**/machine.py' | head -1)
+py=.venv/bin/python; [ -x "$py" ] || py=.venv/Scripts/python.exe
+if [ -z "$m" ]; then echo "$(hostname) (no machine module under src/)"
+elif [ ! -x "$py" ]; then echo "$(hostname) (no venv here, so $m did not run)"
+else PYTHONPATH=src "$py" -m "$(echo "$m" | sed 's|^src/||; s|\.py$||; s|/|.|g')"; fi
 ```
 
 Prints one line, for example `titanx (workstation, work+personal)`. Report it.
@@ -37,7 +36,7 @@ This runs before Step 4 because Step 4 is the first step whose behavior depends
 on where you are: which remotes reach, whether a git identity is set, which
 reference repos exist on disk.
 
-If it prints `(no machine module under src/)`, report the host name and go on. If the output says the host is not in the roster, say so and offer to add it to
+If it prints a reason in brackets instead of a role, report the line and go on; the project notes may name the command. If the output says the host is not in the roster, say so and offer to add it to
 `config/project.yaml` under `machines:`. Do not add it silently. An unlisted box
 still works; it just knows less.
 

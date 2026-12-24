@@ -388,3 +388,8 @@ def test_a_feature_named_partner_is_found_outside_src(tmp_path, test_file, line)
     _audit_paths(repo, "scripts/*.py\n")
     _file(repo, test_file, line + "\n")
     assert "OK_TEST_EXISTS" in _run_hook(repo, _file(repo, "scripts/go.py"))
+
+
+def test_a_tests_folder_inside_a_package_is_still_source(tmp_path):
+    repo = _repo(tmp_path)
+    assert "MISSING_TEST" in _run_hook(repo, _file(repo, "src/myproject/tools/tests/run_trial.py"))

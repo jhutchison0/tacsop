@@ -69,7 +69,7 @@ The session lead, with the existing roster, moves this machine's repos from copi
 - **M4. A person sorts every edited copy** before it goes. What is the repo's own moves to `.claude/project/`, to `CLAUDE.md`, or to a file of its own.
 - **M5. Agent memory is copied**, not moved, to the name a plugin agent reads. Most of it is untracked, so the script runs a second time in the real checkout after the merge.
 - **M6. The format documents travel in the plugin.** A command reads the repo's own copy if it has one, else the plugin's. `lake-conventions` stays a copy, and `owed.sh` says when it is stale.
-- **M7. The audit hook reads `.claude/project/audit-paths`**, because five repos keep code outside `src/`.
+- **M7. The audit hook reads `.claude/project/audit-paths`**, because nine of the repos had pointed their own copy of the hook at other folders.
 - **M8. A shared step runs the test command the repo's `CLAUDE.md` names**, and the whole suite only when it names none.
 
 ### Concept of Operations

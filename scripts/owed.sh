@@ -1,5 +1,5 @@
 #!/bin/bash
-# What a repo on the `sop` plugin still owes by hand. Run it from the repo's root.
+# What a repo on the `sop` plugin still owes by hand. Run it anywhere in the repo.
 #
 # A plugin update changes every shared command, agent, skill and hook by itself.
 # This prints the rest: the few things that live in the repo, where only a person
@@ -11,13 +11,15 @@
 # It only reads, and exits 0 always.
 
 sop=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+top=$(git rev-parse --show-toplevel 2>/dev/null) && cd "$top" || exit 0
 
 owe() { # owe <check> <what to do> <what was found; empty when nothing is owed>
     [ -n "$3" ] || return 0
     grep -qsxF -- "$1" .claude/project/declined && return 0
     printf 'OWED %s: %s (%s)\n' "$1" "$2" "$(printf '%s' "$3" | tr '\n' ' ' | cut -c1-120 | sed 's/ *$//')"
 }
-tracked() { git ls-files -- "$@" 2>/dev/null; }
+# Names as they are, not quoted, and only files that are still there.
+tracked() { git -c core.quotePath=false ls-files -- "$@" 2>/dev/null | while read -r file; do [ -e "$file" ] && echo "$file"; done; }
 
 # The plugin's own list says which copies would shadow it.
 copies=$(sed -n 's|^ *"\./\(\.claude/[^"]*\)",\{0,1\}$|\1|p' "$sop/.claude-plugin/marketplace.json" |
@@ -56,6 +58,8 @@ owe exponential "copy the hub's exponential(); a rate near zero crashes this one
     "$(tracked '*value_functions.py' | while read -r file; do grep -qs 'def exponential' "$file" && grep -L 'abs(rate) <' "$file"; done)"
 owe lake "refresh it from the hub, or delete it if no code here uses a lake or home storage" \
     "$([ ! -d .claude/skills/lake-conventions ] || diff -rq .claude/skills/lake-conventions "$sop/.claude/skills/lake-conventions" 2>/dev/null | head -1)"
+owe audit-paths "start each pattern in .claude/project/audit-paths at the repo's root, as in scripts/*.py; this one matches nothing" \
+    "$(cat .claude/project/audit-paths 2>/dev/null | tr -d '\r' | grep -v '^#' | grep -E '^(/|\./|\*/)|[[:space:]]$')"
 owe scientist "copy the hub's; this one may write a private report into a public repo" \
     "$(grep -L 'owns the sensitivity' .claude/agents/decision-scientist.md 2>/dev/null)"
 exit 0

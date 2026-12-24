@@ -89,3 +89,17 @@ def test_a_plugin_path_is_not_a_repo_path(tmp_path):
 def test_a_repo_with_no_task_list_prints_no_error(tmp_path):
     _tracked(tmp_path, "docs/a.md")
     assert (_check(tmp_path).stdout, _check(tmp_path).stderr) == ("", "")
+
+
+def test_a_dead_link_that_climbs_is_reported(tmp_path):
+    # .claude/README.md and docs/tasks.md write ../docs/... links.
+    _tracked(tmp_path, "docs/a.md")
+    (tmp_path / "CLAUDE.md").write_text("[a](../docs/a.md), [b](../docs/gone.md), [c](./docs/lost.md)\n")
+    assert _check(tmp_path).stdout == "MISSING: docs/gone.md\nMISSING: docs/lost.md\n"
+
+
+def test_no_check_leans_on_what_only_bash_does():
+    """In zsh a pattern that matches no file stops the command, and an unquoted variable is one word."""
+    text = PCC.read_text(encoding="utf-8")
+    assert ".claude/project/*.md" not in text
+    assert "in $revs" not in text and "--cached $revs" not in text

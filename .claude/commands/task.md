@@ -49,7 +49,7 @@ Interpret the user's arguments as one of these actions:
 ### `promote <task>` — Escalate a task to a planning document
 - Evaluate the task against the Escalation Ladder (below)
 - Recommend the appropriate document type
-- If the user agrees, create a skeleton document in `docs/plans/` using the template in `docs/plans/CONOP-FORMAT.md` (or `docs/plans/OPORD-FORMAT.md`)
+- If the user agrees, create a skeleton document in `docs/plans/` using the template: for a CONOP, `docs/plans/CONOP-FORMAT.md` in this repo if it exists, else `${CLAUDE_PLUGIN_ROOT}/docs/plans/CONOP-FORMAT.md`; for an OPORD, `docs/plans/OPORD-FORMAT.md` in this repo if it exists, else `${CLAUDE_PLUGIN_ROOT}/docs/plans/OPORD-FORMAT.md`
 - Link the task to the new document
 - The plan must exist and reach Approved **before** its first wave launches: a plan written after the build documents, it does not plan
 - Every exit/kill-criterion in the plan carries a named owner; an ownerless criterion defers itself indefinitely

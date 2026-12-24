@@ -58,7 +58,7 @@ See `/pcc` for the full checklist and output format.
 
 Create a session doc in `docs/sessions/` with format `YYYYMMDD_descriptive_name.md`.
 
-**Format reference**: `docs/session-doc-format.md` — header template, knowledge-graph relationship types, tag taxonomy, body structure, diagram guidelines.
+**Format reference**: `docs/session-doc-format.md` in this repo if it exists, else `${CLAUDE_PLUGIN_ROOT}/docs/session-doc-format.md`. It holds the header template, knowledge-graph relationship types, tag taxonomy, body structure, diagram guidelines.
 
 Quick reminders:
 - Date-first filename so sessions sort chronologically.

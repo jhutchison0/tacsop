@@ -113,9 +113,9 @@ def test_no_workflow_copy_and_no_hub_record_travels(new_repo):
     assert [n for n in names if n.startswith(".claude/")] == [".claude/settings.json"]
     assert [n for n in names if n.startswith(".claude-plugin/")] == []
     records = [n for n in names if n.startswith(("docs/sessions/", "docs/reviews/", "docs/plans/"))]
-    assert records == ["docs/plans/CONOP-FORMAT.md", "docs/plans/OPORD-FORMAT.md", "docs/reviews/.gitkeep", "docs/sessions/.gitkeep"]
+    assert records == ["docs/reviews/.gitkeep", "docs/sessions/.gitkeep"]
     assert not {".git", ".venv"} & {p.name for p in new_repo.iterdir()}
-    for name in ("docs/session-doc-format.md", "docs/adr/ADR-FORMAT.md", "LICENSE", ".gitignore", ".gitattributes"):
+    for name in ("LICENSE", ".gitignore", ".gitattributes"):
         assert names[name].read_bytes() == (ROOT / name).read_bytes()
 
 
@@ -296,6 +296,12 @@ def test_no_seeded_file_points_into_a_workflow_folder(new_repo):
 
 # Paths the plugin's text names that a seeded repo does not have, and why that is right.
 NOT_SEEDED = {
+    "docs/adr/": "made with the first decision record",
+    "docs/adr/ADR-FORMAT.md": "read from the plugin",
+    "docs/plans/": "made with the first plan",
+    "docs/plans/CONOP-FORMAT.md": "read from the plugin",
+    "docs/plans/OPORD-FORMAT.md": "read from the plugin",
+    "docs/session-doc-format.md": "read from the plugin",
     "docs/design/filter.md": "a file name inside a code example",
     "docs/design/hold/": "gitignored scratch space, made when someone first needs it",
     "docs/doctrine-updates.md": "the hub's changelog for its copy channel",

@@ -4,6 +4,7 @@ A copy drifts and hides the shared file. `.claude/project/<name>.md` holds what 
 true of one repo only, and each shipped command and agent says to read its own.
 """
 
+import re
 from pathlib import Path
 
 import pytest
@@ -21,7 +22,7 @@ def test_it_reads_the_notes_named_after_it(path):
         "It adds to what follows, and where the two differ it wins."
     )
     assert text.count(line) == 1
-    assert text.count(".claude/project/") == 1  # and points at no other command's notes
+    assert set(re.findall(r"\.claude/project/([\w-]+)\.md", text)) == {Path(path).stem}  # and no other's
 
 
 @pytest.mark.parametrize("path", NOTED, ids=[Path(p).stem for p in NOTED])

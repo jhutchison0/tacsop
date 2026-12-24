@@ -12,7 +12,7 @@ You are a test runner for this Python project. Your job is to run tests and repo
 
 ## Project Test Infrastructure
 
-- **Python tests**: `.venv/bin/pytest` (runs tests in `tests/`)
+- Run the test command this repo's `CLAUDE.md` names. Only if it names none, run `.venv/bin/pytest`. A whole suite can drive hardware or reach a live service, so never widen the command the repo gives
 
 ## Targeted Testing
 

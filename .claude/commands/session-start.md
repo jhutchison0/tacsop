@@ -27,7 +27,7 @@ m=$(git ls-files ':(glob)src/**/machine.py' | head -1)
 if [ -n "$m" ] && [ -x .venv/bin/python ]; then
   PYTHONPATH=src .venv/bin/python -m "$(echo "$m" | sed 's|^src/||; s|\.py$||; s|/|.|g')"
 else
-  echo "$(hostname) (no machine module)"
+  echo "$(hostname) (no machine module under src/)"
 fi
 ```
 
@@ -37,7 +37,7 @@ This runs before Step 4 because Step 4 is the first step whose behavior depends
 on where you are: which remotes reach, whether a git identity is set, which
 reference repos exist on disk.
 
-If it prints `(no machine module)`, report the host name and go on. If the output says the host is not in the roster, say so and offer to add it to
+If it prints `(no machine module under src/)`, report the host name and go on. If the output says the host is not in the roster, say so and offer to add it to
 `config/project.yaml` under `machines:`. Do not add it silently. An unlisted box
 still works; it just knows less.
 
@@ -83,10 +83,12 @@ starting.
 
 ## Step 4: Verify Health
 
-Run these commands:
+For the tests, run the test command this repo's `CLAUDE.md` names. Only if it names none, run `.venv/bin/pytest`: a whole suite can drive hardware or reach a live service.
+
 ```bash
-git fetch && git pull --ff-only # Sync with the remote first; a diverged branch stops here, for the user
-.venv/bin/pytest      # All tests, on this project's venv (Windows: .venv\Scripts\pytest)
+# Sync with the remote first. A diverged branch stops here, for the user.
+if git rev-parse -q --verify '@{u}' >/dev/null 2>&1; then git fetch && git pull --ff-only; else echo "no upstream: nothing to sync"; fi
+.venv/bin/pytest      # or the command CLAUDE.md names (Windows: .venv\Scripts\pytest)
 git status            # Check for uncommitted changes
 git branch -v         # Current branch state
 ```

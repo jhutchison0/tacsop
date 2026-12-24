@@ -63,13 +63,13 @@ def test_the_machine_module_is_found_wherever_it_lives(repo, home):
 
 def test_a_module_that_only_ends_in_machine_is_not_it(repo):
     _track(repo, "src/tool/state_machine.py", "print('wrong')\n")
-    assert _run(_block("1.5"), repo) == f"{socket.gethostname()} (no machine module)"
+    assert _run(_block("1.5"), repo) == f"{socket.gethostname()} (no machine module under src/)"
 
 
 def test_a_repo_with_no_venv_still_names_the_host(repo):
     _track(repo, "src/tool/utils/machine.py", "print('box')\n")
     shutil.rmtree(repo / ".venv")
-    assert _run(_block("1.5"), repo) == f"{socket.gethostname()} (no machine module)"
+    assert _run(_block("1.5"), repo) == f"{socket.gethostname()} (no machine module under src/)"
 
 
 @pytest.mark.parametrize("number,file", [("1", "config/project.yaml"), ("3.5", "docs/tasks.md"), ("3.7", "docs/gaps.md")])
@@ -77,3 +77,9 @@ def test_a_missing_file_is_reported_and_not_an_error(number, file):
     step = _step(number)
     assert file in step
     assert "Where the repo has none, say so in one line and go on" in step
+
+
+def test_the_sync_step_passes_over_a_repo_with_no_upstream(repo):
+    health = re.findall(r"^```bash\n(.*?)^```$", _step("4"), re.S | re.M)[0]
+    sync = "\n".join(line for line in health.splitlines() if "@{u}" in line)
+    assert _run(sync, repo) == "no upstream: nothing to sync"

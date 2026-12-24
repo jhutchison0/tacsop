@@ -127,6 +127,19 @@ def test_a_shipped_step_runs_the_repos_own_pytest(path):
     assert not found, _report("run a bare pytest", found)
 
 
+RULE = "the test command this repo's `CLAUDE.md` names. Only if it names none"
+
+
+@pytest.mark.parametrize("name", ["commands/session-start", "commands/pcc", "commands/sitrep", "agents/test-runner", "agents/python-prototyper"])
+def test_a_shipped_step_asks_the_repo_which_tests_are_safe(name):
+    """One consumer's bare suite selects tests that drive hardware."""
+    assert RULE in (ROOT / ".claude" / f"{name}.md").read_text(encoding="utf-8")
+
+
+def test_a_project_note_may_not_switch_off_a_push_blocking_check():
+    assert "It may not drop check 1, 2 or 7." in (ROOT / ".claude/commands/pcc.md").read_text(encoding="utf-8")
+
+
 def test_no_shipped_text_tells_a_repo_to_edit_the_hook():
     text = "".join((ROOT / f".claude/skills/shift-left-testing/{name}.md").read_text() for name in ("SCRIPTS", "ENFORCEMENT"))
     assert ".claude/project/audit-paths" in text

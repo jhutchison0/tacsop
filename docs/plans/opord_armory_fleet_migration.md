@@ -31,8 +31,8 @@ These replace, for this machine's repos: ARMORY's "What We Do NOT Build: migrati
 | Repos on this machine that hold copies | 23, with this hub and the one excluded repo left out |
 | Files the plugin ships that a repo may hold a copy of | 48 |
 | Copies equal to the hub's current file, per repo | 0 to 20 |
-| Copies edited in the repo, per repo | 0 to 15 |
-| Repos with an unread doctrine notice | 21, the largest 126,617 bytes |
+| Copies edited in the repo, per repo, package name set aside | 0 to 15 |
+| Repos with an unread doctrine notice | 22, the largest 126,617 bytes |
 | Repos whose task list is split | 0 of 21 that keep one |
 | Largest task list | 70,216 bytes |
 
@@ -40,9 +40,10 @@ These replace, for this machine's repos: ARMORY's "What We Do NOT Build: migrati
 
 1. **The shipped commands assume a seeded repo.** `/sop:session-start` runs `<package>.utils.machine`. Few of the repos have that module at that path.
 2. **Agent memory would be lost.** A plugin agent reads `.claude/agent-memory/sop-<agent>/`. A copied agent wrote to `.claude/agent-memory/<agent>/`. Seen live with a probe plugin; the old folder is not read, and nothing says so.
-3. **The hub would lose sight of every migrated repo.** `propagate_doctrine.py` finds repos by `.claude/commands/`, which a migrated repo no longer has.
+3. **The push script no longer fits.** `propagate_doctrine.py` finds repos by `.claude/commands/`. Most migrated repos no longer have that folder, and 7 keep it for commands of their own, so it would miss the first and still send notices to the second.
 4. **The plugin can carry the doctrine notes itself.** `${CLAUDE_PLUGIN_ROOT}` resolves inside a command and an agent (probed live), and the install holds the whole hub, `docs/doctrine-updates.md` included.
-5. **Short command names stop working.** `/session-start` is `/sop:session-start` in a migrated repo.
+5. **Short names stop working.** `/session-start` is `/sop:session-start` in a migrated repo, and `code-reviewer` is `sop:code-reviewer`.
+6. **Some suites must not run whole.** One selects tests that drive hardware, and others reach live services. The shipped steps ran the whole suite.
 
 ---
 
@@ -62,12 +63,14 @@ The session lead, with the existing roster, moves this machine's repos from copi
 
 ### Design
 
-- **M1. Project notes.** Each shared command and agent first reads `.claude/project/<its name>.md` if the repo has one. The notes add to the shared steps and win where the two differ. A repo's own commands, agents, and skills stay where they are, under names the plugin does not use.
-- **M2. Doctrine notes are pulled.** `docs/doctrine-updates.md` travels in the plugin. `/sop:session-start` prints each heading there that the repo's `.claude/doctrine-delivered` does not hold. An entry is written only when a person must do something in the repo that a plugin update cannot. A person adds the heading to the file when it is done.
-- **M3. One script does the mechanical part.** `scripts/migrate_to_plugin.py <repo>` removes copies, edits `.claude/settings.json`, takes the four kernels out of `CLAUDE.md`, and splits `docs/tasks.md`. It deletes a file only when the hub's own history holds that content, or when the caller has already sorted it. It never commits.
-- **M4. The task split moves lines and rewrites none.** Finished items go to `docs/tasks-completed.md`, open P3 items to `docs/tasks-parked.md`. The script counts every line before and after, and refuses to write if one is lost.
-- **M5. Agent memory is copied**, not moved, because most of it is untracked and a revert could not bring it back.
-- **M6. What stays a copy**: `lake-conventions` where a repo uses it, the format documents the commands read, and `src/` utilities.
+- **M1. Project notes.** Each shared command and agent first reads `.claude/project/<its name>.md` if the repo has one. The notes add to the shared steps and win where the two differ, except that none may drop `/pcc` check 1, 2 or 7. A line belongs there only if it names something that repo alone has. `/pcc` check 5 reads the notes for dead paths.
+- **M2. A repo asks what it owes.** `scripts/owed.sh` travels in the plugin, and `/sop:session-start` runs it. It reads the repo and prints one line for each thing only that repo can change. No list of what was delivered exists to go stale. This replaces the notice file and its mark.
+- **M3. Two scripts do the mechanical part**, dry unless `--write`. `scripts/migrate_to_plugin.py <repo>` deletes a copy only when this hub's history holds that content, and keeps and names every edited one. It turns the plugin on, takes the unedited style kernels out of `CLAUDE.md`, and deletes a notice that holds only hub text. `scripts/split_tasks.py <repo>` moves finished and P3 tasks to files of their own and stops if one line is unaccounted for. Neither commits.
+- **M4. A person sorts every edited copy** before it goes. What is the repo's own moves to `.claude/project/`, to `CLAUDE.md`, or to a file of its own.
+- **M5. Agent memory is copied**, not moved, to the name a plugin agent reads. Most of it is untracked, so the script runs a second time in the real checkout after the merge.
+- **M6. The format documents travel in the plugin.** A command reads the repo's own copy if it has one, else the plugin's. `lake-conventions` stays a copy, and `owed.sh` says when it is stale.
+- **M7. The audit hook reads `.claude/project/audit-paths`**, because five repos keep code outside `src/`.
+- **M8. A shared step runs the test command the repo's `CLAUDE.md` names**, and the whole suite only when it names none.
 
 ### Concept of Operations
 
@@ -90,28 +93,39 @@ The riskiest assumption is that a repo the hub did not seed can live on the plug
 | Task | Purpose | Condition | Standard |
 |---|---|---|---|
 | 1a. Project notes | A repo keeps its own rules without a copy | `topic/armory-fleet` | A test fails first: each shipped command and agent names its own `.claude/project/<name>.md` |
-| 1b. `/session-start` in any repo | Every repo can start a session | Same branch | Runs to Step 5 in a repo with no machine module, no gap register, and no parked file, and prints no error |
-| 1c. Pull the notes (M2) | A repo learns what it must do by hand | Same branch | The step prints an entry missing from the mark, nothing when none is missing, and nothing in this hub |
+| 1b. `/session-start` in any repo | Every repo can start a session | Same branch | Runs to Step 5 in a repo with no machine module, no gap register, no upstream, and no parked file, and prints no error |
+| 1c. What a repo owes (M2) | A repo learns what it must do by hand | Same branch | Each check fires on its own fault and no other, a finished repo hears nothing, and so does this hub |
 | 1d. Two skills join | Closes the copy channel for them | F4 | The marketplace test's list holds twelve; `test_shipped_text.py` passes on both |
-| 1e. The script (M3 to M5) | Migrations here and on the other machines | `python-prototyper`, test-first | Dry run writes nothing; a second run changes nothing; an edited copy is kept and named unless already sorted; a lost task line stops it |
+| 1e. The scripts (M3 to M5) | Migrations here and on the other machines | `python-prototyper`, test-first | Dry run writes nothing; a second run changes nothing; an edited copy is kept and named; a lost task line stops it |
 
 - **Exit criterion**: suite green with and without `CI=true`, one `code-reviewer` GO, pushed.
 - **Checkpoint**: the pushed merge commit. Owner: the session lead.
 
 ### Wave 2: One Repo, Live
 
+- **Team**: the session lead.
+- **Preconditions**: Wave 1 is pushed, and the repo's suite has a result from before the change.
+
 | Task | Purpose | Condition | Standard |
 |---|---|---|---|
 | 2a. Migrate one repo | Shows whether the design holds | A consumer with edited commands, tests that pin workflow files, and no unsaved work | Its suite gives the same result as before, less the tests that only held copies |
-| 2b. Use it | Whether to go on | `claude -p` in the merged checkout | The model states Claim Style rule 4 with no file opened; `/sop:session-start` reaches Step 5 and applies the project notes; an agent reads its old memory |
+| 2b. Use it | Whether to go on | `claude -p` in the merged checkout, with tests, fetch, and pull refused on the command line | The model states Claim Style rule 4 with no file opened; `/sop:session-start` reaches Step 5 and applies the project notes; an agent reads its old memory |
 
 - **Exit criterion**: all three seen, and the fixes they call for are pushed.
 - **Checkpoint**: the merge commit in that repo. Owner: the session lead.
 
 ### Wave 3: The Rest
 
-- Each repo gets: the reviewer's sorting of its edits, the script, a pass over the documents and tests that name removed files, its own suite before and after, the merge, the install, and one live check.
-- **Left out of the merge, and why**: one repo with no commit yet, one stale second clone of a repo that is migrated, and one repo with uncommitted work, whose change waits on its branch.
+- **Team**: the session lead merges; helpers finish each repo in its own worktree from one written brief.
+- **Preconditions**: Wave 2 passed. `migrate_to_plugin.py` exits 0 in the worktree. No live session sits in the checkout.
+
+| Task | Purpose | Condition | Standard |
+|---|---|---|---|
+| 3a. Finish the branch | The repo's owner, who reads its documents tomorrow | The reviewer's sorting of its edits | No living document names a deleted file; its own suite, cut off from the network, has no test that got worse |
+| 3b. Merge | The repo is usable in the morning | The recipe in section 4 | One merge commit with a `Claim-Style-Delivered:` date. Any refusal by git stops that repo |
+| 3c. Install and look | Whether the merge holds | The real checkout, script run a second time | The install record names the repo's path, the old agent memory is under the new name, and one session states a rule |
+
+- **Left on a branch or left alone, with the reason in the ledger**: a repo with no commit; a stale second clone; a repo with a large uncommitted change; one whose own gate reserves `.claude/` for its lead; one that takes changes to `main` by pull request only; one whose copy here has diverged from its remote and whose notes say to ask first; and two whose finishing work was stopped by the model's safeguards.
 - **Exit criterion**: every repo is migrated, or has a reason in the ledger.
 - **Checkpoint**: the ledger, one row per repo with its before and after. Owner: the session lead.
 
@@ -122,12 +136,14 @@ The riskiest assumption is that a repo the hub did not seed can live on the plug
 | 4a. Outgoing updates | The next person to publish doctrine | The 2026-12-23 review of all entries and drafts | Each has a disposition, and drafts that no longer apply are marked |
 | 4b. The protocol | Same | `docs/propagation-protocol.md` | Says how doctrine travels now, and what the old channel is still for |
 | 4c. Retire what the plugin replaces | Less to maintain | After Wave 3 | A script goes only if nothing still needs it, the other machines included |
+| 4d. Bring every repo to the last push | No repo is left on an earlier commit | After 4a to 4c are pushed | Each install record equals this hub's `main` |
 
+- **Team**: the session lead. **Exit criterion**: all four done, or filed in `docs/tasks.md` with a reason.
 - **Checkpoint**: the session doc. Owner: the session lead.
 
 ### Coordinating Instructions
 
-- **Stop and leave it for the lead** when: a repo's suite fails in a way the change caused and the fix is not obvious; a step would change source code, data, or a running service; `/pcc` check 7 prints a line; a repo has a live session writing in it.
+- **Stop and leave it for the lead** when: a repo's suite fails in a way the change caused and the fix is not obvious; a step would change source code, data, or a running service; `/pcc` check 7 prints a line it did not print before, or any line at all in this hub; a repo has a live session writing in it; a finding invalidates a wave's precondition.
 - **Branches**: if Wave 2 shows the design does not hold, stop there, revert that one repo, and report.
 - **Standing constraints**: no push but the hub's. No network from a sibling's tests. No hardware tests. Work in worktrees outside the projects folder.
 
@@ -137,7 +153,26 @@ The riskiest assumption is that a repo the hub did not seed can live on the plug
 
 - Each clone installs the plugin once: `claude plugin marketplace add jhutchison0/tacsop --scope project`, then `claude plugin install sop@tacsop --scope project`. The other machines owe this after they pull.
 - The hooks need `jq`.
-- **Undo, per repo**: `git revert -m 1 <merge>`, then `claude plugin uninstall sop@tacsop --scope project`.
+- **Merge, per repo.** The hub's own delivery mark is modified in 11 checkouts and the branch deletes it, so git refuses the merge until that one file is put back. Any other refusal stops that repo: no stash, no `checkout .`, no `reset`.
+
+  ```bash
+  cp .claude/doctrine-delivered <ledger folder>/<repo>.mark && git restore .claude/doctrine-delivered
+  git merge --no-ff topic/sop-plugin
+  ```
+
+- **Undo, per repo.** Once a task list has been edited, a plain revert conflicts. This one keeps the lists and the notes. The first line matters: without it an uncommitted task is lost.
+
+  ```bash
+  git diff --quiet HEAD || { echo "uncommitted changes: commit them first"; exit 1; }
+  if ! git revert -m 1 --no-edit <merge>; then
+    git rev-parse -q --verify REVERT_HEAD >/dev/null || exit 1
+    git restore --source=HEAD --staged --worktree -- docs .claude/project
+    git -c core.editor=true revert --continue
+  fi
+  claude plugin uninstall sop@tacsop --scope project    # second, never first
+  ```
+
+  To try again afterwards, revert the revert, then merge. A plain second merge leaves the plugin off and says nothing.
 
 ---
 

@@ -70,9 +70,15 @@ git status --short
 # The task list is scanned from its first line, so the ## Focus section above
 # ## Active is covered; ## Completed and below are records and are not. Parked
 # items are open work, so docs/tasks-parked.md is scanned where a repo keeps one.
-{ cat CLAUDE.md CONTEXT.md README.md LANGUAGE.md .claude/README.md 2>/dev/null; \
-  sed -n '1,/^## Completed/p' docs/tasks.md; cat docs/tasks-parked.md 2>/dev/null; } \
-  | grep -oE '(docs|src|tests|config|scripts|\.claude|\.github)/[A-Za-z0-9_./-]+\.[A-Za-z0-9]{2,8}' \
+# The folders looked for are the usual ones and every top folder this repo tracks.
+# Each path-shaped word is judged from its start, so a URL, an absolute path, or
+# a path inside the plugin is not read as one of this repo's.
+tops=$({ printf '%s\n' docs src tests config scripts .claude .github; git ls-files 2>/dev/null | cut -s -d/ -f1; } \
+  | grep -E '^[A-Za-z0-9_.-]+$' | sort -u | sed 's/\./\\./g' | paste -s -d'|' -)
+{ cat CLAUDE.md CONTEXT.md README.md LANGUAGE.md .claude/README.md .claude/project/*.md 2>/dev/null; \
+  sed -n '1,/^## Completed/p' docs/tasks.md 2>/dev/null; cat docs/tasks-parked.md 2>/dev/null; } \
+  | tr -c 'A-Za-z0-9_./\n-' '\n' | sed 's|^\./||' \
+  | grep -oE "^($tops)/[A-Za-z0-9_./-]+\.[A-Za-z0-9]{2,8}" \
   | grep -vE '^\.claude/(upstream-update\.md|upstream-lesson\.md|audits/)' \
   | sort -u | while read -r p; do [ -e "$p" ] || echo "MISSING: $p"; done
 ```
@@ -97,7 +103,7 @@ git status --short
 # Gate surfaces (checks, hooks, settings) change alone, per CONOP WHETSTONE D4:
 # never bundled with work those gates judge.
 staged=$(git diff --cached --name-only)
-gates=$(echo "$staged" | grep -E '^\.claude/(hooks/|settings\.json|commands/(pcc|pci)\.md)' || true)
+gates=$(echo "$staged" | grep -E '^\.claude/(hooks/|settings\.json|(commands|project)/(pcc|pci)\.md|project/audit-paths$)' || true)
 if [ -n "$gates" ] && [ "$(echo "$staged" | grep -c .)" -ne "$(echo "$gates" | grep -c .)" ]; then
   echo "WARN: gate surfaces staged with other files; split into a [gate] commit:"; echo "$gates"
 fi

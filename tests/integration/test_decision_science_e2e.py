@@ -6,7 +6,7 @@ Exercises the complete flow a downstream repo would use:
 
 import pytest
 
-from src.myproject.decision_science import (
+from myproject.decision_science import (
     MAUTScorer,
     gaussian,
     linear,
@@ -146,7 +146,7 @@ class TestFullPipeline:
 
     def test_visualization_pipeline(self, scorer):
         """Full viz pipeline: rank → OAT → MC → all three chart types."""
-        from src.myproject.decision_science import (
+        from myproject.decision_science import (
             radar_chart,
             rank_stability_heatmap,
             tornado_plot,
@@ -171,7 +171,7 @@ class TestProgrammaticConstruction:
 
     def test_programmatic_matches_yaml(self, scorer, tmp_path):
         from functools import partial
-        from src.myproject.decision_science import Criterion
+        from myproject.decision_science import Criterion
 
         manual = MAUTScorer([
             Criterion("effectiveness", 0.35, partial(linear, low=0, high=100)),

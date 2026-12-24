@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.myproject.utils import machine
+from myproject.utils import machine
 
 # --- fixtures ---
 

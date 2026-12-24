@@ -2,15 +2,15 @@
 
 import pytest
 
-from src.myproject.decision_science.scorer import Criterion, MAUTScorer
-from src.myproject.decision_science.sensitivity import (
+from myproject.decision_science.scorer import Criterion, MAUTScorer
+from myproject.decision_science.sensitivity import (
     RobustnessReport,
     monte_carlo,
     one_at_a_time,
     robustness_report,
     scenario_compare,
 )
-from src.myproject.decision_science.value_functions import linear
+from myproject.decision_science.value_functions import linear
 
 
 # ---------------------------------------------------------------------------

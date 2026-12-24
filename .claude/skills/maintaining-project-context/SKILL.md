@@ -98,6 +98,6 @@ When CONTEXT.md needs an update:
 ## Sources
 
 - Matt Pocock, [`mattpocock/skills/skills/engineering/grill-with-docs/`](https://github.com/mattpocock/skills) — the inspiration; we adapted format and discipline.
-- This project's [CONTEXT.md](../../../CONTEXT.md) — the artifact this skill maintains.
-- This project's [LANGUAGE.md](../../../LANGUAGE.md) — companion glossary.
-- This project's [config/project.yaml](../../../config/project.yaml) — machine-readable identity.
+- This project's `CONTEXT.md` — the artifact this skill maintains.
+- This project's `LANGUAGE.md` — companion glossary.
+- This project's `config/project.yaml` — machine-readable identity.

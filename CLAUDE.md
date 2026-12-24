@@ -109,6 +109,8 @@ source .venv/bin/activate           # Activate before working
 .venv/bin/pytest                    # Run tests without activating
 ```
 
+A worktree needs its own `.venv`. On one shared with another checkout, pytest and the notebooks use the worktree's code, and `python -m`, `python -c`, and `scripts/` silently use the other checkout's; set `PYTHONPATH=src` for those.
+
 uv venvs do not bundle pip. Run every package operation from the project root as `uv pip <command> --python .venv ...`; never `sudo pip`, never system pip. Name the target every time: a `VIRTUAL_ENV` inherited from another repo's shell outranks the project's `.venv`, and a bare `uv pip install` lands there.
 
 ## Quick Commands
@@ -146,7 +148,7 @@ tacsop/
 │   └── decision_science/         # MAUT scorer, value functions, sensitivity, visualization
 ├── config/
 │   └── project.yaml              # Project identity, pillars, machines, phases
-├── scripts/                      # Doctrine propagation and adoption, lake preflight
+├── scripts/                      # Doctrine propagation and adoption, new_repo.py and its seed/, lake preflight
 ├── tests/                        # pytest suites: unit/, integration/, fixtures/, isolation.py
 ├── docs/
 │   ├── adr/                      # Architecture decision records
@@ -161,8 +163,9 @@ tacsop/
 │   ├── agents/                   # One file per agent
 │   ├── teams/                    # Team composition templates
 │   ├── commands/                 # Slash commands (Workflow Commands below)
-│   ├── hooks/                    # PostToolUse shift-left audit hook
+│   ├── hooks/                    # Shift-left audit hook; kernel hook for repos on the `sop` plugin
 │   └── skills/                   # Level 0 skills in directory form; SKILLS_FRAMEWORK.md indexes them
+├── .claude-plugin/               # marketplace.json: what the `sop` plugin ships
 ├── CONTEXT.md                    # One-page project narrative
 ├── LANGUAGE.md                   # Glossary and the banned-word list
 ├── pyproject.toml

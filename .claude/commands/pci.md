@@ -1,3 +1,7 @@
+---
+description: "Pre-Code Inspection: a review shaped by what changed, before a merge"
+---
+
 # PCI - Pre-Code Inspection
 
 Context-aware code inspection based on what you changed. The inspection adapts to your commit.
@@ -30,7 +34,7 @@ Categorize files into domains based on the project structure:
 
 | Domain | Paths |
 |--------|-------|
-| **Utilities** | `src/myproject/utils/*.py` |
+| **Utilities** | `src/<package>/utils/*.py` |
 | **Config** | `config/*.yaml` |
 | **Tests** | `tests/**/*.py` |
 | **Documentation** | `docs/**/*.md` |
@@ -40,7 +44,7 @@ Categorize files into domains based on the project structure:
 
 ---
 
-#### Utility Changes (`src/myproject/utils/*.py`)
+#### Utility Changes (`src/<package>/utils/*.py`)
 
 - [ ] **Type hints**: All public functions annotated?
 - [ ] **Docstrings**: Google-style with Args/Returns/Raises?
@@ -78,12 +82,12 @@ Changes Analyzed:
   4 files changed, 95 insertions(+), 12 deletions(-)
 
 Domains Touched:
-  [Utilities] src/myproject/utils/geo.py
+  [Utilities] src/<package>/utils/geo.py
   [Tests] tests/unit/test_geo.py
 
 Inspection Results:
 
-[Utility Compliance] src/myproject/utils/geo.py
+[Utility Compliance] src/<package>/utils/geo.py
   [OK] Type hints on all public functions
   [OK] Google-style docstrings
   [WARN] Line 42: Missing error handling for negative radius

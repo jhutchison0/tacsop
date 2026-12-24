@@ -64,7 +64,7 @@ None of this makes the map wrong. It shows how much a well-placed variable can p
 
 **On the map**: two paragraphs sit on the north of Russia. A chart hangs from the map. The number of men is drawn as a width and also written across the band, so the eye gets the shape and the reader gets the figure. Towns are named where they stand. The codes to learn are two colours and a width, and the paragraph above the map explains both.
 
-**What we do**: rule 2, and the writing-with-data-graphics skill for a graphic inside a sentence. Print the number on the mark. Put the explanation where the question comes up.
+**What we do**: rule 2, and the writing-with-data-graphics skill, a hub draft, for a graphic inside a sentence. Print the number on the mark. Put the explanation where the question comes up.
 
 ## 5. Document the Evidence
 

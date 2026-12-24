@@ -1,7 +1,7 @@
 ---
 name: test-runner
 description: Runs Python pytest tests and reports results. Use proactively after writing or modifying code to verify nothing is broken.
-tools: Read, Bash, Grep, Glob
+tools: Read, Bash, Grep, Glob, Skill
 model: haiku
 memory: project
 ---

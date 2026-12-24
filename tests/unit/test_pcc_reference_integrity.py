@@ -41,3 +41,12 @@ def test_the_completed_section_is_not_scanned(tmp_path):
     # Completed lines are records; a file they name may be gone by design.
     tasks = "# Task Tracker\n\n## Active\n\n## Completed\n\n- [x] Removed `docs/gone.md`.\n"
     assert _run(tmp_path, tasks) == ""
+
+
+def test_a_missing_path_in_the_parked_list_is_reported(tmp_path):
+    # Parked items are open work kept out of the list every session reads.
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "tasks-parked.md").write_text("# Parked Tasks\n\n- [ ] [P3] Fix `docs/absent.md`.\n")
+    (tmp_path / "docs" / "tasks.md").write_text("# Task Tracker\n\n## Active\n\n## Completed\n")
+    result = subprocess.run(["bash", "-c", _file_pass()], cwd=tmp_path, capture_output=True, text=True)
+    assert result.stdout == "MISSING: docs/absent.md\n"

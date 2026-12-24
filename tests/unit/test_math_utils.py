@@ -2,7 +2,7 @@
 
 import math
 
-from src.myproject.utils.math_utils import nCr, nCk
+from myproject.utils.math_utils import nCr, nCk
 
 
 class TestNCr:

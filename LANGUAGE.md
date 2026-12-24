@@ -44,7 +44,7 @@ When a term is missing or contested, invoke the `maintaining-ubiquitous-language
 
 **Skill**: A self-loading capability defined in `.claude/skills/<name>/SKILL.md` (directory form, preferred) or `.claude/skills/<name>.md` (single-file, legacy), invoked by name or auto-triggered by Claude when the description matches. _Avoid:_ procedure (too generic), playbook (already taken by team templates).
 
-**Command**: A user-invoked workflow defined in `.claude/commands/<name>.md`, executed only when the user types `/<name>`. Distinct from a skill in that timing is always user-controlled. _Avoid:_ slash command (redundant), shortcut.
+**Command**: A workflow defined in `.claude/commands/<name>.md` and started by typing `/<name>`. The model may start one too, unless its frontmatter sets `disable-model-invocation: true`; that flag is what makes a command user-only, and `/session-end` carries it. Distinct from a skill in that it is a sequence of steps to run, not knowledge to apply. _Avoid:_ slash command (redundant), shortcut.
 
 **Team**: A pre-composed agent roster for a class of work, defined in `.claude/teams/<name>.md`. Templates only; teams are instantiated at deployment time. _Avoid:_ squad, group.
 

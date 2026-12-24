@@ -1,3 +1,7 @@
+---
+description: "Pre-Code Check: the fast pass or fail checklist to run before every push"
+---
+
 # PCC - Pre-Code Check
 
 Run a quick, standardized checklist before pushing code. Same checks every time - muscle memory.
@@ -62,14 +66,15 @@ git status --short
 # Extension bound is {2,8}, not {2,4}: a 4-cap truncates .geojson/.service/.shtml
 # and then reports the truncated path as MISSING against a file that exists.
 # The task list is scanned from its first line, so the ## Focus section above
-# ## Active is covered; ## Completed and below are records and are not.
+# ## Active is covered; ## Completed and below are records and are not. Parked
+# items are open work, so docs/tasks-parked.md is scanned where a repo keeps one.
 { cat CLAUDE.md CONTEXT.md README.md LANGUAGE.md .claude/README.md 2>/dev/null; \
-  sed -n '1,/^## Completed/p' docs/tasks.md; } \
+  sed -n '1,/^## Completed/p' docs/tasks.md; cat docs/tasks-parked.md 2>/dev/null; } \
   | grep -oE '(docs|src|tests|config|scripts|\.claude|\.github)/[A-Za-z0-9_./-]+\.[A-Za-z0-9]{2,8}' \
   | grep -vE '^\.claude/(upstream-update\.md|upstream-lesson\.md|audits/)' \
   | sort -u | while read -r p; do [ -e "$p" ] || echo "MISSING: $p"; done
 ```
-- Expected output: empty. WARN on any MISSING line, and record the run's count in the session doc (it is metric M2 in `.claude/skills/traversing-the-knowledge-base/SKILL.md`; an unrecorded run is indistinguishable from an unrun check)
+- Expected output: empty. WARN on any MISSING line, and record the run's count in the session doc (it is metric M2 in the traversing-the-knowledge-base skill; an unrecorded run is indistinguishable from an unrun check)
 - Any MISSING line is caught drift and fires that skill's build trigger
 
 **Three known blind spots. A clean run means clean only within them:**
@@ -141,7 +146,7 @@ PCC Results
 ===========
 [PASS] No secrets in staged files
 [PASS] Tests pass (12 tests in 0.8s)
-[WARN] Debug statement found: src/myproject/utils/logger.py:45
+[WARN] Debug statement found: src/<package>/utils/logger.py:45
 [INFO] Branch: main, 3 files staged
 
 PCC Status: READY TO PUSH (1 warning)

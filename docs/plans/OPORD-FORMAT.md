@@ -1,6 +1,6 @@
 # OPORD Format
 
-This is the template for Operations Orders in this repo. OPORDs live in `docs/plans/opord_<PROWORD>_<descriptive_name>.md`, usually inheriting the parent CONOP's proword. See `.claude/commands/task.md` for the escalation ladder and `CONOP-FORMAT.md` for the promotion gate.
+This is the template for Operations Orders in this repo. OPORDs live in `docs/plans/opord_<PROWORD>_<descriptive_name>.md`, usually inheriting the parent CONOP's proword. See the `/task` command for the escalation ladder and `CONOP-FORMAT.md` for the promotion gate.
 
 An OPORD is the **execution form of a decided strategy**. It answers *how and in what order*, not *whether and which way*: those questions were closed in the CONOP. If you find yourself debating design decisions inside an OPORD, stop: the work belongs back at CONOP level.
 
@@ -75,7 +75,7 @@ confidence defers every deployment discovery to the end, where they
 all land at once.
 
 ### Wave N — <Name>
-- **Team**: template from `.claude/teams/`, with modifications
+- **Team**: which agents, from a team template where the repo keeps them
 - **Preconditions**: what must be true before this wave launches,
   including **baseline-health checks** ahead of expensive steps; do
   not run a costly matrix against a baseline a diagnostic has
@@ -86,7 +86,7 @@ all land at once.
   |------|---------|-----------|----------|
   |      |         |           |          |
 
-  Purpose: who gets the output and what decision it informs (`.claude/commands/task.md`, Level 2).
+  Purpose: who gets the output and what decision it informs (the `/task` command, Level 2).
 
 - **Exit criterion**: the shared condition that closes the wave
 - **Checkpoint**: a **commit-gate with a named owner**; the wave is
@@ -97,7 +97,8 @@ all land at once.
 
 ### Coordinating Instructions
 - **Report-immediately conditions**: the CCIR of this operation.
-  Inherit the escalation paths in `.claude/README.md` (agent
+  Start from the escalation paths in the repo's agent roster;
+  without one, use these (agent
   deadlock without evidence, >5 files, destructive operations,
   Critical review findings) and add any operation-specific triggers.
   Always included: **a mid-wave finding that invalidates a wave's
@@ -163,6 +164,5 @@ A reviewer (human or `code-reviewer`) can validate an OPORD mechanically: five p
 ## Sources
 
 - FM 5-0 / ADP 5-0 — the five-paragraph OPORD, commander's intent, CCIR.
-- `.claude/README.md` — escalation paths inherited as baseline report-immediately conditions.
 - `docs/adr/ADR-FORMAT.md` — the house pattern for pinned document schemas.
 - `docs/reviews/20260717_planning_retrospective_*.md` — the four-repo retrospective behind the first-contact rule, commit-gate checkpoints, baseline-health preconditions, and the mid-wave halt condition.

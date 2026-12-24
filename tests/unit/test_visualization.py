@@ -11,8 +11,8 @@ import yaml
 matplotlib = pytest.importorskip("matplotlib")
 import matplotlib.pyplot as plt  # noqa: E402
 
-from src.myproject.decision_science.scorer import DecisionResult, MAUTScorer
-from src.myproject.decision_science.visualization import (
+from myproject.decision_science.scorer import DecisionResult, MAUTScorer
+from myproject.decision_science.visualization import (
     _spread,
     passage_chart,
     radar_chart,

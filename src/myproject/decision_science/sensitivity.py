@@ -10,7 +10,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from src.myproject.decision_science.scorer import Criterion, DecisionResult, MAUTScorer
+from myproject.decision_science.scorer import Criterion, DecisionResult, MAUTScorer
 
 
 def _rescored(

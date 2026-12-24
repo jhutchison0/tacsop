@@ -6,8 +6,8 @@ from unittest.mock import patch
 
 import pytest
 
-from src.myproject.decision_science.scorer import Criterion, DecisionResult, MAUTScorer, dominance_check
-from src.myproject.decision_science.value_functions import linear
+from myproject.decision_science.scorer import Criterion, DecisionResult, MAUTScorer, dominance_check
+from myproject.decision_science.value_functions import linear
 
 FIXTURES_DIR = Path(__file__).parent.parent / "fixtures"
 

@@ -16,8 +16,8 @@ import pytest
 import yaml
 from hypothesis import given, strategies as st
 
-from src.myproject.decision_science import value_functions as vf
-from src.myproject.decision_science.scorer import MAUTScorer
+from myproject.decision_science import value_functions as vf
+from myproject.decision_science.scorer import MAUTScorer
 
 
 @pytest.fixture(scope="module")

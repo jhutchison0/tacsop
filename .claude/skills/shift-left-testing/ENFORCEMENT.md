@@ -23,10 +23,10 @@ Layers 1–4 are currently active in this repo. Layer 5 is a candidate for the n
 
 ## What the Audit Hook Does (Layer 4)
 
-The PostToolUse hook at `.claude/hooks/post-tool-shift-left-audit.sh` fires after every `Write` or `Edit` tool call. It:
+The PostToolUse hook `post-tool-shift-left-audit.sh` fires after every `Write` or `Edit` tool call. It:
 
 1. Exits silently for tools other than `Write` / `Edit`.
-2. Exits silently for paths outside `src/myproject/**/*.py`.
+2. Exits silently for paths outside `src/<package>/**/*.py`.
 3. Exits silently for `__init__.py`, `conftest.py`, and any file already matching `test_*.py` / `*_test.py`.
 4. Infers the test partner: `tests/**/test_<basename>.py` via `find`; when that misses, any `tests/**/test_*.py` that imports the module (`from pkg.mod import`, `import pkg.mod`, or `from pkg import mod`) counts, so feature-named suites are partners too.
 5. If the test partner does not exist, appends a `MISSING_TEST` line to `.claude/audits/shift-left-violations.log` and prints one JSON object on stdout: `hookSpecificOutput.additionalContext` carries the warning to the agent beside the tool result, and `systemMessage` shows it to the user. Claude never sees stderr from a hook that exits 0 (hooks reference, read 2026-10-22), so the stderr warning the hook wrote from 2026-05-19 to 2026-10-22 reached nobody; every consumer that copied the hook in that window carries the silent form until it adopts this one.
@@ -36,7 +36,7 @@ The hook never blocks. Output is evidence, not friction. The script `set -uo pip
 
 ## Why Not Hard Blocks (Layer 6)
 
-A `PreToolUse` hook on `Write|Edit` to `src/myproject/**/*.py` that refused the tool call when no test partner existed would be the strictest form of enforcement. It was MAUT-evaluated against soft-deterministic alternatives in `docs/reviews/20260519_pass4_enforcement_maut.md` and lost on three counts:
+A `PreToolUse` hook on `Write|Edit` to `src/<package>/**/*.py` that refused the tool call when no test partner existed would be the strictest form of enforcement. It was MAUT-evaluated against soft-deterministic alternatives in `docs/reviews/20260519_pass4_enforcement_maut.md` and lost on three counts:
 
 - **False positives**: legitimate refactors, renames, doc-string fixes, and exploratory prototyping have no immediate test-first need. A hard block would punish every one of them.
 - **Bypass cost is too low**: an agent that wants to route around the block can write to a different path, then move the file. Or write to a tests file first as a stub. The friction lands on legitimate work; the workaround for bad behavior is trivial.
@@ -47,7 +47,7 @@ If the audit log shows persistent violations after the soft mechanism has been i
 ## What the Hook Catches and What It Misses
 
 **Catches**:
-- New production code in `src/myproject/` with no test partner at all.
+- New production code in `src/<package>/` with no test partner at all.
 - Code that has fallen out of sync (test deleted, impl remains).
 - Edits to legacy untested code (surfaces the existing gap without requiring a separate audit pass).
 
@@ -55,6 +55,8 @@ If the audit log shows persistent violations after the soft mechanism has been i
 - **Temporal vertical-slicing violations**: writing all tests first, then all impl. Both have test partners; the temporal discipline gap is invisible to a name-existence check.
 - Test stubs that exist but contain no assertions.
 - Tests outside `tests/`, or tests that reach the module without importing it by name (a fixture that imports it, an app factory that mounts it). The inference is name match, then import grep, nothing deeper.
+- A package folder that is a symlink to elsewhere in the repository, a package that is a git submodule, and a repository whose root is itself named `src`. The hook judges a file by where git says it sits in its own repository, and in these three that path holds no `src/<package>/`.
+- Files in a repository with no `.claude/` at its git root. That includes a project whose `.claude/` sits in a subfolder, and a worktree when `.claude/` is not tracked.
 - Commits made outside Claude Code (CI checks would catch some of these; see `CI.md`).
 - Tests that exist but don't actually test the new code (e.g., a stale `test_foo.py` that doesn't cover the new `foo.bar()` function).
 
@@ -90,7 +92,7 @@ The re-evaluation should re-run the MAUT in `docs/reviews/20260519_pass4_enforce
 
 ## Propagation
 
-This sidecar propagates downstream as part of the `shift-left-testing` skill bundle. The hook script (`.claude/hooks/post-tool-shift-left-audit.sh`) and the `settings.json` snippet propagate alongside as **template-copy** artifacts. Downstream repos may customize the `src/<project>/` and `tests/` path patterns inside the hook script to match their layout; the audit log path and behavior should remain unchanged.
+This sidecar propagates downstream as part of the `shift-left-testing` skill bundle. The hook script (`post-tool-shift-left-audit.sh`) and the `settings.json` snippet propagate alongside as **template-copy** artifacts. Downstream repos may customize the `src/<project>/` and `tests/` path patterns inside the hook script to match their layout; the audit log path and behavior should remain unchanged.
 
 The propagation entry must call out that adopting this enforcement layer is the consumer repo's choice: a `settings.local.json` override can disable the hook per developer without modifying the propagated `settings.json`.
 

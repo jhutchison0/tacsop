@@ -13,7 +13,7 @@ a clear ImportError if it is not installed.
 
 import math
 
-from src.myproject.decision_science.scorer import DecisionResult, MAUTScorer
+from myproject.decision_science.scorer import DecisionResult, MAUTScorer
 
 
 def _require_matplotlib():

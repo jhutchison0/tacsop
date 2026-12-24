@@ -1,8 +1,8 @@
 # Session Doc Format
 
-Reference for the `docs/sessions/YYYYMMDD_<subject>.md` format produced by `/session-end`. Demoted from `.claude/skills/session-end.md` on 2026-05-19; the workflow stays at `.claude/commands/session-end.md` and this file holds the format details.
+Reference for the `docs/sessions/YYYYMMDD_<subject>.md` format produced by `/session-end`. The command holds the workflow; this file holds the format.
 
-For the broader Git workflow conventions (branch strategy, commit message tags, pre-commit checks), see `.claude/commands/session-end.md` directly.
+For the broader Git workflow conventions (branch strategy, commit message tags, pre-commit checks), see the `/session-end` command.
 
 ---
 
@@ -107,7 +107,7 @@ Overclaims the user caught this session: N
 
 Overclaims a reviewer caught this session: M
 
-(Required. One row per claim a reader will act on; end-state claims are re-run at close. Write `\|` for a pipe inside a command. A session that claimed no outcome writes the two count lines alone. See `.claude/skills/verifying-claims/SKILL.md`.)
+(Required. One row per claim a reader will act on; end-state claims are re-run at close. Write `\|` for a pipe inside a command. A session that claimed no outcome writes the two count lines alone. See the verifying-claims skill.)
 
 ## Key Decisions
 
@@ -208,9 +208,9 @@ Per the project's CLAUDE.md documentation style: **prefer Mermaid over ASCII art
 - **Use the right diagram type** for the complexity at hand.
 - **Always include Summary, Claims, and Next Steps**; the rest is optional.
 - **Give every claim a reader will act on a row in `## Claims`**, and write both overclaim counts under it even when they are zero. The first count is how a repo measures its own overclaim rate.
-- **Record each traversal that informed the work as a `KB-graph:` line** in the sub-topic it informed, above the edit it led to. It is uptake metric M1 in `.claude/skills/traversing-the-knowledge-base/SKILL.md`, and the count is taken by grep.
+- **Record each traversal that informed the work as a `KB-graph:` line** in the sub-topic it informed, above the edit it led to. It is uptake metric M1 in the traversing-the-knowledge-base skill, and the count is taken by grep.
 - **Tag with activity and status** so sessions can be filtered by type.
 
 ---
 
-**Source**: Demoted from `.claude/skills/session-end.md` on 2026-05-19 (skill deduplication; workflow remains in `.claude/commands/session-end.md`).
+**Source**: split out of a retired session-end skill on 2026-05-19; the workflow stayed in the `/session-end` command.

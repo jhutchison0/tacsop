@@ -20,28 +20,41 @@ This repo serves two purposes:
 
 ## Line of Effort 1: Build a New Repo
 
-Clone this template and strip it down to what your project needs.
+Paste this block into bash or zsh, with your project's name on the first line. Use letters, digits, and underscores; start with a letter and end with a letter or a digit. The block clones the template, renames the package, clears this repo's own records, makes the first commit, and ends with a green suite. If the clone fails or the folder exists, it stops there and touches nothing.
 
 ```bash
-git clone <this-repo> my-new-project
-cd my-new-project
-rm -rf .git && git init
-
-# Rename the package
-mv src/myproject src/my_new_project
-# Update references in: pyproject.toml, config/project.yaml, CLAUDE.md, tests/
-
-# Set up environment (uv: https://docs.astral.sh/uv/)
-uv python install 3.12
-uv venv --managed-python
+NEW=my_new_project
+[[ "$NEW" =~ ^[A-Za-z][A-Za-z0-9_]*[A-Za-z0-9]$ ]] && git clone https://github.com/jhutchison0/tacsop "$NEW" && cd "$NEW" && (
+set -e
+rm -rf .git
+mv src/myproject "src/$NEW"
+rm -r notebooks tests/unit/test_notebooks.py tests/unit/test_case_notebooks.py \
+  tests/unit/test_notebook_module_port.py tests/unit/test_case_notebook_module_port.py \
+  tests/integration/test_new_repo_block.py
+rm -r .claude-plugin scripts/new_repo.py scripts/seed tests/shipped.py tests/unit/test_new_repo.py \
+  tests/unit/test_plugin_marketplace.py tests/unit/test_shipped_text.py tests/integration/test_new_repo_suite.py
+rm docs/sessions/*.md docs/reviews/*.md docs/tasks-parked.md docs/tasks-completed.md
+find docs/plans -name '*.md' ! -name '*-FORMAT.md' -delete
+echo "# $NEW" > README.md
+echo '# Changelog' > CHANGELOG.md
+printf '%s\n\n' '# Task Tracker' '## Focus' '1. Write the first design doc.' \
+  '## Active' '## Blocked' '## Completed' > docs/tasks.md
+sed -i.bak '/^| G[0-9]/d' docs/gaps.md
+echo "| G1 | Whether the suite passes on any machine but this one. | A CI run, or the suite on a second machine. | Whether a green suite here can stand for the project. | $(date +%F) | open |" >> docs/gaps.md
+grep -rIl myproject . | xargs sed -i.bak "s/myproject/$NEW/g"
+find . -name '*.bak' -delete
+git init -q -b main .
+git add .
+git commit -qm "[infra] Start from the tacsop template"
+uv venv --managed-python --python 3.12
 uv pip install --python .venv -e ".[dev]"
-source .venv/bin/activate
-
-# Verify
-pytest
+.venv/bin/pytest -q
+)
 ```
 
-Delete modules you don't need, reset `docs/tasks.md` and `docs/sessions/`, and make your first commit. See **[From Template to Project](docs/design/from_template_to_project.md)** for the full Day-1 checklist.
+You need [uv](https://docs.astral.sh/uv/). If the install fails, the repo is already committed: run the last three commands again, with `uv venv --clear`.
+
+A green suite means the package installs and imports by its new name. These files still describe this repo: `CLAUDE.md`, `CONTEXT.md`, `LANGUAGE.md`, and the `machines:` and `propagation:` blocks in `config/project.yaml`. **[From Template to Project](docs/design/from_template_to_project.md)** covers those, which modules to drop, and which files only a doctrine hub needs.
 
 ## Line of Effort 2: Propagate Updates Downstream
 

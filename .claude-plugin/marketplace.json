@@ -1,0 +1,77 @@
+{
+  "name": "tacsop",
+  "description": "Session, planning, testing and claim discipline for Claude Code",
+  "owner": {
+    "name": "John Hutchison"
+  },
+  "plugins": [
+    {
+      "name": "sop",
+      "description": "Core workflow: session commands, test-first, claim checks, four agents",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./.claude/skills/shift-left-testing",
+        "./.claude/skills/verifying-claims",
+        "./.claude/skills/maintaining-the-common-operating-picture",
+        "./.claude/skills/using-topic-branches",
+        "./.claude/skills/recording-architecture-decisions",
+        "./.claude/skills/maintaining-project-context",
+        "./.claude/skills/maintaining-ubiquitous-language",
+        "./.claude/skills/traversing-the-knowledge-base",
+        "./.claude/skills/writing-simple-and-direct",
+        "./.claude/skills/designing-clear-data-displays"
+      ],
+      "commands": [
+        "./.claude/commands/session-start.md",
+        "./.claude/commands/session-end.md",
+        "./.claude/commands/task.md",
+        "./.claude/commands/sitrep.md",
+        "./.claude/commands/pcc.md",
+        "./.claude/commands/pci.md"
+      ],
+      "agents": [
+        "./.claude/agents/test-runner.md",
+        "./.claude/agents/code-reviewer.md",
+        "./.claude/agents/proposer.md",
+        "./.claude/agents/python-prototyper.md"
+      ],
+      "hooks": {
+        "PostToolUse": [
+          {
+            "matcher": "Write|Edit",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "\"${CLAUDE_PLUGIN_ROOT}\"/.claude/hooks/post-tool-shift-left-audit.sh",
+                "timeout": 10
+              }
+            ]
+          }
+        ],
+        "SessionStart": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "\"${CLAUDE_PLUGIN_ROOT}\"/.claude/hooks/session-start-kernels.sh",
+                "timeout": 10
+              }
+            ]
+          }
+        ],
+        "SubagentStart": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "\"${CLAUDE_PLUGIN_ROOT}\"/.claude/hooks/session-start-kernels.sh",
+                "timeout": 10
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # CONOP Format
 
-This is the template for Concepts of Operations in this repo. CONOPs live in `docs/plans/conop_<PROWORD>_<descriptive_name>.md`. See `.claude/commands/task.md` for the escalation ladder that promotes work to CONOP level, and the proword conventions.
+This is the template for Concepts of Operations in this repo. CONOPs live in `docs/plans/conop_<PROWORD>_<descriptive_name>.md`. See the `/task` command for the escalation ladder that promotes work to CONOP level, and the proword conventions.
 
 A CONOP is where **design decisions get debated**. If the strategy is already decided and the work only needs sequenced execution, skip the CONOP and write an OPORD (see `OPORD-FORMAT.md`). If there are no design decisions and no parallel tracks, the work does not warrant a CONOP; keep it at TCS level in `docs/tasks.md`.
 
@@ -144,14 +144,14 @@ Waves are tactical parallel-execution units. Two sequencing rules:
 Each wave gets:
 
 ### Wave N — <Name>
-- **Team**: which template from `.claude/teams/`, with modifications
+- **Team**: which agents, from a team template where the repo keeps them
 - **Tasks**: every task at TCS detail level
 
   | Task | Purpose | Condition | Standard |
   |------|---------|-----------|----------|
   |      |         |           |          |
 
-  Purpose: who gets the output and what decision it informs (`.claude/commands/task.md`, Level 2).
+  Purpose: who gets the output and what decision it informs (the `/task` command, Level 2).
 
 - **Exit criterion**: the single shared condition that closes the wave
 

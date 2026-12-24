@@ -1,0 +1,41 @@
+# Project configuration: identity, phases, and paths.
+
+project:
+  name: "myproject"
+  version: "0.1.0"
+  description: "TODO: one line on what this does"
+  python_requires: ">=3.11"
+  # scope: personal | work. Leave it unset until it matters where data may go.
+
+design_pillars:
+  - "Simplicity First"
+  - "Shift-Left Testing"
+  - "Config-Driven"
+
+# Machines, keyed by hostname and read by src/myproject/utils/machine.py.
+# An unlisted host resolves to `unknown`. No usernames.
+machines:
+  unknown:
+    role: unspecified
+    scope: [personal]
+    references: {}
+
+paths:
+  source: "src/myproject"
+  tests: "tests"
+  config: "config"
+  docs: "docs"
+  sessions: "docs/sessions"
+  plans: "docs/plans"
+  reviews: "docs/reviews"
+
+# Statuses: not_started, in_progress, complete
+build_phases:
+  phase_1:
+    name: "Foundation"
+    status: "in_progress"
+    deliverable: "TODO: what this phase produces"
+
+testing:
+  command: "pytest"
+  coverage_threshold: 80

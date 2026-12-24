@@ -39,6 +39,7 @@ def _repo(tmp_path: Path) -> Path:
     (tmp_path / "src" / "myproject").mkdir(parents=True)
     (tmp_path / "src" / "myproject" / "widgets.py").write_text("def thing():\n    return 1\n")
     (tmp_path / "tests" / "unit").mkdir(parents=True)
+    (tmp_path / ".claude").mkdir()
     return tmp_path
 
 
@@ -138,7 +139,7 @@ def test_without_jq_the_hook_is_silent(tmp_path):
         "import myproject.widgets\n",
         "from myproject import widgets\n",
         "from myproject import thing, widgets\n",
-        # Tests in a repo laid out like the template import with the src. prefix
+        # Tests in a repo laid out like the template before 2026-12-22 import with the src. prefix
         # (agent-eval, 2026-10-06: 53 such imports, 0 bare, so the fallback never fired).
         "from src.myproject.widgets import thing\n",
         "import src.myproject.widgets\n",
@@ -192,3 +193,124 @@ def test_an_inherited_git_dir_does_not_move_the_audit_log(tmp_path, monkeypatch)
     log = _run_hook(repo, repo / "src" / "myproject" / "widgets.py")
     assert "MISSING_TEST" in log
     assert not (other / ".claude").exists()
+
+
+# The hook names no package. A repo cloned from the template renames its package on
+# day one, and a glob that still says `myproject` audits nothing and says nothing.
+
+
+def test_a_renamed_package_is_audited_without_editing_the_hook(tmp_path):
+    repo = _repo(tmp_path)
+    (repo / "src" / "myproject").rename(repo / "src" / "renamed")
+    log = _run_hook(repo, repo / "src" / "renamed" / "widgets.py")
+    assert "MISSING_TEST" in log
+
+
+def test_a_file_directly_under_src_is_not_audited(tmp_path):
+    repo = _repo(tmp_path)
+    (repo / "src" / "setup_helper.py").write_text("x = 1\n")
+    assert _run_hook(repo, repo / "src" / "setup_helper.py") == ""
+
+
+def test_a_checkout_under_a_folder_named_src_is_not_a_source_tree(tmp_path):
+    parent = tmp_path / "src"
+    parent.mkdir()
+    repo = _repo(parent)
+    (repo / "scripts").mkdir()
+    (repo / "scripts" / "deploy.py").write_text("x = 1\n")
+    assert _run_hook(repo, repo / "scripts" / "deploy.py") == ""
+
+
+def test_a_source_tree_below_the_repository_root_is_audited(tmp_path):
+    repo = _repo(tmp_path)
+    nested = repo / "backend" / "src" / "renamed"
+    nested.mkdir(parents=True)
+    (nested / "widgets.py").write_text("x = 1\n")
+    assert "MISSING_TEST" in _run_hook(repo, nested / "widgets.py")
+
+
+def test_a_checkout_reached_through_a_symlink_is_audited(tmp_path):
+    (tmp_path / "real").mkdir()
+    repo = _repo(tmp_path / "real")
+    link = tmp_path / "link"
+    try:
+        link.symlink_to(repo, target_is_directory=True)
+    except OSError:
+        pytest.skip("this account may not create symlinks")
+    assert "MISSING_TEST" in _run_hook(repo, link / "src" / "myproject" / "widgets.py")
+
+
+def test_a_backslash_path_is_audited(tmp_path):
+    # Windows sends file_path with backslashes; every later step has to read the normalized form.
+    repo = _repo(tmp_path)
+    edited = str(repo / "src" / "myproject" / "widgets.py").replace("/", "\\")
+    assert "MISSING_TEST" in _run_hook(repo, edited)
+
+
+def test_a_nested_tree_finds_its_feature_named_partner_under_a_folder_named_src(tmp_path):
+    # The import scan names the module from the path inside the repository; cut at the
+    # first `src/` of the full path instead, it looks for `repo.backend.src.app.x`.
+    parent = tmp_path / "src"
+    parent.mkdir()
+    repo = _repo(parent / "repo")
+    (repo / "backend" / "src" / "app").mkdir(parents=True)
+    (repo / "backend" / "src" / "app" / "ledger.py").write_text("x = 1\n")
+    (repo / "tests" / "unit" / "test_feature.py").write_text("from app.ledger import x\n")
+    log = _run_hook(repo, repo / "backend" / "src" / "app" / "ledger.py")
+    assert "OK_TEST_EXISTS" in log and "MISSING_TEST" not in log
+
+
+def _silent(result):
+    return (result.returncode, result.stdout, result.stderr) == (0, "", "")
+
+
+@pytest.mark.parametrize("name", ["NOTES.md", "__init__.py", "conftest.py", "test_x.py", "x_test.py"])
+def test_a_file_the_hook_skips_leaves_no_trace(tmp_path, name):
+    repo = _repo(tmp_path)
+    (repo / "src" / "myproject" / name).write_text("x = 1\n")
+    assert _silent(_run_hook_result(repo / "src" / "myproject" / name))
+    assert not (repo / ".claude" / "audits").exists()
+
+
+def test_out_of_scope_in_a_checkout_under_src_leaves_no_trace(tmp_path):
+    (tmp_path / "src").mkdir()
+    repo = _repo(tmp_path / "src" / "repo")
+    (repo / "scripts").mkdir()
+    for edited in (repo / "scripts" / "deploy.py", repo / "src" / "solo.py"):
+        edited.write_text("x = 1\n")
+        assert _silent(_run_hook_result(edited))
+    assert not (repo / ".claude" / "audits").exists()
+
+
+def test_a_symlink_under_a_folder_named_src_is_not_a_source_tree(tmp_path):
+    (tmp_path / "src").mkdir()
+    repo = _repo(tmp_path / "real")
+    (repo / "scripts").mkdir()
+    (repo / "scripts" / "deploy.py").write_text("x = 1\n")
+    try:
+        (tmp_path / "src" / "link").symlink_to(repo, target_is_directory=True)
+    except OSError:
+        pytest.skip("this machine cannot create symlinks")
+    assert _run_hook(repo, tmp_path / "src" / "link" / "scripts" / "deploy.py") == ""
+
+
+def test_a_file_outside_any_repository_leaves_no_trace(tmp_path):
+    edited = tmp_path / "src" / "app" / "x.py"
+    edited.parent.mkdir(parents=True)
+    edited.write_text("x = 1\n")
+    assert _silent(_run_hook_result(edited))
+
+
+def test_a_repository_without_claude_code_config_is_left_alone(tmp_path):
+    repo = _repo(tmp_path)
+    (repo / ".claude").rmdir()
+    assert _silent(_run_hook_result(repo / "src" / "myproject" / "widgets.py"))
+    assert not (repo / ".claude").exists()
+
+
+def test_a_source_tree_inside_tests_is_a_fixture(tmp_path):
+    repo = _repo(tmp_path)
+    fixture = repo / "tests" / "fixtures" / "src" / "app" / "x.py"
+    fixture.parent.mkdir(parents=True)
+    fixture.write_text("x = 1\n")
+    assert _run_hook(repo, fixture) == ""

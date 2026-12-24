@@ -4,7 +4,7 @@ A pytest plugin. Register it through `addopts = ["-p", "tests.isolation"]` in
 pyproject.toml, never from conftest.py: pytest runs a whole conftest before it
 reads pytest_plugins. Three tripwires: deletion outside the allowlist, network
 to anything but this machine, and a `load_dotenv` that would load the repo's
-real `.env`. .claude/skills/shift-left-testing/ISOLATION.md lists the events
+real `.env`. The shift-left-testing skill's ISOLATION.md lists the events
 each one watches and what none of them can see.
 
 Deletion and network are one Python audit hook, armed only while a test runs
@@ -107,7 +107,7 @@ def _trip(event: str, target) -> None:
             pass  # the catch matters more than its log line
     raise IsolationError(
         f"isolation tripwire: {event} {shown!r} is outside the test sandbox; "
-        "see .claude/skills/shift-left-testing/ISOLATION.md"
+        "see the shift-left-testing skill's ISOLATION.md"
     )
 
 

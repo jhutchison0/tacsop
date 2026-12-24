@@ -1,3 +1,7 @@
+---
+description: "Load the project context, check health, and review tasks at the start of a session"
+---
+
 # Session Start - Load Context
 
 Load project context and prepare for a new development session.
@@ -14,7 +18,8 @@ Read `config/project.yaml` - the central source of truth containing:
 ## Step 1.5: Identify the Machine
 
 ```bash
-.venv/bin/python -m src.myproject.utils.machine
+pkg=$(sed -n 's/^  source: *"\{0,1\}src\/\([A-Za-z0-9_]*\).*/\1/p' config/project.yaml)   # paths.source
+.venv/bin/python -m "$pkg.utils.machine"
 ```
 
 Prints one line, for example `titanx (workstation, work+personal)`. Report it.
@@ -47,6 +52,8 @@ Read `docs/tasks.md` and report:
 - Blocked tasks (count and reasons)
 - Any stale tasks (no update in 3+ sessions)
 - Suggest which active tasks align with today's work
+
+Where the repo keeps `docs/tasks-parked.md` (open P3 items) and `docs/tasks-completed.md`, do not read them here. Count the parked items with `grep -c '^- \[ \]' docs/tasks-parked.md`.
 
 ## Step 3.6: Check Upstream Doctrine Updates
 
@@ -113,7 +120,7 @@ Never restate a count or a status from a record or the task list as if it were
 current. If a decision today rests on it, run the command that measures it (Picture
 Style rule 6) and report that instead.
 
-1. **Machine**: Which box this is, from Step 1.5 `[measured: .venv/bin/python -m src.myproject.utils.machine]`
+1. **Machine**: Which box this is, from Step 1.5 `[measured: .venv/bin/python -m <package>.utils.machine]`
 2. **Version**: Current version `[identity: config/project.yaml]`
 3. **Phase**: Current build phase and its deliverable `[identity: config/project.yaml]`
 4. **Recent Work**: Last session summary `[record: <newest docs/sessions/ file by name>, <its date>]`

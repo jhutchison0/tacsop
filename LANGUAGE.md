@@ -82,7 +82,7 @@ When a term is missing or contested, invoke the `maintaining-ubiquitous-language
 
 **Downstream Repo**: A repo that draws its workflow from this one, through the plugin or, until it is moved over, from copies.
 
-**Project Notes**: The files in a repo's `.claude/project/`, one for each shared command or agent it adds to. The shared file reads its note first. _Avoid:_ override (a note adds; it does not replace the file).
+**Project Notes**: The files in the `project` folder of a repo's `.claude`, one for each shared command or agent it adds to. The shared file reads its note first. _Avoid:_ override (a note adds; it does not replace the file).
 
 **Owed**: Work a doctrine change leaves in a repo that a plugin update cannot do. The plugin's `owed.sh` reads the repo and prints it.
 

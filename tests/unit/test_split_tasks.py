@@ -6,6 +6,8 @@ import importlib.util
 import sys
 from pathlib import Path
 
+import pytest
+
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "split_tasks.py"
 _spec = importlib.util.spec_from_file_location("split_tasks", SCRIPT)
 split_tasks = importlib.util.module_from_spec(_spec)
@@ -265,3 +267,43 @@ def test_a_comment_marker_in_a_code_span_opens_nothing():
         "## Active\n\n- [ ] [P1] strip `<!--`\n- [x] a\n- [ ] [P1] see --> here\n"
     )
     assert out.n_completed == 1
+
+
+@pytest.mark.parametrize("flags", [[], ["--write"]])
+def test_an_open_item_sent_to_the_completed_file_is_named(tmp_path, capsys, flags):
+    text = (
+        "## Active\n\n- [x] parent\n  - [ ] [P1] child\n\n"
+        "## Completed\n\n- [ ] stray\n\n```\n- [ ] example\n```\n"
+    )
+    repo = make_repo(tmp_path, text)
+    split_tasks.main([str(repo), *flags])
+    named = [
+        line
+        for line in capsys.readouterr().out.splitlines()
+        if line.startswith("open item moved: ")
+    ]
+    assert named == [
+        "open item moved: - [ ] [P1] child",
+        "open item moved: - [ ] stray",
+    ]
+
+
+def test_tasks_md_is_written_after_the_files_that_take_its_text(tmp_path, monkeypatch):
+    repo = make_repo(tmp_path, TASKS)
+    written = []
+    real = Path.write_bytes
+    monkeypatch.setattr(
+        Path, "write_bytes", lambda p, data: written.append(p.name) or real(p, data)
+    )
+    split_tasks.main([str(repo), "--write"])
+    assert written == ["tasks-parked.md", "tasks-completed.md", "tasks.md"]
+
+
+@pytest.mark.parametrize("name", ["tasks.md", "tasks-completed.md"])
+def test_a_file_that_is_not_utf8_is_a_refusal(tmp_path, capsys, name):
+    repo = make_repo(tmp_path, TASKS)
+    (repo / "docs" / name).write_bytes(b"\xff\n")
+    before = snapshot(repo)
+    assert split_tasks.main([str(repo), "--write"]) == 2
+    assert snapshot(repo) == before
+    assert "utf-8" in capsys.readouterr().err

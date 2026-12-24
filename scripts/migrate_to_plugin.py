@@ -28,12 +28,14 @@ AUDIT_HOOK = "post-tool-shift-left-audit.sh"
 KERNEL = re.compile(r"## (Prose|Figure|Claim|Picture) Style\s*$")
 AUDITS = ".claude/audits/"
 # What propagate_doctrine.build_notification writes above the entries.
-NOTICE_HEADER = (
-    "# Upstream Doctrine Update",
-    "**Source**: [tacsop](",
-    "**Action**: ",
-    "**Cleanup**: ",
-    "---",
+# Matched as whole lines: a note added to one must keep the file.
+NOTICE_HEADER = re.compile(
+    r"# Upstream Doctrine Update"
+    r"|\*\*Source\*\*: \[(tacsop|utils)\]\([^)]*\) — shared workflow template"
+    r"|\*\*Action\*\*: Review changes below and selectively merge"
+    r" into your project's command files\."
+    r"|\*\*Cleanup\*\*: Delete this file after reviewing\."
+    r"|---"
 )
 DOCTRINE = "docs/doctrine-updates.md"
 # Files that travelled beside the plugin's own and have no use without them.
@@ -200,11 +202,22 @@ class Refusal(Exception):
     """A state the script will not touch."""
 
 
-def _without_audit_hook(hooks: dict) -> None:
-    """Drop the audit script's PostToolUse entries, and whatever that empties."""
-    entries = []
+def _without_audit_hook(hooks: dict) -> list[str]:
+    """Drop the audit script's PostToolUse entries, and whatever that empties.
+
+    Returns the commands dropped.
+    """
+    entries, removed = [], []
     for entry in hooks.get("PostToolUse", []):
-        kept = [h for h in entry["hooks"] if AUDIT_HOOK not in h.get("command", "")]
+        kept = []
+        for hook in entry["hooks"]:
+            command = hook.get("command", "")
+            if AUDIT_HOOK not in command:
+                kept.append(hook)
+                continue
+            if re.search(r"[;&|]", command):
+                raise Refusal(f"a hook chains the audit with more: {command}")
+            removed.append(command)
         if len(kept) == len(entry["hooks"]):
             entries.append(entry)
         elif kept:
@@ -213,15 +226,32 @@ def _without_audit_hook(hooks: dict) -> None:
         hooks["PostToolUse"] = entries
     else:
         hooks.pop("PostToolUse", None)
+    return removed
 
 
-def _new_settings(repo: Path, hook_gone: bool) -> bytes | None:
-    """The settings file with the plugin on, or None if it needs no change."""
+def _unique_keys(pairs: list[tuple[str, object]]) -> dict:
+    """A JSON object; a repeated key would lose its first value on rewrite."""
+    found = dict(pairs)
+    if len(found) != len(pairs):
+        keys = [key for key, _ in pairs]
+        repeated = next(key for key in keys if keys.count(key) > 1)
+        raise ValueError(f"repeated key {repeated!r}")
+    return found
+
+
+def _new_settings(repo: Path, hook_gone: bool) -> tuple[bytes | None, list[str]]:
+    """The settings file with the plugin on, and what to print.
+
+    The file is None if it needs no change.
+    """
+    removed: list[str] = []
     path = repo / SETTINGS
     text = path.read_bytes().decode("utf-8-sig") if path.is_file() else "{}"
     wanted = json.loads(new_repo._settings())  # what a seeded repo gets
     try:
-        settings, before = json.loads(text), json.loads(text)
+        settings, before = (
+            json.loads(text, object_pairs_hook=_unique_keys) for _ in range(2)
+        )
         for key in ("extraKnownMarketplaces", "enabledPlugins"):
             settings.setdefault(key, {}).update(wanted[key])
         permissions = settings.setdefault("permissions", {})
@@ -229,15 +259,18 @@ def _new_settings(repo: Path, hook_gone: bool) -> bytes | None:
         if "Read" not in allow:
             allow += [r for r in wanted["permissions"]["allow"] if r not in allow]
         if hook_gone and "hooks" in settings:
-            _without_audit_hook(settings["hooks"])
+            removed = _without_audit_hook(settings["hooks"])
             if not settings["hooks"]:
                 del settings["hooks"]
     except (ValueError, TypeError, KeyError, AttributeError) as error:
         raise Refusal(f"{SETTINGS} does not parse as settings: {error}") from error
     if path.is_file() and settings == before:
-        return None
+        return None, []
     out = json.dumps(settings, indent=2, ensure_ascii=False) + "\n"
-    return out.replace("\n", "\r\n" if "\r\n" in text else "\n").encode()
+    out = out.replace("\n", "\r\n" if "\r\n" in text else "\n")
+    notes = [f"write {SETTINGS}: sop plugin on"]
+    notes += [f"{SETTINGS}: remove hook {command}" for command in removed]
+    return out.encode(), notes
 
 
 def _sections(text: str) -> list[tuple[int, int, str]]:
@@ -319,7 +352,21 @@ def _memory_copies(repo: Path) -> tuple[dict[str, bytes], list[str]]:
             Path(".claude/agent-memory") / f"sop-{agent}",
         )
         files = [path for path in (repo / old).rglob("*") if path.is_file()]
-        if not files or any(path.is_file() for path in (repo / new).rglob("*")):
+        if not files:
+            continue
+        if any(path.is_file() for path in (repo / new).rglob("*")):
+            unread = [
+                inner.as_posix()
+                for inner in sorted(path.relative_to(repo / old) for path in files)
+                if not (repo / new / inner).is_file()
+                or (repo / new / inner).read_bytes()
+                != (repo / old / inner).read_bytes()
+            ]
+            if unread:
+                lines.append(
+                    f"keep {old.as_posix()}/: {len(unread)} file(s) not in"
+                    f" {new.name}/: {', '.join(unread)}"
+                )
             continue
         for path in files:
             target = new / path.relative_to(repo / old)
@@ -358,10 +405,11 @@ def _plan_notices(
     writes, lines = {}, []
     if notice.is_file():
         name = propagate_doctrine.NOTIFICATION_FILENAME
+        text = notice.read_bytes().decode()  # outside: not UTF-8 is a refusal
         try:
-            above, entries = _entries(notice.read_bytes().decode())
+            above, entries = _entries(text)
             strange = [
-                line for line in above if line and not line.startswith(NOTICE_HEADER)
+                line for line in above if line and not NOTICE_HEADER.fullmatch(line)
             ]
             strange += [e.splitlines()[0] for e in entries if e not in sent]
         except ValueError as error:
@@ -420,7 +468,10 @@ def _check_repo(repo: Path) -> None:
 
 
 def _check_clean(repo: Path, writes: dict[str, bytes | None]) -> None:
-    """Refuse to change a tracked file that already has uncommitted changes."""
+    """Refuse a write through a symlink, or over uncommitted tracked changes."""
+    for name in writes:
+        if (repo / name).resolve() != repo / name:
+            raise Refusal(f"{name} is reached through a symlink")
     paths = [n for n in writes if n != propagate_doctrine.MARK_FILENAME]
     if not paths:
         return
@@ -474,10 +525,10 @@ def main(argv: list[str] | None = None) -> int:
         writes, lines, kept = _plan_copies(repo, held)
         hook = f".claude/hooks/{AUDIT_HOOK}"
         hook_gone = not (repo / hook).is_file() or writes.get(hook, b"") is None
-        settings = _new_settings(repo, hook_gone)
+        settings, notes = _new_settings(repo, hook_gone)
+        lines += notes
         if settings is not None:
             writes[SETTINGS] = settings
-            lines.append(f"write {SETTINGS}: sop plugin on")
         claude_md, notes = _new_claude_md(repo, held)
         lines += notes
         if claude_md is not None:
@@ -493,7 +544,7 @@ def main(argv: list[str] | None = None) -> int:
         writes |= notices
         lines += notes
         _check_clean(repo, writes)
-    except Refusal as refusal:
+    except (Refusal, UnicodeDecodeError) as refusal:
         print(f"refused, nothing written: {refusal}", file=sys.stderr)
         return 2
     if not writes:

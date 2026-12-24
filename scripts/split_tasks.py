@@ -34,6 +34,7 @@ COMPLETED_HEADING = re.compile(r"## Completed\b")
 FENCE = re.compile(r"\s*(`{3,}(?=[^`]*$)|~{3,})")
 RULE = re.compile(r"(-{3,}|\*{3,}|_{3,})\s*$")
 BULLET = re.compile(r"[-*+] ")
+OPEN = re.compile(r"\s*[-*+] \[ \]")
 PARKED = re.compile(r"- \[ \] +(\*\*)?(\[P3\]|P3:)")
 
 
@@ -285,6 +286,17 @@ def _first_difference(old: str, split: Split) -> str | None:
     return None
 
 
+def _open_items(text: str) -> list[str]:
+    """The unfinished checkbox lines of ``text``, outside fences and comments."""
+    lines = text.splitlines()
+    opaque = _opaque(lines)
+    return [
+        line.strip()
+        for at, line in enumerate(lines)
+        if at not in opaque and OPEN.match(line)
+    ]
+
+
 def main(argv: list[str] | None = None) -> int:
     """Split ``<repo>/docs/tasks.md`` in place.
 
@@ -292,7 +304,7 @@ def main(argv: list[str] | None = None) -> int:
         argv: Command-line arguments, without the program name.
 
     Returns:
-        The exit status.
+        The exit status: 1 if the no-loss check fails, 2 if a file is not UTF-8.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("repo", type=Path)
@@ -305,7 +317,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{args.repo}: no docs/tasks.md, nothing to split")
         return 0
 
-    old = _read(source)
+    # Every file is read before the first write.
+    paths = {name: docs / f"tasks-{name}.md" for name in HEADERS}
+    try:
+        old = _read(source)
+        held = {n: _read(p) if p.exists() else "" for n, p in paths.items()}
+    except UnicodeDecodeError as error:
+        print(f"refused, nothing written: {error}", file=sys.stderr)
+        return 2
     split = split_tasks(old)
     difference = _first_difference(old, split)
     if difference is not None:
@@ -315,8 +334,7 @@ def main(argv: list[str] | None = None) -> int:
     eol = "\r\n" if "\r\n" in old else "\n"
     writes: list[tuple[Path, str, str]] = []  # path, before, after
     for name, block in (("parked", split.parked), ("completed", split.completed)):
-        path = docs / f"tasks-{name}.md"
-        before = _read(path) if path.exists() else ""
+        path, before = paths[name], held[name]
         after = before
         if block:
             head = before or eol.join([HEADERS[name][0], "", HEADERS[name][1], ""])
@@ -326,6 +344,8 @@ def main(argv: list[str] | None = None) -> int:
             if not args.write:
                 print(f"would move to docs/{path.name}:\n{block}")
         writes.append((path, before, after))
+    for item in _open_items(split.completed):
+        print(f"open item moved: {item}")
     # tasks.md goes last: a crash part way repeats text and never loses it.
     writes.append((source, old, split.tasks if moving else old))
 

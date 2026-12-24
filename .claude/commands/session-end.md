@@ -86,7 +86,7 @@ The session doc carries a `## Claims` table: one row for each claim a reader wil
 If the session learned something another repo would trip over (a gap in a shared command, a tool that fails in a new way), append one line to `.claude/upstream-lesson.md`, and keep the file in git:
 
 ```
-LESSON (OBSERVED): <one-line claim> | evidence: <path or command> | origin: <repo>/docs/sessions/<this-session-doc>.md
+LESSON (OBSERVED): <one-line claim> | evidence: <path or command> | from: docs/sessions/<this-session-doc>.md
 ```
 
 The hub is public and collects these lines, so write the lesson in general words, never a private name, host, or codename. A lesson about this repo alone stays in the session doc. Most sessions have none.

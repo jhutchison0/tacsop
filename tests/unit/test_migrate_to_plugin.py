@@ -284,6 +284,10 @@ def test_a_notice_of_hub_entries_only_is_deleted_with_its_mark(hub, tmp_path):
         notice(ONE, TWO + "\nMy note."),
         notice(ONE).replace("---", "Remember this.\n\n---", 1),
         notice(ONE) + "\n```\nunclosed\n",
+        notice(ONE).replace("command files.", "command files. LEAD: skip until March"),
+        notice(ONE).replace(
+            "\n---\n", "\n--- decided 2026-12-01: we refuse this one\n"
+        ),
     ],
 )
 def test_a_notice_with_anything_else_in_it_is_kept(hub, tmp_path, capsys, text):
@@ -374,3 +378,104 @@ def test_nothing_is_deleted_through_a_symlink(hub, tmp_path, capsys):
     assert run(repo, "--write") == 1
     assert (outside / "SKILL.md").exists()
     assert "reached through a symlink" in capsys.readouterr().out
+
+
+MEMORY = ".claude/agent-memory"
+
+
+def test_memory_missing_or_different_in_the_new_folder_is_named(hub, tmp_path, capsys):
+    repo = tmp_path / "repo"
+    commit(repo, {"a": "a"})
+    old = {"MEMORY.md": "index\n", "same.md": "s\n", "notes/lesson.md": "new\n"}
+    write(repo, {f"{MEMORY}/scout/{name}": text for name, text in old.items()})
+    write(
+        repo,
+        {
+            f"{MEMORY}/sop-scout/MEMORY.md": "other\n",
+            f"{MEMORY}/sop-scout/same.md": "s\n",
+        },
+    )
+    run(repo, "--write")
+    out = capsys.readouterr().out
+    assert (
+        f"keep {MEMORY}/scout/: 2 file(s) not in sop-scout/: MEMORY.md, notes/lesson.md"
+        in out
+    )
+    assert not (repo / MEMORY / "sop-scout/notes").exists()
+    assert (repo / MEMORY / "sop-scout/MEMORY.md").read_text() == "other\n"
+
+
+@pytest.mark.parametrize(
+    "link", [SETTINGS, "CLAUDE.md", ".gitignore", ".claude/agent-memory/sop-scout"]
+)
+def test_refuses_to_write_through_a_symlink(hub, tmp_path, capsys, link):
+    commit(hub, {"CLAUDE.md": CLAIM})
+    repo, outside = tmp_path / "repo", tmp_path / "outside"
+    commit(repo, {"a": "a"})
+    write(repo, {f"{MEMORY}/scout/MEMORY.md": "m\n"})
+    if link.endswith("sop-scout"):
+        outside.mkdir()
+    else:
+        outside.write_text(CLAIM if link == "CLAUDE.md" else "{}")
+    (repo / link).parent.mkdir(parents=True, exist_ok=True)
+    (repo / link).symlink_to(outside)
+    before = None if outside.is_dir() else outside.read_text()
+    assert run(repo, "--write") == 2
+    assert "symlink" in capsys.readouterr().err
+    assert (
+        (list(outside.iterdir()) == [])
+        if before is None
+        else outside.read_text() == before
+    )
+
+
+def audit_settings(command: str) -> str:
+    hooks = [{"type": "command", "command": command}]
+    return json.dumps({"hooks": {"PostToolUse": [{"hooks": hooks}]}})
+
+
+def test_a_removed_hook_command_is_printed(hub, tmp_path, capsys):
+    repo = tmp_path / "repo"
+    commit(repo, {SETTINGS: audit_settings(f"bash {HOOK}")})
+    run(repo)
+    assert f"{SETTINGS}: remove hook bash {HOOK}" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("joint", [";", "&&", "|"])
+def test_refuses_a_hook_that_chains_the_audit_with_something(
+    hub, tmp_path, capsys, joint
+):
+    repo = tmp_path / "repo"
+    commit(repo, {SETTINGS: audit_settings(f"bash {HOOK} {joint} fmt")})
+    refused(repo, capsys, "chains")
+
+
+def test_memory_in_a_subfolder_is_copied(hub, tmp_path):
+    repo = tmp_path / "repo"
+    commit(repo, {"a": "a"})
+    write(repo, {f"{MEMORY}/scout/deep/down.md": "d\n"})
+    run(repo, "--write")
+    assert (repo / MEMORY / "sop-scout/deep/down.md").read_text() == "d\n"
+
+
+def test_a_claude_md_with_an_open_fence_is_named(hub, tmp_path, capsys):
+    repo = tmp_path / "repo"
+    commit(repo, {"CLAUDE.md": f"{CLAIM}\n```\nopen\n"})
+    run(repo, "--write")
+    assert "keep CLAUDE.md: unclosed code fence" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("name", [SETTINGS, "CLAUDE.md", ".gitignore", NOTICE, MARK])
+def test_a_file_that_is_not_utf8_is_a_refusal(hub, tmp_path, capsys, name):
+    repo = tmp_path / "repo"
+    commit(repo, {"a": "a"})
+    path = repo / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"\xff\n")
+    refused(repo, capsys, "utf-8")
+
+
+def test_refuses_a_repeated_settings_key(hub, tmp_path, capsys):
+    repo = tmp_path / "repo"
+    commit(repo, {SETTINGS: '{"env": {"A": "1", "A": "2"}}'})
+    refused(repo, capsys, "repeated key 'A'")

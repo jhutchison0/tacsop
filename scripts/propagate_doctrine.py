@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Propagate doctrine updates to sibling repos.
+"""Propagate doctrine updates to sibling repos. FROZEN 2026-12-24.
+
+Doctrine now travels in the `sop` plugin (docs/propagation-protocol.md), and the
+log this reads is closed. It stays until the last machine has migrated its
+repos, because scripts/migrate_to_plugin.py uses its parser and its exclusions.
+Send nothing with it.
 
 Sends each sibling repo that has a .claude/commands/ directory, except those
 config/project.yaml lists under propagation.exclude, every entry in
@@ -98,6 +103,12 @@ def _is_excluded(rel: str, excluded: set[str]) -> bool:
     """True when rel is an excluded path or sits under one."""
     rel = _normal(rel)
     return any(rel == entry or rel.startswith(entry + "/") for entry in excluded)
+
+
+def _on_the_plugin(repo: Path) -> bool:
+    """True when the repo's settings turn the `sop` plugin on: a notice would tell it to copy files back."""
+    settings = repo / ".claude" / "settings.json"
+    return settings.is_file() and bool(re.search(r'"sop@tacsop"\s*:\s*true', settings.read_text(encoding="utf-8")))
 
 
 ENTRY_HEADING = re.compile(r"^## (\d{4}-\d{2}-\d{2}):", re.MULTILINE)
@@ -248,6 +259,9 @@ def propagate(dry_run: bool = False, since: str | None = None) -> int:
     for repo, rel in zip(repos, rels):
         if _is_excluded(rel, excluded):
             print(f"[skip] {rel}: excluded by config/project.yaml propagation.exclude")
+            continue
+        if _on_the_plugin(repo):
+            print(f"[skip] {rel}: takes its workflow from the sop plugin")
             continue
         target = repo / NOTIFICATION_FILENAME
         mark_file = repo / MARK_FILENAME

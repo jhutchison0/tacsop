@@ -92,9 +92,7 @@ The re-evaluation should re-run the MAUT in `docs/reviews/20260519_pass4_enforce
 
 ## Propagation
 
-This sidecar propagates downstream as part of the `shift-left-testing` skill bundle. The hook script (`post-tool-shift-left-audit.sh`) and the `settings.json` snippet propagate alongside as **template-copy** artifacts. Downstream repos may customize the `src/<project>/` and `tests/` path patterns inside the hook script to match their layout; the audit log path and behavior should remain unchanged.
-
-The propagation entry must call out that adopting this enforcement layer is the consumer repo's choice: a `settings.local.json` override can disable the hook per developer without modifying the propagated `settings.json`.
+The hook travels in the `sop` plugin and is the same script in every repo. A repo widens what it watches in `.claude/project/audit-paths`. It cannot edit the script. The hook only writes a log and a warning; it never blocks a write.
 
 ## See Also
 

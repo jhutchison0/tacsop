@@ -1,5 +1,7 @@
 # Hook Channel and Prompt Audit Entries: Draft
 
+**Not to be sent (2026-12-24).** The plugin carries both entries. See [the review of the outgoing updates](../reviews/20261223_outgoing_updates_review.md).
+
 **Status**: DRAFT, awaiting the user's go. Written 2026-10-22 by the lead with the user away. This file lives in `docs/plans/`, which `scripts/propagate_doctrine.py` does not read, so no run can send it.
 
 **Sources**: [20261022_anthropic_docs_feed_proposer.md](../reviews/20261022_anthropic_docs_feed_proposer.md), [20261022_anthropic_docs_feed_review.md](../reviews/20261022_anthropic_docs_feed_review.md), [20261022_prompt_audit_hub.md](../reviews/20261022_prompt_audit_hub.md), [20261022_hook_channel_and_audit_application_gate.md](../reviews/20261022_hook_channel_and_audit_application_gate.md). **Protocol**: [propagation-protocol.md](../propagation-protocol.md), Rules 2 to 4.

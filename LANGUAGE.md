@@ -78,17 +78,19 @@ When a term is missing or contested, invoke the `maintaining-ubiquitous-language
 
 **Doctrine**: A framework-level convention or pattern intentionally maintained at the `tacsop` template repo and intended for adoption across downstream consumer repos. Not all changes are doctrine; only those meant to spread.
 
-**Propagation**: The process of pushing a doctrine update from this repo to downstream consumer repos via `scripts/propagate_doctrine.py`. See `docs/propagation-protocol.md`.
+**Propagation**: How a doctrine change reaches the repos that follow this one. Since 2026-12-24 it travels in the `sop` plugin. See `docs/propagation-protocol.md`.
 
-**Downstream Repo**: A consumer of this template that has adopted some or all of its conventions and is auto-discovered by the propagation script at each cycle. Discovery is per machine: `scripts/propagate_doctrine.py --dry-run` lists the consumers this machine can see, and no command lists the whole fleet (`docs/gaps.md`, G3).
+**Downstream Repo**: A repo that draws its workflow from this one, through the plugin or, until it is moved over, from copies.
 
-**Upstream Update**: A pending doctrine notification waiting for review in a downstream repo, surfaced as `.claude/upstream-update.md` at session start.
+**Project Notes**: The files in a repo's `.claude/project/`, one for each shared command or agent it adds to. The shared file reads its note first. _Avoid:_ override (a note adds; it does not replace the file).
 
-**Doctrine Update Entry**: A dated section in `docs/doctrine-updates.md` describing one propagation cycle. Each entry is the unit that the propagation script extracts and distributes.
+**Owed**: Work a doctrine change leaves in a repo that a plugin update cannot do. `scripts/owed.sh` reads the repo and prints it.
 
-**Append Mode**: A propagation behavior that preserves unread notifications in downstream repos by appending new updates instead of overwriting. Default since 2026-03-30.
+**Upstream Lesson**: A line in a repo's `.claude/upstream-lesson.md` that the hub collects.
 
-**Propagation Exclusion**: A repo, named by its path under `~/projects`, that this hub never writes into. Listed in `config/project.yaml` under `propagation.exclude`; the run prints `[skip]` for it and writes no notification or mark there. Settled 2026-10-04 with `github/assay`, a mirror of a work repository, as the first entry. _Avoid:_ opt-out (the repo does not choose; the hub does).
+**Upstream Update**: Before 2026-12-24, a notice pushed into a repo as `.claude/upstream-update.md`. Older records use the term, with **Doctrine Update Entry** for its text and **Append Mode** for how it was delivered.
+
+**Propagation Exclusion**: A repo, named by its path under `~/projects`, that this hub never writes into. Listed in `config/project.yaml` under `propagation.exclude`; `scripts/migrate_to_plugin.py` refuses it. The first entry was `github/assay`, a mirror of a work repository. _Avoid:_ opt-out (the repo does not choose; the hub does).
 
 ---
 

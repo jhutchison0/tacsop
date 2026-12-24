@@ -223,6 +223,17 @@ class TestPropagate:
         out = capsys.readouterr().out
         assert "[skip] gitlab/repo_b: excluded by config/project.yaml propagation.exclude" in out
 
+    def test_a_repo_on_the_plugin_is_skipped(self, setup, capsys):
+        # It may keep commands of its own, so discovery still finds it.
+        repo_a, repo_b = setup["repos"]
+        (repo_a / ".claude" / "settings.json").write_text('{"enabledPlugins": {"sop@tacsop": true}}')
+        (repo_b / ".claude" / "settings.json").write_text('{"enabledPlugins": {"sop@tacsop": false}}')
+        propagate_doctrine.propagate()
+        assert not (repo_a / ".claude" / "upstream-update.md").exists()
+        assert not (repo_a / ".claude" / "doctrine-delivered").exists()
+        assert (repo_b / ".claude" / "upstream-update.md").exists()
+        assert "takes its workflow from the sop plugin" in capsys.readouterr().out
+
     def test_a_dry_run_names_an_excluded_repo_as_skipped(self, setup, capsys):
         self._exclude(setup, "gitlab/repo_b")
 

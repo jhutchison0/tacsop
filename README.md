@@ -6,8 +6,8 @@ Here: a Python project template and upstream doctrine hub for Claude Code agent 
 
 This repo serves two purposes:
 
-1. **Template** — Clone it to start a new Python project with proven utilities, testing infrastructure, and a full Claude Code agent workflow already wired up.
-2. **Upstream Hub** — Maintain shared agent best practices, decision science tooling, and workflow commands here, then propagate updates to all downstream repos.
+1. **Doctrine hub**: the shared commands, agents, skills, hooks, and house style live here, and other repos draw them through one Claude Code plugin, `sop`.
+2. **Template**: the starting point for a new Python project, with tested utilities and a decision science package.
 
 ## What's Included
 
@@ -18,7 +18,18 @@ This repo serves two purposes:
 | **Agent Workflow** | Agents in `.claude/agents/` (roster in `.claude/README.md`), team templates, session commands (`/session-start`, `/session-end`, `/pcc`, `/pci`, `/task`) |
 | **Testing** | pytest suites with pytest-cov configured; `.venv/bin/pytest --cov` measures the count and the coverage |
 
-## Line of Effort 1: Build a New Repo
+## Start a New Repo
+
+```bash
+git clone https://github.com/jhutchison0/tacsop
+python3 tacsop/scripts/new_repo.py my-new-tool
+```
+
+This writes a small repo that takes its whole workflow from the plugin and holds no copy of it, then prints the commands to run next.
+
+## Line of Effort 1: Copy the Whole Template
+
+Use this instead when you want every utility and the decision science package. It copies the workflow files too, so they will drift from this hub; `scripts/migrate_to_plugin.py` moves such a repo to the plugin later.
 
 Paste this block into bash or zsh, with your project's name on the first line. Use letters, digits, and underscores; start with a letter and end with a letter or a digit. The block clones the template, renames the package, clears this repo's own records, makes the first commit, and ends with a green suite. If the clone fails or the folder exists, it stops there and touches nothing.
 
@@ -56,22 +67,22 @@ You need [uv](https://docs.astral.sh/uv/). If the install fails, the repo is alr
 
 A green suite means the package installs and imports by its new name. These files still describe this repo: `CLAUDE.md`, `CONTEXT.md`, `LANGUAGE.md`, and the `machines:` and `propagation:` blocks in `config/project.yaml`. **[From Template to Project](docs/design/from_template_to_project.md)** covers those, which modules to drop, and which files only a doctrine hub needs.
 
-## Line of Effort 2: Propagate Updates Downstream
+## Line of Effort 2: Keep Other Repos Current
 
-When agent workflows, commands, or shared utilities change here, push updates to all downstream repos.
+A push to `main` is a release of the plugin. A repo takes it when someone there runs:
 
 ```bash
-# 1. Document the change in the changelog
-#    Add a new ## YYYY-MM-DD entry to docs/doctrine-updates.md
-
-# 2. Propagate to all downstream repos
-python scripts/propagate_doctrine.py          # writes .claude/upstream-update.md
-python scripts/propagate_doctrine.py --dry-run # preview without writing
-
-# 3. Downstream repos see the update on their next /session-start
+claude plugin marketplace update tacsop
+claude plugin update sop@tacsop --scope project
 ```
 
-The script finds all repos under `~/projects/` with `.claude/commands/` directories. Updates append to existing notifications, so repos that haven't reviewed earlier updates won't lose them.
+What a plugin cannot change, `/sop:session-start` prints as an `OWED` line in the repo that owes it. To move a repo from copies to the plugin:
+
+```bash
+.venv/bin/python scripts/migrate_to_plugin.py <repo>    # shows the plan; --write applies it
+```
+
+[docs/propagation-protocol.md](docs/propagation-protocol.md) has the rules.
 
 ## Project Structure
 
@@ -94,14 +105,14 @@ tacsop/
 │       └── visualization.py
 ├── notebooks/              # Tours and case notebooks, run by the suite over committed fixtures
 ├── .claude/                # Agent definitions, teams, commands, skills
-├── scripts/                # Doctrine propagation tooling
+├── scripts/                # Start a repo, move one to the plugin, split a task list, what a repo owes
 ├── config/project.yaml     # Project identity, phases, machines
 ├── tests/                  # pytest suites
 ├── docs/
 │   ├── design/             # Pillars, roadmap, template guide
 │   ├── sessions/           # Session documentation
 │   ├── plans/              # CONOPs and OPORDs
-│   └── doctrine-updates.md # Changelog for downstream propagation
+│   └── propagation-protocol.md  # How doctrine reaches the other repos
 └── pyproject.toml          # Packaging, deps, coverage config
 ```
 

@@ -83,7 +83,7 @@ The block already cleared the hub's records. What is left to clean up:
 |---|---|
 | Keep `docs/plans/CONOP-FORMAT.md` and `docs/plans/OPORD-FORMAT.md` | `/task` builds plans from them |
 | Delete `docs/design/from_template_to_project.md` once you finish it | It's template scaffolding |
-| Delete the hub's files, all seven together (list below) | **Unless your project will itself serve as a doctrine source to other repos** (rare), these belong to the hub repo only |
+| Delete the hub's files, all five together (list below) | **Unless your project will itself serve as a doctrine source to other repos** (rare), these belong to the hub repo only |
 | Clean `.claude/README.md` of template-specific wording | Update agent roster and scope matrix for your project |
 | Remove the `all` dep group from `pyproject.toml` if it points to groups you deleted | Dead indirection |
 | Preserve `.claude/commands/`, `.claude/skills/`, `.claude/hooks/`, `.claude/teams/`, `.claude/agents/` intact | These carry workflow logic, not template scaffolding |
@@ -91,11 +91,10 @@ The block already cleared the hub's records. What is left to clean up:
 ```bash
 # The hub's files. The tests go with the scripts they test.
 rm docs/doctrine-updates.md docs/propagation-protocol.md docs/adr/0002-rename-repository-to-tacsop.md \
-  scripts/propagate_doctrine.py scripts/adopt_doctrine.py \
-  tests/unit/test_propagate_doctrine.py tests/unit/test_adopt_doctrine.py
+  scripts/propagate_doctrine.py tests/unit/test_propagate_doctrine.py
 ```
 
-Delete the `propagation:` block from `config/project.yaml` in the same step; only those scripts read it.
+Delete the `propagation:` block from `config/project.yaml` in the same step; only that script reads it.
 
 `/pcc` check 5 then prints a MISSING line for each of these that `CLAUDE.md`, `CONTEXT.md`, or `LANGUAGE.md` still names. Step 5 clears them.
 

@@ -1,6 +1,6 @@
 # Doctrine Updates
 
-Changes to shared workflow commands and planning framework. Downstream repos are notified via `.claude/upstream-update.md` — review and selectively merge.
+**Closed 2026-12-24. Do not follow an entry below.** Shared commands, skills, agents and hooks now reach a repo through the `sop` plugin, and 14 of these 20 entries tell a repo to copy or patch a file the plugin ships. What a repo still owes by hand is printed by `scripts/owed.sh`. How doctrine travels now: [propagation-protocol.md](propagation-protocol.md). What became of each entry: [the review of 2026-12-23](reviews/20261223_outgoing_updates_review.md). The entries stay as a record.
 
 ---
 

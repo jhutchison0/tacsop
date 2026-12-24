@@ -1,5 +1,7 @@
 # OVERWATCH Release Entries: Draft
 
+**Not to be sent (2026-12-24).** A1, A2, B, D, E and F are carried by the plugin. C, the test isolation tripwire, is a check in `scripts/owed.sh`. G, the ask rules, keeps its hold until the lead rules on the work half of task 1e. See [the review of the outgoing updates](../reviews/20261223_outgoing_updates_review.md).
+
 **Status**: DRAFT, held. Written 2026-10-02. This file lives in `docs/plans/`, which `scripts/propagate_doctrine.py` does not read, so no run can send it. The user's hold of 2026-10-01 stands: no OVERWATCH entry propagates until task 1e (ask rules) and task 2d (the controlled replay) are done, then everything goes in one cycle.
 
 **Plan**: [conop_overwatch_claim_verification_and_irreversible_guards.md](conop_overwatch_claim_verification_and_irreversible_guards.md). **Protocol**: [propagation-protocol.md](../propagation-protocol.md), Rules 2 and 4 (unrelated changes separate; a breaking change alone).

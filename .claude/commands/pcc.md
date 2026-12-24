@@ -8,6 +8,8 @@ Run a quick, standardized checklist before pushing code. Same checks every time 
 
 **Military origin**: Pre-Combat Check - the quick gear check every soldier does before moving out. Ammo, water, weapon. No thinking required, just verify the basics.
 
+**Project notes**: if `.claude/project/pcc.md` exists, read it before you start. It adds to what follows, and where the two differ it wins.
+
 ## Philosophy
 
 PCC is **fast and deterministic**. It answers: "Am I safe to push?"

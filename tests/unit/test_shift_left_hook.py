@@ -314,3 +314,71 @@ def test_a_source_tree_inside_tests_is_a_fixture(tmp_path):
     fixture.parent.mkdir(parents=True)
     fixture.write_text("x = 1\n")
     assert _run_hook(repo, fixture) == ""
+
+
+# A repo whose source sits elsewhere names it in .claude/project/audit-paths, one
+# pattern a line from the repository root. Five consumers keep code outside
+# src/<package>/, and without this the shared hook went quiet in them.
+
+
+def _file(repo: Path, name: str, text: str = "x = 1\n") -> Path:
+    path = repo / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    return path
+
+
+def _audit_paths(repo: Path, text: str) -> None:
+    _file(repo, ".claude/project/audit-paths", text)
+
+
+@pytest.mark.parametrize("pattern,name", [
+    ("scripts/*.py", "scripts/calibrate.py"),
+    ("scripts/*.py", "scripts/calibration/calibrate_pan.py"),  # `*` crosses folders, as in the hook
+    ("src/*.py", "src/feeds.py"),
+    ("blender/scripts/*.py", "blender/scripts/render.py"),
+])
+def test_a_path_the_repo_names_is_audited(tmp_path, pattern, name):
+    repo = _repo(tmp_path)
+    edited = _file(repo, name)
+    assert _run_hook(repo, edited) == ""
+    _audit_paths(repo, f"# where our code is\n\ntools/*.py\n{pattern}\n")
+    assert "MISSING_TEST" in _run_hook(repo, edited)
+
+
+def test_named_paths_add_to_the_package_and_open_nothing_else(tmp_path):
+    repo = _repo(tmp_path)
+    _audit_paths(repo, "scripts/*.py\r\n")  # a Windows checkout's line endings
+    assert "MISSING_TEST" in _run_hook(repo, repo / "src" / "myproject" / "widgets.py")
+    before = _run_hook(repo, _file(repo, "scripts/go.py"))
+    assert before.count("MISSING_TEST") == 2
+    for name in ("other/go.py", "x/scripts/go.py", "tests/scripts/helper.py"):
+        assert _run_hook(repo, _file(repo, name)) == before
+
+
+def test_a_pattern_is_matched_and_never_run(tmp_path):
+    repo = _repo(tmp_path)
+    _audit_paths(repo, f"$(touch {tmp_path}/ran)\n`touch {tmp_path}/ran`\nscripts/*.py")  # no last newline
+    assert "MISSING_TEST" in _run_hook(repo, _file(repo, "scripts/go.py"))
+    assert not (tmp_path / "ran").exists()
+
+
+def test_the_partner_may_sit_in_the_nearest_tests_folder(tmp_path):
+    repo = _repo(tmp_path)
+    _audit_paths(repo, "game/*.py\n")
+    edited = _file(repo, "game/maps/tiles.py")
+    assert "MISSING_TEST" in _run_hook(repo, edited)
+    _file(repo, "game/tests/test_tiles.py")
+    assert "OK_TEST_EXISTS" in _run_hook(repo, edited).splitlines()[-1]
+    assert _run_hook(repo, _file(repo, "game/tests/helpers.py")).count("\n") == 2  # a test folder is not source
+
+
+@pytest.mark.parametrize("test_file,line", [
+    ("tests/test_feature.py", "from scripts.go import run"),
+    ("scripts/tests/test_feature.py", "from go import run"),
+])
+def test_a_feature_named_partner_is_found_outside_src(tmp_path, test_file, line):
+    repo = _repo(tmp_path)
+    _audit_paths(repo, "scripts/*.py\n")
+    _file(repo, test_file, line + "\n")
+    assert "OK_TEST_EXISTS" in _run_hook(repo, _file(repo, "scripts/go.py"))

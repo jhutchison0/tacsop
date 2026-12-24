@@ -346,6 +346,12 @@ def test_a_path_the_repo_names_is_audited(tmp_path, pattern, name):
     assert "MISSING_TEST" in _run_hook(repo, edited)
 
 
+def test_an_import_inside_a_test_function_counts_as_partner(tmp_path):
+    repo = _repo(tmp_path)
+    _file(repo, "tests/unit/test_feature.py", "def test_it():\n    from myproject.widgets import thing\n    assert thing()\n")
+    assert "OK_TEST_EXISTS" in _run_hook(repo, repo / "src" / "myproject" / "widgets.py")
+
+
 def test_named_paths_add_to_the_package_and_open_nothing_else(tmp_path):
     repo = _repo(tmp_path)
     _audit_paths(repo, "scripts/*.py\r\n")  # a Windows checkout's line endings

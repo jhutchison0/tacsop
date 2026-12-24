@@ -1,6 +1,6 @@
 """Split a repo's docs/tasks.md into active, parked, and completed files.
 
-Usage: python scripts/split_tasks.py <repo> [--dry-run]
+Usage: python scripts/split_tasks.py <repo> [--write]
 
 Text moves word for word. Nothing is written unless every non-blank line of
 the old file is accounted for in the new ones.
@@ -71,7 +71,7 @@ def split_tasks(text: str) -> Split:
     h2 = h3 = ""
     h3_at = 0  # where the current ### heading sits in kept
     lost: set[int] = set()  # the ### headings that gave up an item
-    opaque = _fenced(lines)
+    opaque = _opaque(lines)
     i = 0
     while i < len(lines):
         line = lines[i]
@@ -166,7 +166,7 @@ def _add_pointer(kept: list[str], name: str, noun: str, eol: str) -> list[str]:
     """
     target = name.lower()
     pointer = f"{noun} are in `docs/tasks-{target}.md`.{eol}"
-    opaque = _fenced(kept)
+    opaque = _opaque(kept)
     for start, line in enumerate(kept):
         if start not in opaque and line.startswith(f"## {name}"):
             section = kept[start : _section_end(kept, start, opaque)]
@@ -209,26 +209,36 @@ def _without_trailing_blanks(lines: list[str], end: int) -> int:
     return end
 
 
-def _fenced(lines: list[str]) -> set[int]:
-    """Indices of the lines after each fence opener, through its closer.
+def _opaque(lines: list[str]) -> set[int]:
+    """Indices of the lines after each fence or comment opener, through its closer.
 
-    A fence that never closes is taken as text, so that one stray marker
-    cannot carry the rest of the file into an item.
+    One that never closes is taken as text, so that one stray marker cannot
+    carry the rest of the file into an item.
     """
     inside: set[int] = set()
     at = 0
     while at < len(lines):
-        opener = FENCE.match(lines[at])
-        if opener:
-            marker = opener[1]
-            closer = re.compile(rf"\s*{marker[0]}{{{len(marker)},}}\s*$")
+        closer = _closer(lines[at])
+        if closer:
             for end in range(at + 1, len(lines)):
-                if closer.match(lines[end]):
+                if closer.search(lines[end]):
                     inside.update(range(at + 1, end + 1))
                     at = end
                     break
         at += 1
     return inside
+
+
+def _closer(line: str) -> re.Pattern[str] | None:
+    """What would close the fence or HTML comment that ``line`` opens, if any."""
+    fence = FENCE.match(line)
+    if fence:
+        marker = fence[1]
+        return re.compile(rf"^\s*{marker[0]}{{{len(marker)},}}\s*$")
+    prose = re.sub(r"`[^`]*`", "", line)
+    if prose.rfind("<!--") > prose.rfind("-->"):
+        return re.compile("-->")
+    return None
 
 
 def _section_end(lines: list[str], start: int, opaque: set[int]) -> int:
@@ -286,7 +296,7 @@ def main(argv: list[str] | None = None) -> int:
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("repo", type=Path)
-    parser.add_argument("--dry-run", action="store_true", help="write nothing")
+    parser.add_argument("--write", action="store_true", help="default: show only")
     args = parser.parse_args(argv)
     docs = args.repo / "docs"
     source = docs / "tasks.md"
@@ -313,14 +323,14 @@ def main(argv: list[str] | None = None) -> int:
             if not head.endswith("\n"):
                 head += eol
             after = head + eol + block
-            if args.dry_run:
+            if not args.write:
                 print(f"would move to docs/{path.name}:\n{block}")
         writes.append((path, before, after))
     # tasks.md goes last: a crash part way repeats text and never loses it.
     writes.append((source, old, split.tasks if moving else old))
 
     for path, before, after in writes:
-        if after != before and not args.dry_run:
+        if after != before and args.write:
             path.write_bytes(after.encode())
         sizes = f"{len(before.encode())} -> {len(after.encode())}"
         print(f"docs/{path.name}: {sizes} bytes")

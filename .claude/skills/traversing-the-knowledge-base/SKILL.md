@@ -1,7 +1,7 @@
 ---
 name: traversing-the-knowledge-base
 description: Traverse this repo's knowledge base by its existing link graph (typed session-doc headers, markdown links, path mentions) instead of blind keyword search. Use when tracing why an artifact exists, assessing blast radius before editing a living doc, orienting on session lineage, or checking reference integrity.
-version: "1.0.2"
+version: "1.0.3"
 ---
 
 # Traversing the Knowledge Base
@@ -10,14 +10,14 @@ The corpus is already a graph; walk it before you grep it. Session docs declare 
 
 ## The graph that already exists
 
-| Edge type | Where it lives | Snapshot (2026-08-14) |
+| Edge type | Where it lives | In the hub, 2026-08-14 |
 |---|---|---|
 | Typed relations: Follows, Documents, Implements, References, Completes, Requires, Cites | Session-doc headers, pinned by `docs/session-doc-format.md` | 17 of 18 session docs carry them |
 | Markdown links `[text](path.md)` | All docs | 157 |
 | Bare path mentions (backticked or plain prose) | Heaviest in `docs/tasks.md`, `docs/doctrine-updates.md` | 816, outnumbering links 5:1 |
 | Reading Order | `CONTEXT.md` | Hand-maintained orientation list |
 
-Counts are method-dependent snapshots (a recount with a different regex found 168 links and 1,321 mentions); the load-bearing fact is the ratio. A traversal that only follows `[text](path)` syntax misses most of the real graph. Match paths, not just links.
+The counts are the hub's, not your repo's, and they depend on the method (a recount with a different regex found 168 links and 1,321 mentions); the load-bearing fact is the ratio. A traversal that only follows `[text](path)` syntax misses most of the real graph. Match paths, not just links.
 
 ## Core traversals
 
@@ -47,7 +47,7 @@ costs coverage silently. A zero is clean only within those. Two foreign-corpus r
 
 ## What grep cannot do here
 
-`orphans()` (nothing links to a doc) and full-corpus `validate()` need the whole file universe enumerated first. Those are deferred to a ~150-line utility slice specified in `docs/plans/20260813_kb_graph_traversal_proposal.md` (as amended 2026-08-14). Build trigger, either condition: an agent demonstrably misses an edge this skill's recipes should have surfaced, or `/pcc` check 5 reports a MISSING path beyond the baseline. When the trigger fires, build test-first per shift-left doctrine; do not build before.
+`orphans()` (nothing links to a doc) and full-corpus `validate()` need the whole file universe enumerated first. Those are deferred to a ~150-line utility slice specified in the hub's `docs/plans/20260813_kb_graph_traversal_proposal.md` (as amended 2026-08-14). Build trigger, either condition: an agent demonstrably misses an edge this skill's recipes should have surfaced, or `/pcc` check 5 reports a MISSING path beyond the baseline. When the trigger fires, build test-first per shift-left doctrine; do not build before.
 
 ## Evidence line
 
@@ -59,7 +59,9 @@ KB-graph: <traversal run> → <what it changed or confirmed>
 
 Example: `KB-graph: backlinks of propagation-protocol.md → found 6 dependents, updated roster count in 2`. This line is the uptake metric; without it the skill cannot be evaluated.
 
-## Success criterion (the falsifiable bet)
+## Success criterion (the hub's falsifiable bet)
+
+The hub scores this on its own sessions. Another repo writes the `KB-graph:` lines and the check's count, and scores nothing.
 
 Window: the next five sessions after 2026-08-14 that touch docs/, tasks, or any cross-doc question.
 

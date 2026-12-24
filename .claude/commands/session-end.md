@@ -37,6 +37,7 @@ See `/pcc` for the full checklist and output format.
   - `[refactor]` - code restructuring
   - `[test]` - test additions/changes
   - `[infra]` - project infrastructure (.claude/, CI, etc.)
+  - `[gate]` - a hook, a setting, or a check, committed alone (`/pcc` check 6)
 - Example: `[util] Add retry logic to slack webhook posting`
 - Push to the current branch
 

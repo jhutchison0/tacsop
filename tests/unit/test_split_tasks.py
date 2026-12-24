@@ -164,7 +164,7 @@ TASKS = "# T\n\n## Active\n\n- [x] a\n- [ ] [P3] b\n- [ ] [P1] c\n"
 
 def test_command_writes_three_files_and_reports(tmp_path, capsys):
     repo = make_repo(tmp_path, TASKS)
-    assert split_tasks.main([str(repo)]) == 0
+    assert split_tasks.main([str(repo), "--write"]) == 0
     assert read(repo, "tasks-completed.md").startswith("# Completed Tasks\n\n")
     assert read(repo, "tasks-completed.md").endswith("\n## From Active\n\n- [x] a\n")
     assert read(repo, "tasks-parked.md").startswith("# Parked Tasks\n\n")
@@ -178,7 +178,7 @@ def test_command_writes_three_files_and_reports(tmp_path, capsys):
 
 def test_existing_targets_are_appended_to(tmp_path):
     repo = make_repo(tmp_path, TASKS, completed="# Done\n\n- [x] older")
-    assert split_tasks.main([str(repo)]) == 0
+    assert split_tasks.main([str(repo), "--write"]) == 0
     assert read(repo, "tasks-completed.md") == (
         "# Done\n\n- [x] older\n\n## From Active\n\n- [x] a\n"
     )
@@ -187,16 +187,16 @@ def test_existing_targets_are_appended_to(tmp_path):
 def test_nothing_to_move_writes_nothing(tmp_path, capsys):
     repo = make_repo(tmp_path, "## Active\n\n- [ ] [P1] c")
     before = snapshot(repo)
-    assert split_tasks.main([str(repo)]) == 0
+    assert split_tasks.main([str(repo), "--write"]) == 0
     assert snapshot(repo) == before
     assert "0 parked, 0 completed" in capsys.readouterr().out
 
 
 def test_second_run_changes_nothing(tmp_path):
     repo = make_repo(tmp_path, TASKS)
-    split_tasks.main([str(repo)])
+    split_tasks.main([str(repo), "--write"])
     before = snapshot(repo)
-    split_tasks.main([str(repo)])
+    split_tasks.main([str(repo), "--write"])
     assert snapshot(repo) == before
 
 
@@ -206,10 +206,10 @@ def test_missing_tasks_file_is_said_and_exits_zero(tmp_path, capsys):
     assert list(tmp_path.iterdir()) == []
 
 
-def test_dry_run_shows_the_moves_and_writes_nothing(tmp_path, capsys):
+def test_without_write_it_shows_the_moves_and_writes_nothing(tmp_path, capsys):
     repo = make_repo(tmp_path, TASKS)
     before = snapshot(repo)
-    assert split_tasks.main([str(repo), "--dry-run"]) == 0
+    assert split_tasks.main([str(repo)]) == 0
     assert snapshot(repo) == before
     report = capsys.readouterr().out
     assert "- [x] a" in report and "- [ ] [P3] b" in report
@@ -223,7 +223,7 @@ def test_a_lost_line_stops_every_write(tmp_path, capsys, monkeypatch):
     monkeypatch.setattr(
         split_tasks, "split_tasks", lambda text: real(text)._replace(parked="")
     )
-    assert split_tasks.main([str(repo)]) == 1
+    assert split_tasks.main([str(repo), "--write"]) == 1
     assert snapshot(repo) == before
     assert "- [ ] [P3] b" in capsys.readouterr().err
 
@@ -231,7 +231,7 @@ def test_a_lost_line_stops_every_write(tmp_path, capsys, monkeypatch):
 def test_an_empty_completed_section_is_nothing_to_move(tmp_path):
     repo = make_repo(tmp_path, "## Active\n\n- [ ] [P1] c\n\n## Completed\n")
     before = snapshot(repo)
-    split_tasks.main([str(repo)])
+    split_tasks.main([str(repo), "--write"])
     assert snapshot(repo) == before
 
 
@@ -251,3 +251,17 @@ def test_a_rule_between_sections_stays_in_tasks():
 def test_a_rule_does_not_hold_an_emptied_subsection_heading():
     out = split("## Active\n\n### Tooling\n\n- [x] a\n\n---\n\n## Blocked\n")
     assert out.tasks.startswith("## Active\n\n---\n\n## Blocked\n")
+
+
+def test_a_multi_line_comment_is_opaque():
+    text = (
+        "## Active\n\n<!-- example\n## Completed\n- [x] done\n- [ ] [P3] later\n-->\n"
+    )
+    assert split(text).tasks == text
+
+
+def test_a_comment_marker_in_a_code_span_opens_nothing():
+    out = split(
+        "## Active\n\n- [ ] [P1] strip `<!--`\n- [x] a\n- [ ] [P1] see --> here\n"
+    )
+    assert out.n_completed == 1

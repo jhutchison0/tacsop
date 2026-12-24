@@ -8,7 +8,7 @@ Run a quick, standardized checklist before pushing code. Same checks every time 
 
 **Military origin**: Pre-Combat Check - the quick gear check every soldier does before moving out. Ammo, water, weapon. No thinking required, just verify the basics.
 
-**Project notes**: if `.claude/project/pcc.md` exists, read it before you start. It adds to what follows, and where the two differ it wins.
+**Project notes**: if `.claude/project/pcc.md` exists, read it before you start. It adds to what follows, and where the two differ it wins. It may not drop check 1, 2 or 7.
 
 ## Philosophy
 
@@ -37,6 +37,7 @@ git diff --cached --name-only | grep -E "^\.env" || echo "clean"
 - FAIL if .env files are staged
 
 ### 2. Tests Pass
+Run the test command this repo's `CLAUDE.md` names. Only if it names none, run `.venv/bin/pytest`.
 ```bash
 # Run all tests, on this project's venv (Windows: .venv\Scripts\pytest)
 .venv/bin/pytest

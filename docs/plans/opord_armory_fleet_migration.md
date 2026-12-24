@@ -1,6 +1,6 @@
 # OPORD ARMORY: Move the Fleet Onto the Plugin
 
-**Status**: Active
+**Status**: Complete (2026-12-24), with eight repos left out for the reasons under Wave 3
 **Date**: 2026-12-23
 **Lead**: John Hutchison. Session lead, with authority until the morning of 2026-12-24: the agent that wrote this.
 **Parent CONOP**: [conop_armory_template_fixes_and_pull_channel.md](conop_armory_template_fixes_and_pull_channel.md)
@@ -146,6 +146,17 @@ The riskiest assumption is that a repo the hub did not seed can live on the plug
 - **Stop and leave it for the lead** when: a repo's suite fails in a way the change caused and the fix is not obvious; a step would change source code, data, or a running service; `/pcc` check 7 prints a line it did not print before, or any line at all in this hub; a repo has a live session writing in it; a finding invalidates a wave's precondition.
 - **Branches**: if Wave 2 shows the design does not hold, stop there, revert that one repo, and report.
 - **Standing constraints**: no push but the hub's. No network from a sibling's tests. No hardware tests. Work in worktrees outside the projects folder.
+
+
+### Result
+
+| Measure, over the fifteen repos moved | Before | After |
+|---|---|---|
+| Workflow files under `.claude/`, less agent memory and `lake-conventions` | 815 | 170 |
+| Bytes of the task list a session start reads | 326,085 | 114,665 |
+| Repos holding an unread doctrine notice | 14 | 0 |
+
+A repo's own rules went from inside 107 edited copies to its `.claude/project/` notes, its `CLAUDE.md`, or files of its own. Task 4d runs after the push that carries this line.
 
 ---
 

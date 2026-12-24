@@ -84,13 +84,13 @@ When a term is missing or contested, invoke the `maintaining-ubiquitous-language
 
 **Project Notes**: The files in a repo's `.claude/project/`, one for each shared command or agent it adds to. The shared file reads its note first. _Avoid:_ override (a note adds; it does not replace the file).
 
-**Owed**: Work a doctrine change leaves in a repo that a plugin update cannot do. `scripts/owed.sh` reads the repo and prints it.
+**Owed**: Work a doctrine change leaves in a repo that a plugin update cannot do. The plugin's `owed.sh` reads the repo and prints it.
 
 **Upstream Lesson**: A line in a repo's `.claude/upstream-lesson.md` that the hub collects.
 
 **Upstream Update**: Before 2026-12-24, a notice pushed into a repo as `.claude/upstream-update.md`. Older records use the term, with **Doctrine Update Entry** for its text and **Append Mode** for how it was delivered.
 
-**Propagation Exclusion**: A repo, named by its path under `~/projects`, that this hub never writes into. Listed in `config/project.yaml` under `propagation.exclude`; `scripts/migrate_to_plugin.py` refuses it. The first entry was `github/assay`, a mirror of a work repository. _Avoid:_ opt-out (the repo does not choose; the hub does).
+**Propagation Exclusion**: A repo, named by its path under `~/projects`, that this hub never writes into. Listed in `config/project.yaml` under `propagation.exclude`; the migration script refuses it. The first entry was `github/assay`, a mirror of a work repository. _Avoid:_ opt-out (the repo does not choose; the hub does).
 
 ---
 

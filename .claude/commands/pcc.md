@@ -38,8 +38,8 @@ git diff --cached --name-only | grep -E "^\.env" || echo "clean"
 
 ### 2. Tests Pass
 ```bash
-# Run all tests
-pytest
+# Run all tests, on this project's venv (Windows: .venv\Scripts\pytest)
+.venv/bin/pytest
 ```
 - FAIL if any tests fail
 - Report count: "X tests passed"
@@ -178,7 +178,7 @@ PCC Status: NOT READY - 1 failure, resolve before pushing
 | Check | Pass Condition | On Fail |
 |-------|----------------|---------|
 | Secrets | No API_KEY, SECRET, PASSWORD, TOKEN in diff | Block push |
-| Tests | `pytest` all pass | Block push |
+| Tests | `.venv/bin/pytest` all pass | Block push |
 | Debug | No breakpoint/pdb/print in staged code | Warn only |
 | Git state | Clean or intentional | Info only |
 | Reference integrity | Zero MISSING paths in living docs (allowlist current) | Warn only |

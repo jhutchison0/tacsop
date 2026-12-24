@@ -50,3 +50,42 @@ def test_a_missing_path_in_the_parked_list_is_reported(tmp_path):
     (tmp_path / "docs" / "tasks.md").write_text("# Task Tracker\n\n## Active\n\n## Completed\n")
     result = subprocess.run(["bash", "-c", _file_pass()], cwd=tmp_path, capture_output=True, text=True)
     assert result.stdout == "MISSING: docs/absent.md\n"
+
+
+def _tracked(repo: Path, *names: str) -> None:
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    for name in names:
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text("x\n")
+    subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+
+
+def _check(repo: Path) -> subprocess.CompletedProcess:
+    return subprocess.run(["bash", "-c", _file_pass()], cwd=repo, capture_output=True, text=True)
+
+
+def test_a_repos_own_top_folders_are_checked_and_read_whole(tmp_path):
+    # Without `blender` in the list, scripts/render.py was read out of the longer path and reported.
+    _tracked(tmp_path, "blender/scripts/render.py", ".dot.d/a.md")
+    (tmp_path / "CLAUDE.md").write_text("Run `blender/scripts/render.py`, then `blender/gone.py`. Not `adotxd/a.md`, "
+        "`my-docs/x.md`, or https://example.com/docs/x.md.\n")
+    assert _check(tmp_path).stdout == "MISSING: blender/gone.py\n"
+
+
+def test_the_project_notes_are_a_living_doc(tmp_path):
+    _tracked(tmp_path, "docs/a.md")
+    notes = tmp_path / ".claude" / "project" / "pcc.md"
+    notes.parent.mkdir(parents=True)
+    notes.write_text("Read `docs/absent.md`.\n")
+    assert _check(tmp_path).stdout == "MISSING: docs/absent.md\n"
+
+
+def test_a_plugin_path_is_not_a_repo_path(tmp_path):
+    _tracked(tmp_path, "docs/a.md")
+    (tmp_path / "CLAUDE.md").write_text("The plugin's `${CLAUDE_PLUGIN_ROOT}/docs/session-doc-format.md`.\n")
+    assert _check(tmp_path).stdout == ""
+
+
+def test_a_repo_with_no_task_list_prints_no_error(tmp_path):
+    _tracked(tmp_path, "docs/a.md")
+    assert (_check(tmp_path).stdout, _check(tmp_path).stderr) == ("", "")

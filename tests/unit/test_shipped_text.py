@@ -26,7 +26,7 @@ BANNED = [
 
 # (file, exact substring) -> why the banned path inside it is right in a consumer too.
 ALLOWED = {
-    (".claude/commands/pcc.md", "LANGUAGE.md .claude/README.md 2>/dev/null"):
+    (".claude/commands/pcc.md", "LANGUAGE.md .claude/README.md "):
         "check 5 scans the consumer's own roster, and skips it when absent",
     (".claude/commands/pcc.md", "`.claude/agents/` never matches"):
         "the example of a directory reference that check 5 cannot see",

@@ -46,7 +46,7 @@ This machine now has one install of the `sop` plugin where it had fifteen. It fo
 | The per-repo commit left the user's uncommitted files alone | tested | the same hashes before and after → identical, 15 of 15 |
 | A session says so when the plugin is missing | observed | a scratch repo with the new `CLAUDE.md` line and no install → 3 of 3 models said it. Quiet in 3 of 3 repos that have it |
 | The hub's suite passes | tested | 1343 collected at `4f55638`: 1339 passed and 4 skipped, with and without `CI=true`. Three of the skips need zsh; they passed under zsh 5.9 |
-| This machine takes a release by itself | written | UNVERIFIED at this commit: the release that carries it is the test |
+| This machine takes a release by itself | observed | `stable` moved from `21f1a02` to `e390455`; three ordinary sessions opened, no update command run → the install record read `user e3904556a771` 57 s after they started, and a new session's `/sop:session-start` ran from that commit's folder |
 | The script works on macOS and on Windows | written | UNVERIFIED: neither is here. A reviewer ran it under bash 3.2.57 on Linux |
 
 Overclaims the user caught this session: 0

@@ -162,6 +162,7 @@ A repo's own rules went from inside 107 edited copies to its `.claude/project/` 
 
 ## 4. Sustainment
 
+- **Changed 2026-12-25**: a machine installs the plugin once, for every repo (`README.md`, "Set Up a Machine"). The next line is how it was on 2026-12-24.
 - Each clone installs the plugin once: `claude plugin marketplace add jhutchison0/tacsop --scope project`, then `claude plugin install sop@tacsop --scope project`. The other machines owe this after they pull.
 - The hooks need `jq`.
 - **Merge, per repo.** The hub's own delivery mark is modified in 11 checkouts and the branch deletes it, so git refuses the merge until that one file is put back. Any other refusal stops that repo: no stash, no `checkout .`, no `reset`.
@@ -182,6 +183,8 @@ A repo's own rules went from inside 107 edited copies to its `.claude/project/` 
   fi
   claude plugin uninstall sop@tacsop --scope project    # second, never first
   ```
+
+  **Since 2026-12-25** each migrated repo has a later commit, "Take the sop plugin from the machine, not from this clone". Revert that one first, and leave out the last line above: the repo has no install of its own to remove.
 
   To try again afterwards, revert the revert, then merge. A plain second merge leaves the plugin off and says nothing.
 

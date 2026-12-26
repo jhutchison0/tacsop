@@ -32,6 +32,11 @@ owe kernels "delete these sections, the plugin sends them; keep this repo's own 
 
 owe settings "track it in git, or no other clone turns the plugin on" \
     "$([ -n "$(tracked .claude/settings.json)" ] || echo .claude/settings.json)"
+owe marketplace "delete the tacsop entry under extraKnownMarketplaces; it outranks this machine's own and stops the plugin's automatic update" \
+    "$(jq -c '.extraKnownMarketplaces.tacsop.source // empty' .claude/settings.json 2>/dev/null)"
+owe install "run the hub's scripts/setup_machine.sh, https://github.com/jhutchison0/tacsop#set-up-a-machine; this copy hides the machine's own and never updates" \
+    "$(jq -r --arg here "$top" '.plugins["sop@tacsop"][]? | select(.scope != "user" and (.projectPath // "" | gsub("\\\\"; "/")) == $here) | .version // "installed here"' \
+        "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/installed_plugins.json" 2>/dev/null)"
 owe ignore "add these to .gitignore; Claude Code and the audit hook write there" \
     "$(git check-ignore -q .claude/settings.json || for path in audits/x agent-memory/x settings.local.json; do
         git check-ignore -q ".claude/$path" || [ -n "$(tracked ".claude/${path%x}")" ] || echo ".claude/${path%x}"; done)"

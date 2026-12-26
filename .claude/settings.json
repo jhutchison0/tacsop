@@ -18,7 +18,7 @@
     ],
     "ask": [
       "Bash(git clean*)",
-      "Bash(git -C * clean*)",
+      "Bash(git -C * clean -*)",
       "Bash(mc rm*)",
       "Bash(uv cache clean*)"
     ],

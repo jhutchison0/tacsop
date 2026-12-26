@@ -252,8 +252,10 @@ def _new_settings(repo: Path, hook_gone: bool) -> tuple[bytes | None, list[str]]
         settings, before = (
             json.loads(text, object_pairs_hook=_unique_keys) for _ in range(2)
         )
-        for key in ("extraKnownMarketplaces", "enabledPlugins"):
-            settings.setdefault(key, {}).update(wanted[key])
+        settings.setdefault("enabledPlugins", {}).update(wanted["enabledPlugins"])
+        sources = settings.get("extraKnownMarketplaces") or {}
+        if sources.pop(new_repo.MARKETPLACE, None) and not sources:
+            del settings["extraKnownMarketplaces"]
         permissions = settings.setdefault("permissions", {})
         allow = permissions.setdefault("allow", [])
         if "Read" not in allow:

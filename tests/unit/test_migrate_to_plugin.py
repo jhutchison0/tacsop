@@ -171,7 +171,7 @@ def test_settings_gain_the_plugin_and_lose_only_the_dead_hook(hub, tmp_path):
     out = settings_of(repo)
     assert list(out)[:3] == ["env", "permissions", "hooks"]
     assert out["enabledPlugins"] == {"sop@tacsop": True}
-    assert out["extraKnownMarketplaces"]["tacsop"]["source"]["repo"]
+    assert "extraKnownMarketplaces" not in out
     assert out["permissions"]["allow"] == [
         "Glob",
         "Read(~/.claude/plugins/cache/tacsop/sop/**)",
@@ -179,6 +179,18 @@ def test_settings_gain_the_plugin_and_lose_only_the_dead_hook(hub, tmp_path):
     assert "ask" not in out["permissions"]
     assert out["hooks"]["PostToolUse"][0]["hooks"] == [OTHER]
     assert out["hooks"]["Stop"] == [{"hooks": [OTHER]}]
+
+
+def test_only_the_hubs_marketplace_entry_leaves_the_settings(hub, tmp_path):
+    # A repo's own entry outranks the machine's and stops its automatic update.
+    ours, theirs = {"source": {"repo": "a/tacsop"}}, {"source": {"repo": "b/other"}}
+    both, alone = tmp_path / "both", tmp_path / "alone"
+    commit(both, {SETTINGS: json.dumps({"extraKnownMarketplaces": {"tacsop": ours, "other": theirs}})})
+    commit(alone, {SETTINGS: json.dumps({"extraKnownMarketplaces": {"tacsop": ours}})})
+    run(both, "--write")
+    run(alone, "--write")
+    assert settings_of(both)["extraKnownMarketplaces"] == {"other": theirs}
+    assert "extraKnownMarketplaces" not in settings_of(alone)
 
 
 def test_settings_are_made_if_absent_and_a_bare_read_needs_no_rule(hub, tmp_path):

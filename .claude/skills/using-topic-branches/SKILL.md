@@ -1,7 +1,7 @@
 ---
 name: using-topic-branches
 description: Branch by work shape, not by domain. Lead-only doc/ADR/small-refactor work lands directly on main; team-deployed or multi-agent code work with an audit gate uses a short-lived topic branch that is merged and then deleted (local + origin) immediately. Use when starting a unit of work, deciding whether to branch, merging at a gate, or auditing standing branches across a repo.
-version: "1.0.0"
+version: "1.0.1"
 ---
 
 # Using Topic Branches
@@ -65,12 +65,16 @@ classify it by its commit position relative to the authoritative `origin/main`:
 ```bash
 git fetch --quiet origin
 for b in $(git for-each-ref --format='%(refname:short)' refs/heads refs/remotes/origin \
-           | grep -vE '(^|/)(HEAD|main|master)$'); do
+           | grep -vE '(^|/)(HEAD|main|master|stable)$'); do
   ahead=$(git rev-list --count origin/main.."$b")   # unique commits on the branch
   behind=$(git rev-list --count "$b"..origin/main)  # commits main has that branch lacks
   printf '%-40s ahead=%-4s behind=%s\n' "$b" "$ahead" "$behind"
 done
 ```
+
+`stable` is left out on purpose. A release pointer is a name for a commit already on `main` that
+machines or deployments follow. Nobody commits to it, so it always reads as merged, and deleting
+it cuts them off. If the repo's pointer has another name, add that name to the pattern.
 
 Then act by `ahead` count; **never delete on `behind` alone**:
 

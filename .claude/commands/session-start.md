@@ -69,10 +69,10 @@ A plugin update brings every shared file up to date by itself. This prints the f
 
 ```bash
 owed="${CLAUDE_PLUGIN_ROOT}/scripts/owed.sh"
-if [ -f "$owed" ]; then bash "$owed"; fi
+if [ -f "$owed" ]; then echo "sop plugin: $(basename "${CLAUDE_PLUGIN_ROOT}")"; bash "$owed"; fi
 ```
 
-Report each line. Do not act on one without the user's word. A line this repo has decided against goes in `.claude/project/declined`, by its name.
+The first line names the plugin's commit, which is the release this session runs. Report each `OWED` line. Do not act on one without the user's word. A line this repo has decided against goes in `.claude/project/declined`, by its name.
 
 ## Step 3.7: Read the Gap Register
 

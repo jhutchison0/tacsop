@@ -61,10 +61,12 @@ def _settings() -> bytes:
     A skill's sidecar files sit in the plugin cache, outside the project. Manual mode asks before reading them,
     and a `-p` run in its default mode is refused. The rule names the default config folder, so it misses when
     CLAUDE_CONFIG_DIR moves it.
+
+    The settings do not say where the plugin comes from. Each machine does, once: a repo's own marketplace entry
+    outranks the machine's, and stops its automatic update.
     """
     hub = json.loads((HUB / ".claude" / "settings.json").read_text(encoding="utf-8"))
     settings = {
-        "extraKnownMarketplaces": {MARKETPLACE: {"source": {"source": "github", "repo": REPO}}},
         "enabledPlugins": {f"{PLUGIN}@{MARKETPLACE}": True},
         "permissions": {
             "allow": [f"Read(~/.claude/plugins/cache/{MARKETPLACE}/{PLUGIN}/**)"],
@@ -140,20 +142,12 @@ def _next_steps(destination: Path) -> str:
   uv pip install --python .venv -e ".[dev]"
   .venv/bin/pytest
 
-Install the plugin, once in each clone. The repo has no commands, agents, or house style until you do.
-Its hooks need jq.
-
-  claude plugin marketplace add {REPO} --scope project
-  claude plugin install {PLUGIN}@{MARKETPLACE} --scope project
+The repo turns the `sop` plugin on; the machine installs it, once for every repo. If this machine has not:
+https://github.com/{REPO}#set-up-a-machine
 
 Then run `claude` here once and choose "Yes, I trust this folder". Until you do,
 Claude ignores this repo's read permission, and a `claude -p` run in its default
-mode cannot open a skill's extra files.
-
-To update the plugin later:
-
-  claude plugin marketplace update {MARKETPLACE}
-  claude plugin update {PLUGIN}@{MARKETPLACE} --scope project"""
+mode cannot open a skill's extra files."""
 
 
 def main() -> None:

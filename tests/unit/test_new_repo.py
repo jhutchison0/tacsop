@@ -124,7 +124,7 @@ def test_the_settings_take_the_plugin_its_cache_read_and_the_hub_ask_rules(new_r
     catalog = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
     plugin = f"{catalog['plugins'][0]['name']}@{catalog['name']}"
     assert json.loads((new_repo / ".claude" / "settings.json").read_text(encoding="utf-8")) == {
-        "extraKnownMarketplaces": {catalog["name"]: {"source": {"source": "github", "repo": "jhutchison0/tacsop"}}},
+        # No marketplace entry: a repo's own one outranks the machine's and stops its automatic update.
         "enabledPlugins": {plugin: True},
         "permissions": {
             "allow": [f"Read(~/.claude/plugins/cache/{catalog['name']}/{catalog['plugins'][0]['name']}/**)"],
@@ -163,19 +163,25 @@ def test_the_new_claude_md_leaves_house_style_to_the_plugin(new_repo):
         assert needed in text
 
 
-INSTALL = [
-    "claude plugin marketplace add jhutchison0/tacsop --scope project",
-    "claude plugin install sop@tacsop --scope project",
-]
-UPDATE = ["claude plugin marketplace update tacsop", "claude plugin update sop@tacsop --scope project"]
+SETUP = "https://github.com/jhutchison0/tacsop#set-up-a-machine"
 
 
-@pytest.mark.parametrize("name", ["CLAUDE.md", "README.md"])
-def test_the_setup_installs_the_plugin_and_names_jq(new_repo, name):
-    # Settings only turn the plugin on. Without the install a clone has no commands, agents, style or audit.
-    lines = _text(new_repo, name).splitlines()
-    assert [line for line in lines if line in INSTALL] == INSTALL
-    assert "`jq`" in _text(new_repo, name)
+@pytest.mark.parametrize("place", ["printed steps", "CLAUDE.md", "README.md"])
+def test_the_setup_points_at_the_one_place_that_says_how_and_names_no_command(new_repo, tmp_path, place):
+    # One install per machine. A command copied into each repo goes stale there.
+    text = _run(str(tmp_path / "tool")).stdout if place == "printed steps" else _text(new_repo, place)
+    assert SETUP in text and "claude plugin" not in text
+
+
+def test_the_hub_has_the_section_the_setup_points_at():
+    section = _section(_text(ROOT, "README.md"), "Set Up a Machine")
+    assert "scripts/setup_machine.sh" in section and "`jq`" in section
+
+
+def test_the_new_claude_md_has_a_session_say_when_the_plugin_is_missing(new_repo):
+    # A plugin that is not installed cannot say so, and an interactive session prints nothing.
+    assert "If this session lists no `sop:` commands or skills, this machine is not set up: say so in your first reply" in " ".join(
+        _text(new_repo, "CLAUDE.md").split())
 
 
 TRUST = ('Then run `claude` here once and choose "Yes, I trust this folder". Until you do, Claude ignores this '
@@ -186,14 +192,13 @@ TRUST = ('Then run `claude` here once and choose "Yes, I trust this folder". Unt
 def test_the_setup_names_the_trust_step_after_the_install(new_repo, tmp_path, place):
     # Claude Code ignores a project's allow rule in an untrusted folder.
     text = _run(str(tmp_path / "tool")).stdout if place == "printed steps" else _text(new_repo, place)
-    assert TRUST in " ".join(text.partition(INSTALL[1])[2].split())
+    assert TRUST in " ".join(text.partition(SETUP)[2].split())
 
 
 def test_the_new_claude_md_names_its_own_documents_and_the_prefixed_commands(new_repo):
     text = _text(new_repo, "CLAUDE.md")
     for name in ("docs/design/pillars.md", "docs/tasks.md", "docs/gaps.md"):
         assert name in text
-    assert [line for line in text.splitlines() if line in UPDATE] == UPDATE
     assert re.findall(r"`/(?!sop:)[a-z-]+`", text) == []
 
 
@@ -275,8 +280,6 @@ def test_success_prints_what_to_run_next(tmp_path):
         "uv venv --managed-python --python 3.12",
         'uv pip install --python .venv -e ".[dev]"',
         ".venv/bin/pytest",
-        *INSTALL,
-        *UPDATE,
     ]
     assert [line for line in commands if line in expected] == expected
 

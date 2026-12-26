@@ -4,6 +4,7 @@
 repo, so no list of what was delivered can go stale.
 """
 
+import json
 import re
 import shutil
 import subprocess
@@ -35,6 +36,7 @@ OWES = {
     "copies": {".claude/commands/pcc.md": "copy\n"},
     "kernels": {"CLAUDE.md": "# Tool\n\n## Claim Style\n\n1. A rule.\n"},
     "settings": {".gitignore": ".claude/\n"},
+    "marketplace": {".claude/settings.json": '{"extraKnownMarketplaces": {"tacsop": {"source": {"repo": "jhutchison0/tacsop"}}}}\n'},
     "ignore": {".gitignore": ".claude/audits/\n"},
     "gitattributes": {".gitattributes": None},
     "state": {"config/project.yaml": "state:\n  last_session: x\n"},
@@ -120,8 +122,21 @@ def test_an_audit_path_that_can_never_match_is_owed(tmp_path, pattern):
     assert _owed(_repo(tmp_path / "r", files)) == ([] if pattern == "scripts/*.py" else ["audit-paths"])
 
 
+def test_an_install_made_in_this_repo_alone_is_owed_and_the_machines_is_not(tmp_path, monkeypatch):
+    # It wins over the machine's one and stays at its old commit.
+    repo, other = _repo(tmp_path / "r", CLEAN), tmp_path / "other"
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "config"))
+    record = tmp_path / "config" / "plugins" / "installed_plugins.json"
+    record.parent.mkdir(parents=True)
+    machine, elsewhere = {"scope": "user"}, {"scope": "project", "projectPath": str(other)}
+    record.write_text(json.dumps({"plugins": {"sop@tacsop": [machine, elsewhere]}}))
+    assert _owed(repo) == []
+    record.write_text(json.dumps({"plugins": {"sop@tacsop": [machine, {"scope": "project", "projectPath": str(repo)}]}}))
+    assert _owed(repo) == ["install"]
+
+
 def test_every_check_in_the_script_is_tested():
-    assert set(re.findall(r"(?m)^owe ([a-z-]+) ", SCRIPT.read_text(encoding="utf-8"))) == set(OWES)
+    assert set(re.findall(r"(?m)^owe ([a-z-]+) ", SCRIPT.read_text(encoding="utf-8"))) == {*OWES, "install"}
 
 
 @pytest.mark.parametrize("path", [p.relative_to(ROOT).as_posix() for p in shipped_files()])
@@ -144,4 +159,13 @@ def test_session_start_runs_it_from_the_plugin_and_not_in_the_hub(tmp_path, root
     block = _block("3.6").replace("${CLAUDE_PLUGIN_ROOT}", root)
     result = subprocess.run(["bash", "-c", block], cwd=repo, capture_output=True, text=True)
     assert (result.returncode, result.stderr) == (0, "")
-    assert result.stdout.startswith(said) and bool(result.stdout) == bool(said)
+    assert said in result.stdout and bool(result.stdout) == bool(said)
+
+
+def test_session_start_names_the_release_it_runs(tmp_path):
+    # The plugin's folder is named for its commit; without this no session says which one it has.
+    cache = tmp_path / "sop" / "0123456789ab"
+    (cache / "scripts").mkdir(parents=True)
+    (cache / "scripts" / "owed.sh").write_text("echo 'OWED x: y (z)'\n")
+    result = subprocess.run(["bash", "-c", _block("3.6").replace("${CLAUDE_PLUGIN_ROOT}", str(cache))], capture_output=True, text=True)
+    assert result.stdout.splitlines() == ["sop plugin: 0123456789ab", "OWED x: y (z)"]

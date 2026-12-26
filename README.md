@@ -18,6 +18,23 @@ This repo serves two purposes:
 | **Agent Workflow** | Agents in `.claude/agents/` (roster in `.claude/README.md`), team templates, session commands (`/session-start`, `/session-end`, `/pcc`, `/pci`, `/task`) |
 | **Testing** | pytest suites with pytest-cov configured; `.venv/bin/pytest --cov` measures the count and the coverage |
 
+## Set Up a Machine
+
+Once per machine, for every repo on it. You need `jq`.
+
+```bash
+git clone https://github.com/jhutchison0/tacsop
+bash tacsop/scripts/setup_machine.sh
+```
+
+The script installs the `sop` plugin once, following the `stable` branch, and turns on its background update. The plugin stays off until a repo's `.claude/settings.json` says `"enabledPlugins": {"sop@tacsop": true}`. It also removes installs made inside single repos, and makes Claude ask before `git clean`, `mc rm`, and `uv cache clean`, which delete what git cannot bring back. Run it again at any time.
+
+An update arrives within about ten minutes of a session's first message, and the next session uses it. To take one now:
+
+```bash
+claude plugin marketplace update tacsop && claude plugin update sop@tacsop --scope user
+```
+
 ## Start a New Repo
 
 ```bash
@@ -43,7 +60,7 @@ rm -r notebooks tests/unit/test_notebooks.py tests/unit/test_case_notebooks.py \
   tests/unit/test_notebook_module_port.py tests/unit/test_case_notebook_module_port.py \
   tests/integration/test_new_repo_block.py
 grep -rlE 'tests\.shipped|new_repo|migrate_to_plugin' tests --include='*.py' | xargs rm
-rm -r .claude-plugin scripts/new_repo.py scripts/migrate_to_plugin.py scripts/owed.sh scripts/seed tests/shipped.py
+rm -r .claude-plugin scripts/new_repo.py scripts/migrate_to_plugin.py scripts/owed.sh scripts/setup_machine.sh scripts/seed tests/shipped.py
 rm docs/sessions/*.md docs/reviews/*.md docs/tasks-parked.md docs/tasks-completed.md
 find docs/plans -name '*.md' ! -name '*-FORMAT.md' -delete
 echo "# $NEW" > README.md
@@ -69,20 +86,13 @@ A green suite means the package installs and imports by its new name. These file
 
 ## Line of Effort 2: Keep Other Repos Current
 
-A push to `main` is a release of the plugin. A repo takes it when someone there runs:
-
-```bash
-claude plugin marketplace update tacsop
-claude plugin update sop@tacsop --scope project
-```
-
-What a plugin cannot change, `/sop:session-start` prints as an `OWED` line in the repo that owes it. To move a repo from copies to the plugin:
+Work lands on `main`, and no other repo sees it. A release moves the `stable` branch up to a commit on `main`; every machine follows `stable` and updates itself. What a plugin cannot change, `/sop:session-start` prints as an `OWED` line in the repo that owes it. To move a repo from copies to the plugin:
 
 ```bash
 .venv/bin/python scripts/migrate_to_plugin.py <repo>    # shows the plan; --write applies it
 ```
 
-[docs/propagation-protocol.md](docs/propagation-protocol.md) has the rules.
+[docs/propagation-protocol.md](docs/propagation-protocol.md) has the rules, with the release and undo commands.
 
 ## Project Structure
 

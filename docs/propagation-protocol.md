@@ -29,15 +29,24 @@ If unsure, ask: *would I expect a downstream maintainer to apply this?* If yes, 
 
 `.claude-plugin/marketplace.json` lists what the `sop` plugin ships: the session commands, the shared agents, the shared skills, two hooks, and the four style kernels. A repo on the plugin holds no copy of any of them.
 
-1. **A push to `main` is a release.** The commit is the version. A repo gets it when someone there runs the two update commands, and never before.
-2. **So gate the push, not the entry.** Before a change to a shipped file is pushed: a failing test first, one `code-reviewer` pass, the suite green with and without `CI=true`, and `/pcc` clean. A gate surface (a hook, `/pcc`, `/pci`) lands in a commit of its own.
-3. **Say what changed** in `CHANGELOG.md`, in words a maintainer elsewhere can use. Mark a renamed command, a removed skill, or a changed default as breaking.
-4. **Roll back** by reverting on `main` and pushing. A repo that cannot wait adds the marketplace at an older tag.
+1. **Work lands on `main`, and no machine follows `main`.** Before a change to a shipped file is pushed there: a failing test first, one `code-reviewer` pass, the suite green with and without `CI=true`, and `/pcc` clean. A gate surface (a hook, `/pcc`, `/pci`) lands in a commit of its own.
+2. **Say what changed** in `CHANGELOG.md`, in words a maintainer elsewhere can use. Mark a renamed command, a removed skill, or a changed default as breaking.
+3. **A release moves `stable`, on the user's word.** `stable` is a pointer to a commit on `main`. Nobody commits to it. Read what it will carry, then push a named commit, not whatever `main` is by then:
 
-```bash
-claude plugin marketplace update tacsop
-claude plugin update sop@tacsop --scope project
-```
+   ```bash
+   git fetch origin && git log --oneline origin/stable..origin/main && git diff --stat origin/stable origin/main
+   new=<commit>; tag=release-$(date +%Y%m%d)
+   git tag "$tag" "$new" && git push origin "$tag" "$new:refs/heads/stable"
+   ```
+
+4. **Every machine follows.** Each has one install (`README.md`, "Set Up a Machine") that updates itself within about ten minutes of a session's first message; the next session uses it. `/sop:session-start` prints the commit it runs.
+5. **Undo by moving `stable` back** to the last good release. Machines follow it down the same way. Then revert the bad commit on `main`, or the next release ships it again.
+
+   ```bash
+   git push --force-with-lease=stable:<bad commit> origin <good commit>:refs/heads/stable
+   ```
+
+Nothing in a repo names the source or the branch. A repo's own marketplace entry outranks the machine's and stops its update, so `owed.sh` asks for it to go.
 
 ## What a Plugin Cannot Do
 
@@ -60,14 +69,14 @@ What is true of one repo alone sits in that repo, in `.claude/project/<command o
 .venv/bin/python scripts/split_tasks.py <repo>                  # the task list in three files; --write applies it
 ```
 
-Then a person sorts each edited copy the script names. The order that moved the first fifteen, with its merge and undo steps, is [opord_armory_fleet_migration.md](plans/opord_armory_fleet_migration.md). To see which repos on a machine are on the plugin:
+Then a person sorts each edited copy the script names. The order that moved the first fifteen, with its merge and undo steps, is [opord_armory_fleet_migration.md](plans/opord_armory_fleet_migration.md). To see where a machine stands:
 
 ```bash
-grep -l '"sop@tacsop": true' ~/projects/*/*/.claude/settings.json                                      # turned on
-jq -r '.plugins["sop@tacsop"][] | "\(.version) \(.projectPath)"' ~/.claude/plugins/installed_plugins.json   # installed, and at which commit
+grep -l '"sop@tacsop": true' ~/projects/*/*/.claude/settings.json                                      # repos that turn it on
+jq -r '.plugins["sop@tacsop"][] | "\(.scope) \(.version)"' ~/.claude/plugins/installed_plugins.json   # one line, "user <commit>", when set up
 ```
 
-A repo in the first list and not the second has no commands, agents, or house style. `claude plugin list` says "enabled" for it all the same, so do not go by that.
+On a machine with no such line, those repos have no commands, agents, or house style. `claude plugin list` says "enabled" all the same, so do not go by that. The line in each repo's `CLAUDE.md` has the session say so.
 
 ## The Old Channel
 

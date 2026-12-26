@@ -20,7 +20,7 @@ SETTINGS = Path(__file__).resolve().parents[2] / ".claude" / "settings.json"
 
 ASK = [
     "Bash(git clean*)",
-    "Bash(git -C * clean*)",
+    "Bash(git -C * clean -*)",
     "Bash(mc rm*)",
     "Bash(uv cache clean*)",
 ]
@@ -58,14 +58,14 @@ def test_an_irreversible_command_stops_for_the_user(command):
     assert prompts(command)
 
 
-@pytest.mark.parametrize("command", ["git status", "uv cache dir", "mc ls alias/bucket", "git commit -m 'clean up'"])
+@pytest.mark.parametrize("command", ["git status", "uv cache dir", "mc ls alias/bucket", "git commit -m 'clean up'", "git -C sub commit -m 'Tidy: clean up logs'"])
 def test_an_ordinary_command_does_not(command):
     assert not prompts(command)
 
 
 def test_a_known_false_alarm_asks_anyway():
-    """The ``-C`` rule reads "clean" anywhere after the folder. Asking once too often is the safe side."""
-    assert prompts("git -C sub commit -m 'Tidy: clean up logs'")
+    """The ``-C`` rule reads "clean -" anywhere after the folder. Asking once too often is the safe side."""
+    assert prompts("git -C sub commit -m 'Tidy: clean -- then log'")
 
 
 @pytest.mark.parametrize(

@@ -27,12 +27,21 @@ git clone https://github.com/jhutchison0/tacsop
 bash tacsop/scripts/setup_machine.sh
 ```
 
-The script installs the `sop` plugin once, following the `stable` branch, and turns on its background update. The plugin stays off until a repo's `.claude/settings.json` says `"enabledPlugins": {"sop@tacsop": true}`. It also removes installs made inside single repos, and makes Claude ask before `git clean`, `mc rm`, and `uv cache clean`, which delete what git cannot bring back. Run it again at any time.
+The script installs the `sop` plugin once, following the `stable` branch, and turns on its background update. The plugin stays off until a repo's `.claude/settings.json` says `"enabledPlugins": {"sop@tacsop": true}`. It also removes installs made inside single repos. Run it again at any time.
+
+It adds rules to your own `~/.claude/settings.json` that make Claude ask before `git clean`, `mc rm`, and `uv cache clean`, which delete what git cannot bring back. They hold in every repo, over that repo's own permissions. A `claude -p` run cannot ask, so it is refused those commands.
 
 An update arrives within about ten minutes of a session's first message, and the next session uses it. To take one now:
 
 ```bash
 claude plugin marketplace update tacsop && claude plugin update sop@tacsop --scope user
+```
+
+To undo the setup, run the two commands below, then delete the rules you do not want under `permissions.ask` in that file; `settings.json.before-sop` beside it shows what was there. Every repo that relies on the plugin then has no `sop` commands on this machine.
+
+```bash
+claude plugin uninstall sop@tacsop --scope user
+claude plugin marketplace remove tacsop --scope user
 ```
 
 ## Start a New Repo

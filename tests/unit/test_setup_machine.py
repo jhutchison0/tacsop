@@ -20,19 +20,23 @@ pytestmark = pytest.mark.skipif(shutil.which("jq") is None, reason="needs jq")
 
 CLAUDE = r"""#!/bin/bash
 echo "$PWD: $*" >> "$LOG"
+[ "$*" != "${FAIL:-}" ] || { echo "stand-in: $* failed" >&2; exit 1; }
 c=$CLAUDE_CONFIG_DIR; s=$c/settings.json; i=$c/plugins/installed_plugins.json
 edit() { local out; out=$(jq "${@:2}" "$1") && printf '%s\n' "$out" > "$1"; }
 [ -f "$s" ] || echo '{}' > "$s"
 case "$*" in
-  "plugin marketplace add jhutchison0/tacsop#stable") edit "$s" '.extraKnownMarketplaces.tacsop.source = {repo: "jhutchison0/tacsop", ref: "stable"}' ;;
+  "plugin marketplace add jhutchison0/tacsop#stable")
+    jq -e '.extraKnownMarketplaces.tacsop.source | . == null or .ref == "stable"' "$s" > /dev/null || { echo "source does not match its entry" >&2; exit 1; }
+    edit "$s" '.extraKnownMarketplaces.tacsop.source = {repo: "jhutchison0/tacsop", ref: "stable"}' ;;
   "plugin install sop@tacsop --scope user")
     mkdir -p "$c/plugins"; [ -f "$i" ] || echo '{"plugins": {}}' > "$i"
     edit "$i" '.plugins["sop@tacsop"] |= ((. // [] | map(select(.scope != "user"))) + [{scope: "user", version: "abc"}])'
     edit "$s" '.enabledPlugins["sop@tacsop"] = true' ;;
   "plugin disable sop@tacsop --scope user") jq -e '.enabledPlugins["sop@tacsop"]' "$s" > /dev/null && edit "$s" '.enabledPlugins["sop@tacsop"] = false' ;;
-  "plugin uninstall sop@tacsop --scope project")
-    edit "$i" --arg p "$PWD" '.plugins["sop@tacsop"] |= map(select(.projectPath != $p))'
-    edit .claude/settings.json 'del(.enabledPlugins["sop@tacsop"])' ;;
+  "plugin uninstall sop@tacsop --scope project"|"plugin uninstall sop@tacsop --scope local")
+    f=.claude/settings.json; [ "$5" = project ] || f=.claude/settings.local.json
+    edit "$i" --arg p "$PWD" --arg s "$5" '.plugins["sop@tacsop"] |= map(select(.projectPath != $p or .scope != $s))'
+    [ ! -f "$f" ] || edit "$f" 'del(.enabledPlugins["sop@tacsop"])' ;;
   *) echo "unexpected: $*" >&2; exit 9 ;;
 esac
 """
@@ -47,10 +51,11 @@ def machine(tmp_path):
     tools.mkdir()
     (tools / "claude").write_text(CLAUDE)
     (tools / "claude").chmod(0o755)
-    env = os.environ | {"PATH": f"{tools}:{os.environ['PATH']}", "CLAUDE_CONFIG_DIR": str(config), "LOG": str(tmp_path / "log")}
+    env = os.environ | {"PATH": f"{tools}:{os.environ['PATH']}", "CLAUDE_CONFIG_DIR": str(config), "LOG": str(tmp_path / "log"), "TMPDIR": str(tmp_path / "tmp")}
+    (tmp_path / "tmp").mkdir()
 
-    def run():
-        return subprocess.run(["bash", str(ROOT / "scripts" / "setup_machine.sh")], env=env, cwd=tmp_path, capture_output=True, text=True)
+    def run(fail=""):
+        return subprocess.run(["bash", str(ROOT / "scripts" / "setup_machine.sh")], env=env | {"FAIL": fail}, cwd=tmp_path, capture_output=True, text=True)
 
     return run, config
 
@@ -99,22 +104,67 @@ def test_a_linked_settings_file_stays_a_link(machine, tmp_path):
     assert (config / "settings.json").is_symlink() and _read(tmp_path / "dotfile.json")["permissions"]["ask"] == ASK
 
 
+MINE = '{ "enabledPlugins": {"sop@tacsop": true},   "env": {} }\n'
+
+
+def _old_installs(config: Path, *installs: tuple[str, Path]) -> None:
+    entries = [{"scope": scope, "projectPath": str(repo)} for scope, repo in installs]
+    (config / "plugins" / "installed_plugins.json").write_text(json.dumps({"plugins": {"sop@tacsop": entries}}))
+
+
+def _repo(path: Path, **files: str) -> Path:
+    (path / ".claude").mkdir(parents=True)
+    for name, text in files.items():
+        (path / ".claude" / f"{name.replace('_', '.')}.json").write_text(text)
+    return path
+
+
 def test_installs_made_per_repo_go_and_each_repo_file_stays_byte_for_byte(machine, tmp_path):
     # A leftover one wins over the machine's install and never updates.
     run, config = machine
-    mine = '{ "enabledPlugins": {"sop@tacsop": true},   "env": {} }\n'
-    repos = [tmp_path / "a repo", tmp_path / "b"]
-    for repo in repos:
-        (repo / ".claude").mkdir(parents=True)
-        (repo / ".claude" / "settings.json").write_text(mine)
-    gone = {"scope": "project", "projectPath": str(tmp_path / "deleted")}
-    entries = [{"scope": "project", "projectPath": str(repo)} for repo in repos]
-    (config / "plugins" / "installed_plugins.json").write_text(json.dumps({"plugins": {"sop@tacsop": [*entries, gone]}}))
+    shared, own, bare = _repo(tmp_path / "a repo", settings=MINE), _repo(tmp_path / "b", settings_local=MINE), _repo(tmp_path / "c")
+    _old_installs(config, ("project", shared), ("local", own), ("project", bare), ("project", tmp_path / "deleted"))
     result = run()
     assert result.returncode == 0, result.stderr
-    assert [entry for entry in _installs(config) if entry != gone] == [{"scope": "user", "version": "abc"}]
-    assert [(repo / ".claude" / "settings.json").read_text() for repo in repos] == [mine, mine]
-    assert not [path for repo in repos for path in repo.rglob("*") if path.is_file() and path.name != "settings.json"]
+    assert [(entry["scope"], entry.get("projectPath")) for entry in _installs(config)] == [("project", str(tmp_path / "deleted")), ("user", None)]
+    assert str(tmp_path / "deleted") in result.stdout and "user abc" in result.stdout
+    files = {path: path.read_text() for repo in (shared, own, bare) for path in repo.rglob("*") if path.is_file()}
+    assert files == {shared / ".claude/settings.json": MINE, own / ".claude/settings.local.json": MINE}
+    assert not list((tmp_path / "tmp").iterdir())
+
+
+@pytest.mark.parametrize("step", ["marketplace add jhutchison0/tacsop#stable", "install sop@tacsop --scope user",
+                                  "disable sop@tacsop --scope user", "uninstall sop@tacsop --scope project"])
+def test_a_step_that_fails_stops_it_and_loses_no_setting(machine, tmp_path, step):
+    run, config = machine
+    (config / "settings.json").write_text('{"model": "x"}')
+    repo = _repo(tmp_path / "r", settings=MINE)
+    _old_installs(config, ("project", repo))
+    result = run(fail=f"plugin {step}")
+    assert result.returncode != 0 and "stand-in" in result.stderr
+    assert "Start a new" not in result.stdout
+    assert _read(config / "settings.json")["model"] == "x" and (repo / ".claude" / "settings.json").read_text() == MINE
+    if step.startswith("disable"):
+        assert "on in every folder" in result.stderr
+
+
+def test_an_entry_added_by_hand_with_no_branch_is_moved_to_stable(machine):
+    run, config = machine
+    (config / "settings.json").write_text('{"extraKnownMarketplaces": {"tacsop": {"source": {"repo": "jhutchison0/tacsop"}}}}')
+    assert run().returncode == 0
+    assert _read(config / "settings.json")["extraKnownMarketplaces"]["tacsop"]["source"]["ref"] == "stable"
+
+
+def test_the_settings_as_they_were_before_the_first_run_are_kept(machine):
+    run, config = machine
+    (config / "settings.json").write_text('{"model": "x"}')
+    assert (run().returncode, run().returncode) == (0, 0)
+    assert (config / "settings.json.before-sop").read_text() == '{"model": "x"}'
+
+
+def test_it_needs_both_tools(machine, tmp_path):
+    result = subprocess.run(["/bin/bash", str(ROOT / "scripts" / "setup_machine.sh")], env={"PATH": str(tmp_path), "HOME": str(tmp_path)}, capture_output=True, text=True)
+    assert result.returncode == 1 and "needs claude" in result.stderr
 
 
 def test_settings_that_do_not_parse_stop_it_before_anything_is_installed(machine, tmp_path):

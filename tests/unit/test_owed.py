@@ -122,6 +122,16 @@ def test_an_audit_path_that_can_never_match_is_owed(tmp_path, pattern):
     assert _owed(_repo(tmp_path / "r", files)) == ([] if pattern == "scripts/*.py" else ["audit-paths"])
 
 
+@pytest.mark.parametrize("settings,owed", [
+    ('{"permissions": {"additionalDirectories": ["../github/tacsop"]}}', []),
+    ('{"extraKnownMarketplaces": {"other": {"source": {"repo": "someone/tacsop"}}}}', []),
+    ('{"extraKnownMarketplaces": {"tacsop": {"source": {"url": "https://example.invalid/tacsop.git"}}}}', ["marketplace"]),
+    ('{"extraKnownMarketplaces": {"tacsop": {"source": {"repo": "x/tacsop", "ref": "stable"}}}}', ["marketplace"]),
+])
+def test_only_the_marketplace_entry_itself_is_owed(tmp_path, settings, owed):
+    assert _owed(_repo(tmp_path / "r", CLEAN | {".claude/settings.json": settings})) == owed
+
+
 def test_an_install_made_in_this_repo_alone_is_owed_and_the_machines_is_not(tmp_path, monkeypatch):
     # It wins over the machine's one and stays at its old commit.
     repo, other = _repo(tmp_path / "r", CLEAN), tmp_path / "other"
@@ -131,8 +141,12 @@ def test_an_install_made_in_this_repo_alone_is_owed_and_the_machines_is_not(tmp_
     machine, elsewhere = {"scope": "user"}, {"scope": "project", "projectPath": str(other)}
     record.write_text(json.dumps({"plugins": {"sop@tacsop": [machine, elsewhere]}}))
     assert _owed(repo) == []
-    record.write_text(json.dumps({"plugins": {"sop@tacsop": [machine, {"scope": "project", "projectPath": str(repo)}]}}))
-    assert _owed(repo) == ["install"]
+    for scope in ("project", "local"):
+        record.write_text(json.dumps({"plugins": {"sop@tacsop": [machine, {"scope": scope, "projectPath": str(repo)}]}}))
+        assert _owed(repo) == ["install"]
+    # The setup script puts the repo's settings back; a git restore here would drop unsaved ones.
+    line = subprocess.run(["bash", str(SCRIPT)], cwd=repo, capture_output=True, text=True).stdout
+    assert "scripts/setup_machine.sh" in line and "git restore" not in line
 
 
 def test_every_check_in_the_script_is_tested():

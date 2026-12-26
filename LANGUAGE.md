@@ -84,6 +84,8 @@ When a term is missing or contested, invoke the `maintaining-ubiquitous-language
 
 **Project Notes**: The files in the `project` folder of a repo's `.claude`, one for each shared command or agent it adds to. The shared file reads its note first. _Avoid:_ override (a note adds; it does not replace the file).
 
+**Release**: A move of the `stable` branch to a commit on `main`. Every machine's one `sop` install follows `stable`. A push to `main` alone reaches nobody.
+
 **Owed**: Work a doctrine change leaves in a repo that a plugin update cannot do. The plugin's `owed.sh` reads the repo and prints it.
 
 **Upstream Lesson**: A line in a repo's `.claude/upstream-lesson.md` that the hub collects.

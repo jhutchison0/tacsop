@@ -35,18 +35,19 @@ If unsure, ask: *would I expect a downstream maintainer to apply this?* If yes, 
 
    ```bash
    git fetch origin && git log --oneline origin/stable..origin/main && git diff --stat origin/stable origin/main
-   new=<commit>; tag=release-$(date +%Y%m%d)
-   git tag "$tag" "$new" && git push origin "$tag" "$new:refs/heads/stable"
+   new=<commit>; tag=release-$(date +%Y%m%d-%H%M)
+   git merge-base --is-ancestor "$new" origin/main && git tag "$tag" "$new" && git push --atomic origin "$tag" "${new}:refs/heads/stable"
    ```
 
 4. **Every machine follows.** Each has one install (`README.md`, "Set Up a Machine") that updates itself within about ten minutes of a session's first message; the next session uses it. `/sop:session-start` prints the commit it runs.
 5. **Undo by moving `stable` back** to the last good release. Machines follow it down the same way. Then revert the bad commit on `main`, or the next release ships it again.
 
    ```bash
+   git fetch origin --tags && git tag -l 'release-*'
    git push --force-with-lease=stable:<bad commit> origin <good commit>:refs/heads/stable
    ```
 
-Nothing in a repo names the source or the branch. A repo's own marketplace entry outranks the machine's and stops its update, so `owed.sh` asks for it to go.
+A repo's settings name neither the source nor the branch. A repo's own marketplace entry outranks the machine's and stops its update, so `owed.sh` asks for it to go.
 
 ## What a Plugin Cannot Do
 
